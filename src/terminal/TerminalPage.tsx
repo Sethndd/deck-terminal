@@ -1,13 +1,13 @@
 import { Focusable, Navigation, useParams } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
 import { restartTerminal, sendInput } from "../backend";
-import { currentConfig } from "../config";
+import { currentConfig, setConfigValue } from "../config";
 import { createController } from "../input/controller";
-import { hideFocusRing, resolveClasses, uncoverStacking } from "../steam/chrome";
+import { hideFocusRing, uncoverStacking } from "../steam/chrome";
 import xtermCss from "@xterm/xterm/css/xterm.css";
 import { ensureOpen, getSession, nudge, refit } from "./store";
 import { Btn } from "../input/buttons";
-import { pinKeyboardToTop } from "../steam/keyboard";
+import { placeKeyboard } from "../steam/keyboard";
 import { injectStyle } from "../steam/chrome";
 import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
 import { ExitHint, HINT_CSS } from "./ExitHint";
@@ -23,9 +23,6 @@ export function TerminalPage() {
   const kbApi = useRef<KeyboardApi | null>(null);
   const [hintVisible, setHintVisible] = useState(true);
   const [holding, setHolding] = useState(false);
-  // Space taken at the top by Steam's keyboard while it is open, so the prompt stays visible below it.
-  const [kbTop, setKbTop] = useState(0);
-  const [kbOpen, setKbOpen] = useState(false);
   const hintTimer = useRef<number>();
   const pageWin = (): Window => rootRef.current?.ownerDocument.defaultView ?? window;
   const showHint = (ms: number) => {
@@ -36,6 +33,7 @@ export function TerminalPage() {
   const cfg = currentConfig();
   const session = getSession(id);
   const takeFocusRef = useRef<() => void>(() => {});
+  const placeKbRef = useRef<(pos: "top" | "bottom") => () => void>(() => () => {});
   const sendData = (d: string) => {
     if (session.alive) sendInput(id, d).catch((e) => console.error(e));
   };
@@ -48,7 +46,9 @@ export function TerminalPage() {
     const win = doc.defaultView ?? window;
     const undoStacking = uncoverStacking(root);
     const undoRing = hideFocusRing(doc);
-    const undoKb = pinKeyboardToTop(doc, currentConfig().insetTop);
+    const place = (pos: "top" | "bottom") => placeKeyboard(doc, pos, currentConfig().insetTop, currentConfig().insetBottom);
+    placeKbRef.current = place;
+    const undoKb = place(currentConfig().keyboardPosition);
     const undoHintCss = injectStyle(doc, "deck-terminal-hint", HINT_CSS);
     const undoXtermCss = injectStyle(doc, "deck-terminal-xterm-css", xtermCss);
     showHint(5000);
@@ -106,24 +106,6 @@ export function TerminalPage() {
     };
   }, [id]);
 
-  useEffect(() => {
-    if (!kbOpen) {
-      setKbTop(0);
-      return;
-    }
-    const doc = rootRef.current!.ownerDocument;
-    const win = doc.defaultView ?? window;
-    const sel = resolveClasses("VirtualKeyboardContainer").map((c) => "." + c).join(",");
-    const measure = () => {
-      let bottom = 0;
-      if (sel) doc.querySelectorAll(sel).forEach((el) => (bottom = Math.max(bottom, el.getBoundingClientRect().bottom)));
-      setKbTop(Math.round(bottom));
-    };
-    measure();
-    const t = win.setInterval(measure, 120);
-    return () => win.clearInterval(t);
-  }, [kbOpen]);
-
   const ctrl = useRef<ReturnType<typeof createController>>();
   if (!ctrl.current) {
     ctrl.current = createController({
@@ -137,7 +119,11 @@ export function TerminalPage() {
           if (rootRef.current?.isConnected) Navigation.Navigate("/library/home");
         }, 600);
       },
-      toggleKeyboard: () => kbApi.current?.toggle(),
+      openKeyboard: (pos) => {
+        if (pos) setConfigValue({ keyboardPosition: pos }); // remembered for the next opening
+        placeKbRef.current(pos ?? currentConfig().keyboardPosition);
+        kbApi.current?.open();
+      },
       onHold: setHolding,
       onTap: () => showHint(3500),
     });
@@ -175,7 +161,7 @@ export function TerminalPage() {
         position: "fixed",
         left: 0,
         right: 0,
-        top: Math.max(cfg.insetTop, kbTop),
+        top: cfg.insetTop,
         bottom: cfg.insetBottom,
         zIndex: 7100,
         background: "#000",
@@ -192,15 +178,18 @@ export function TerminalPage() {
         onButtonUp={(e: any) => handle(e, false)}
       >
         <div ref={areaRef} style={{ position: "absolute", inset: 0 }} />
-        <ExitHint position={cfg.hintPosition} visible={hintVisible} holding={holding} />
+        <ExitHint position={cfg.hintPosition} visible={hintVisible} holding={holding} holdMs={cfg.bHoldMs} />
       </FocusableAny>
       <KeyboardBridge
         apiRef={kbApi}
         getTerm={() => session.term}
         send={sendData}
         debug={() => currentConfig().debugButtons}
-        onClosed={() => takeFocusRef.current()}
-        onOpenChange={setKbOpen}
+        onClosed={() => {
+          ctrl.current?.resetX(); // the X release goes to Steam's keyboard, not to us
+          takeFocusRef.current();
+        }}
+        onOpenChange={() => ctrl.current?.resetX()}
       />
     </div>
   );

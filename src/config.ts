@@ -1,4 +1,4 @@
-import { getConfigRaw } from "./backend";
+import { appendConfig, getConfigRaw } from "./backend";
 import type { HintPosition } from "./terminal/ExitHint";
 
 export interface Config {
@@ -12,6 +12,11 @@ export interface Config {
   repeatInterval: number;
   debugButtons: boolean;
   hintPosition: HintPosition;
+  /** Where Steam's keyboard opens by default; updated whenever X + D-pad picks one. */
+  keyboardPosition: "top" | "bottom";
+  /** How long X / B must be held (ms). */
+  xHoldMs: number;
+  bHoldMs: number;
 }
 
 export const DEFAULT_CONFIG: Config = {
@@ -24,6 +29,9 @@ export const DEFAULT_CONFIG: Config = {
   repeatInterval: 33,
   debugButtons: false,
   hintPosition: "top-right",
+  keyboardPosition: "top",
+  xHoldMs: 1000,
+  bHoldMs: 1000,
 };
 
 let cached: Config = { ...DEFAULT_CONFIG };
@@ -37,4 +45,10 @@ export async function loadConfig(): Promise<Config> {
     console.error("[deck-terminal] config load failed", e);
   }
   return cached;
+}
+
+/** Update one or more settings in memory and persist them (deep-merged by the backend). */
+export function setConfigValue(patch: Partial<Config>): void {
+  cached = { ...cached, ...patch };
+  appendConfig(patch as Record<string, unknown>).catch((e) => console.error("[deck-terminal] config save failed", e));
 }

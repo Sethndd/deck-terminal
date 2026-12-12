@@ -6,7 +6,6 @@ import { currentConfig } from "../config";
  * Controller -> terminal input. Auto-repeat is done here (Steam's is_repeat events are ignored).
  * M1 covers the base mapping only; mapping editor, wheel and scroll come in later milestones.
  */
-const HOLD_EXIT_MS = 1000;
 const REPEAT_CAP_MS = 30_000;
 
 export interface ControllerHooks {
@@ -15,7 +14,8 @@ export interface ControllerHooks {
   exit: () => void;
   /** Window the page lives in: timers must run there, not in the hidden SharedJSContext. */
   win: () => Window;
-  toggleKeyboard: () => void;
+  /** Open Steam's keyboard; `position` undefined = last used. */
+  openKeyboard: (position?: "top" | "bottom") => void;
   /** B hold started / ended without reaching the exit threshold / short tap sent Escape. */
   onHold: (holding: boolean) => void;
   onTap: () => void;
@@ -31,6 +31,10 @@ export function createController(h: ControllerHooks) {
   let bTimer: number | undefined;
   let bHeld = false;
   let bFired = false;
+  // X: tap = Backspace, hold = keyboard, hold + D-pad Up/Down = keyboard at top/bottom.
+  let xTimer: number | undefined;
+  let xHeld = false;
+  let xUsed = false;
 
   const arrow = (letter: string) => {
     const app = h.term().modes.applicationCursorKeysMode;
@@ -66,16 +70,42 @@ export function createController(h: ControllerHooks) {
     W().clearTimeout(bTimer);
     if (bHeld) h.onHold(false);
     bHeld = false;
+    resetX();
+  };
+
+  const resetX = () => {
+    W().clearTimeout(xTimer);
+    xHeld = false;
+    xUsed = false;
   };
 
   const down = (button: number): boolean => {
+    if (xHeld && (button === Btn.UP || button === Btn.DOWN || button === Btn.LEFT || button === Btn.RIGHT)) {
+      // X + D-pad is a chord: Up/Down pick the keyboard position, nothing is sent to the terminal.
+      if (!xUsed && (button === Btn.UP || button === Btn.DOWN)) {
+        xUsed = true;
+        W().clearTimeout(xTimer);
+        h.openKeyboard(button === Btn.UP ? "top" : "bottom");
+      }
+      return true;
+    }
     switch (button) {
       case Btn.UP: startRepeat(button, () => arrow("A")); return true;
       case Btn.DOWN: startRepeat(button, () => arrow("B")); return true;
       case Btn.RIGHT: startRepeat(button, () => arrow("C")); return true;
       case Btn.LEFT: startRepeat(button, () => arrow("D")); return true;
       case Btn.A: h.send("\r"); return true;
-      case Btn.X: h.toggleKeyboard(); return true;
+      case Btn.X:
+        W().clearTimeout(xTimer);
+        xHeld = true;
+        xUsed = false;
+        xTimer = W().setTimeout(() => {
+          if (!xUsed) {
+            xUsed = true;
+            h.openKeyboard();
+          }
+        }, currentConfig().xHoldMs);
+        return true;
       // Temporary until the quick-command wheel (M4): Ctrl+C and Shift+Tab are needed to work in Claude Code.
       case Btn.VIEW: h.send("\x03"); return true;
       case Btn.MENU: h.send("\x1b[Z"); return true;
@@ -94,7 +124,7 @@ export function createController(h: ControllerHooks) {
             bFired = true;
             h.onHold(false);
             h.exit();
-          }, HOLD_EXIT_MS);
+          }, currentConfig().bHoldMs);
         }
         return true;
       default:
@@ -108,7 +138,13 @@ export function createController(h: ControllerHooks) {
       case Btn.R1:
         stopRepeat(button);
         return true;
-      case Btn.A: case Btn.L1: case Btn.Y: case Btn.X: case Btn.VIEW: case Btn.MENU:
+      case Btn.X:
+        W().clearTimeout(xTimer);
+        if (xHeld && !xUsed) h.send("\x7f"); // short tap: Backspace
+        xHeld = false;
+        xUsed = false;
+        return true;
+      case Btn.A: case Btn.L1: case Btn.Y: case Btn.VIEW: case Btn.MENU:
         return true;
       case Btn.B:
         W().clearTimeout(bTimer);
@@ -124,5 +160,5 @@ export function createController(h: ControllerHooks) {
     }
   };
 
-  return { down, up, stopAll };
+  return { down, up, stopAll, resetX };
 }

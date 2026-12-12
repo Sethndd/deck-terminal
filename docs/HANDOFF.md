@@ -59,23 +59,23 @@ Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
 5. Verify keyboard at top + typing, B hold exit, hint, `tput cols; tput lines`, bars covered on
    entry (5 tries). Seth tests voice by speaking. Commit when verified.
 
-## Backlog (requested by Seth, not implemented yet)
-- **Keyboard position toggle (top/bottom), on the fly.** Today the Steam keyboard is pinned to the
-  top (`src/steam/keyboard.ts`) and the terminal shrinks below it (`kbTop` in `TerminalPage.tsx`).
-  Wanted: a button/keystroke to flip it between top and bottom while it is open, and remember the
-  last position (persist in config, e.g. `keyboardPosition: "top" | "bottom"`) so the next open uses
-  it. Bottom mode = remove the top-pin CSS and instead shrink the terminal from the bottom
-  (inset by the keyboard height) so the prompt row stays visible above it.
-- Quick-command wheel (L2 + left stick), R2 + right stick scroll, future terminal switching: see CLAUDE.md.
-- Nerd Font bundling (p10k icons render as boxes), settings page, visual mapping editor.
-- **Floating keyboard (Seth, follow-up to the position toggle):** the keyboard must float over the
-  terminal and must NOT resize the terminal container (no `kbTop` shrink, no pty resize when it
-  opens/closes). This replaces the interim "terminal shrinks below the keyboard" behavior added in
-  `TerminalPage.tsx` (kbTop effect); remove it when implementing. Pairs with the top/bottom toggle.
-- **X button redesign (Seth's proposal, supersedes "X toggles keyboard"):** X tap = Backspace;
-  X held 1 s = open Steam keyboard at the last used position; X held + D-pad Up/Down = open it at
-  top/bottom immediately and remember that position (persist `keyboardPosition`). While X is held the
-  D-pad must not send arrows. Delays (X hold, B hold, repeat delay/interval) must be configurable in
-  Settings (`xHoldMs`, `bHoldMs`). Implement together with the floating keyboard (no terminal resize).
-  Code: `src/input/controller.ts` (X case, add hold timer like B), `KeyboardBridge.tsx` (position arg),
-  `src/steam/keyboard.ts` (top/bottom CSS).
+## Done since the first handoff
+- Page lives in another document than the plugin JS (SharedJSContext): all styles/timers/listeners use
+  the page's own document/window (fixed the blank/offset terminal).
+- Steam keyboard: hidden field mounted only while open; close detected via the keyboard container;
+  floats top/bottom without resizing the terminal; X tap = Backspace, X hold = open at last position,
+  X + D-pad Up/Down = open top/bottom (remembered in `keyboardPosition`). Delays: `xHoldMs`, `bHoldMs`
+  in config.json (no Settings UI yet).
+- B hold exit hardened (restartable timer, page-window timers, fallback to /library/home).
+- Voice works (backend sets XDG_RUNTIME_DIR / DBUS / PULSE_SERVER; Y = single Space).
+- Test tooling: `scripts/vpad.py` (virtual pad; start with `nohup setsid python3 scripts/vpad.py serve &`),
+  `scripts/cdp.sh`, `scripts/shot.sh`, `scripts/test-bhold.sh`, `__deckTerminal.{add,clearAll,sessions}`.
+  Never call the Decky API `connect()` from CDP: it hijacks the plugin's event routing.
+
+## Backlog
+- M3: L2/R2 + sticks (scroll with R2 + right stick), verify View/Menu reach the page.
+- M4: quick-command wheel (L2 + left stick). M5: visual mapping editor.
+- M6: Settings page (xHoldMs, bHoldMs, repeat, hint position, font), Nerd Font bundling (p10k icons
+  render as boxes), README/THIRD_PARTY_LICENSES.
+- Verify: exit hint pill visually, physical keyboard, Claude Code inside the terminal, bars covered
+  on every entry.

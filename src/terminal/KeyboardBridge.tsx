@@ -5,7 +5,8 @@ import { translateKey } from "../input/keys";
 import { resolveClasses } from "../steam/chrome";
 
 export interface KeyboardApi {
-  toggle(): void;
+  open(): void;
+  close(): void;
   isOpen(): boolean;
 }
 
@@ -81,15 +82,15 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
     win.addEventListener("keydown", onWindowKeydown, true);
     apiRef.current = {
       isOpen: () => openRef.current,
-      toggle: () => {
-        if (openRef.current) {
-          wrap.current?.querySelector("input")?.blur(); // blur -> field's onBlur closes everything
-          close();
-        } else {
-          openRef.current = true;
-          onOpenChange(true);
-          setMounted(true);
-        }
+      open: () => {
+        if (openRef.current) return;
+        openRef.current = true;
+        onOpenChange(true);
+        setMounted(true);
+      },
+      close: () => {
+        wrap.current?.querySelector("input")?.blur();
+        close();
       },
     };
     return () => {

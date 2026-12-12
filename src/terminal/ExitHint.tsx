@@ -14,7 +14,9 @@ export const HINT_CSS = `
 @keyframes deck-terminal-hold { from { width: 0 } to { width: 100% } }
 `;
 
-export function ExitHint({ position, visible, holding }: { position: HintPosition; visible: boolean; holding: boolean }) {
+const seconds = (ms: number) => (ms % 1000 === 0 ? `${ms / 1000} second${ms === 1000 ? "" : "s"}` : `${(ms / 1000).toFixed(1)} seconds`);
+
+export function ExitHint({ position, visible, holding, holdMs }: { position: HintPosition; visible: boolean; holding: boolean; holdMs: number }) {
   if (position === "hidden" || !(visible || holding)) return null;
   return (
     <div
@@ -32,11 +34,11 @@ export function ExitHint({ position, visible, holding }: { position: HintPositio
         ...POS[position],
       }}
     >
-      <div style={{ fontWeight: 600 }}>{holding ? "Keep holding B to exit..." : "Hold B for 1 second to exit"}</div>
+      <div style={{ fontWeight: 600 }}>{holding ? "Keep holding B to exit..." : `Hold B for ${seconds(holdMs)} to exit`}</div>
       {!holding && <div style={{ fontSize: 12, opacity: 0.7 }}>A quick tap of B sends Escape</div>}
       {holding && (
         <div style={{ marginTop: 6, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.2)", overflow: "hidden" }}>
-          <div style={{ height: "100%", background: "#1a9fff", animation: "deck-terminal-hold 1s linear forwards" }} />
+          <div style={{ height: "100%", background: "#1a9fff", animation: `deck-terminal-hold ${holdMs}ms linear forwards` }} />
         </div>
       )}
     </div>
