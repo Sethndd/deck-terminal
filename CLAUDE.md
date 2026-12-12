@@ -49,9 +49,11 @@ superseded by the "Controls redesign" below).
 - Suppress the global FocusRing (`noFocusRing` + runtime-resolved CSS).
 
 ## Status
-- [ ] M1 backend + full-screen page
-- [ ] M2 keyboards (on-screen + physical)
+- [~] M1 backend + full-screen page (installed; offset bug under investigation)
+- [~] M2 keyboards (on-screen + physical) (installed; untested)
 - [ ] M3 controller mapping, B exit, hint, scroll
 - [ ] M4 quick-command wheel
 - [ ] M5 visual mapping editor
 - [ ] M6 polish and settings
+
+See `docs/HANDOFF.md` for the current state, known bugs and next steps.
