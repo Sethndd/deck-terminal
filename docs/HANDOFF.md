@@ -58,3 +58,13 @@ Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
    `DBUS_SESSION_BUS_ADDRESS` defaults to `_build_env` in `main.py` (needs sudo restart).
 5. Verify keyboard at top + typing, B hold exit, hint, `tput cols; tput lines`, bars covered on
    entry (5 tries). Seth tests voice by speaking. Commit when verified.
+
+## Backlog (requested by Seth, not implemented yet)
+- **Keyboard position toggle (top/bottom), on the fly.** Today the Steam keyboard is pinned to the
+  top (`src/steam/keyboard.ts`) and the terminal shrinks below it (`kbTop` in `TerminalPage.tsx`).
+  Wanted: a button/keystroke to flip it between top and bottom while it is open, and remember the
+  last position (persist in config, e.g. `keyboardPosition: "top" | "bottom"`) so the next open uses
+  it. Bottom mode = remove the top-pin CSS and instead shrink the terminal from the bottom
+  (inset by the keyboard height) so the prompt row stays visible above it.
+- Quick-command wheel (L2 + left stick), R2 + right stick scroll, future terminal switching: see CLAUDE.md.
+- Nerd Font bundling (p10k icons render as boxes), settings page, visual mapping editor.

@@ -15,6 +15,8 @@ interface Props {
   debug: () => boolean;
   /** Called when the Steam keyboard closes, so the page can take gamepad focus back. */
   onClosed: () => void;
+  /** Fired when we open the Steam keyboard or it closes (so the page can make room for it). */
+  onOpenChange: (open: boolean) => void;
 }
 
 const SENTINEL = "​"; // keeps one character in the input so Backspace always has something to delete
@@ -25,7 +27,7 @@ const DEDUP_MS = 150;
  * keyboard is open (moving focus to xterm's textarea would close it). All keyboard input, on-screen
  * or physical, goes through one translation path (input/keys.ts).
  */
-export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed }: Props) {
+export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenChange }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -34,6 +36,7 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed }: Props
       console.error("[deck-terminal] hidden input not found");
       return;
     }
+    const win = input.ownerDocument.defaultView ?? window;
     let open = false;
     let last = { data: "", at: 0, tag: "" };
 
@@ -112,13 +115,15 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed }: Props
       handleKey(e);
     };
 
+    // "open" means: we asked Steam to show its keyboard. Steam may also focus this input through
+    // gamepad navigation without showing a keyboard, so focus alone must not count as open.
     const onFocus = () => {
-      open = true;
       reset();
     };
     const onBlur = () => {
       if (!open) return;
       open = false;
+      onOpenChange(false);
       window.setTimeout(onClosed, 50);
     };
 
@@ -126,7 +131,7 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed }: Props
     input.addEventListener("input", onInput);
     input.addEventListener("focus", onFocus);
     input.addEventListener("blur", onBlur);
-    window.addEventListener("keydown", onWindowKeydown, true);
+    win.addEventListener("keydown", onWindowKeydown, true);
 
     apiRef.current = {
       isOpen: () => open,
@@ -134,6 +139,8 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed }: Props
         if (open) {
           input.blur();
         } else {
+          open = true;
+          onOpenChange(true);
           input.focus();
           input.click(); // Steam shows the keyboard on click of a keyboard-target input
         }
@@ -146,7 +153,7 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed }: Props
       input.removeEventListener("input", onInput);
       input.removeEventListener("focus", onFocus);
       input.removeEventListener("blur", onBlur);
-      window.removeEventListener("keydown", onWindowKeydown, true);
+      win.removeEventListener("keydown", onWindowKeydown, true);
     };
   }, []);
 

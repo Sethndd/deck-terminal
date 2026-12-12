@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { restartTerminal, sendInput } from "../backend";
 import { currentConfig } from "../config";
 import { createController } from "../input/controller";
-import { hideFocusRing, uncoverStacking } from "../steam/chrome";
-import { getSession, nudge, refit } from "./store";
+import { hideFocusRing, resolveClasses, uncoverStacking } from "../steam/chrome";
+import xtermCss from "@xterm/xterm/css/xterm.css";
+import { ensureOpen, getSession, nudge, refit } from "./store";
 import { Btn } from "../input/buttons";
 import { pinKeyboardToTop } from "../steam/keyboard";
 import { injectStyle } from "../steam/chrome";
@@ -22,6 +23,9 @@ export function TerminalPage() {
   const kbApi = useRef<KeyboardApi | null>(null);
   const [hintVisible, setHintVisible] = useState(true);
   const [holding, setHolding] = useState(false);
+  // Space taken at the top by Steam's keyboard while it is open, so the prompt stays visible below it.
+  const [kbTop, setKbTop] = useState(0);
+  const [kbOpen, setKbOpen] = useState(false);
   const hintTimer = useRef<number>();
   const showHint = (ms: number) => {
     setHintVisible(true);
@@ -38,19 +42,24 @@ export function TerminalPage() {
   useEffect(() => {
     const root = rootRef.current!;
     const area = areaRef.current!;
+    // Everything below must target the document/window the page really lives in.
+    const doc = root.ownerDocument;
+    const win = doc.defaultView ?? window;
     const undoStacking = uncoverStacking(root);
-    const undoRing = hideFocusRing();
-    const undoKb = pinKeyboardToTop(currentConfig().insetTop);
-    const undoHintCss = injectStyle("deck-terminal-hint", HINT_CSS);
+    const undoRing = hideFocusRing(doc);
+    const undoKb = pinKeyboardToTop(doc, currentConfig().insetTop);
+    const undoHintCss = injectStyle(doc, "deck-terminal-hint", HINT_CSS);
+    const undoXtermCss = injectStyle(doc, "deck-terminal-xterm-css", xtermCss);
     showHint(5000);
     area.appendChild(session.host);
+    ensureOpen(session);
 
     let raf = 0;
     const doFit = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => refit(session));
+      win.cancelAnimationFrame(raf);
+      raf = win.requestAnimationFrame(() => refit(session));
     };
-    const ro = new ResizeObserver(doFit);
+    const ro = new win.ResizeObserver(doFit);
     ro.observe(area);
 
     takeFocusRef.current = () => {
@@ -76,24 +85,43 @@ export function TerminalPage() {
     session.listeners.add(refresh);
 
     const onBlur = () => ctrl.current?.stopAll();
-    window.addEventListener("blur", onBlur);
+    win.addEventListener("blur", onBlur);
 
     return () => {
-      window.removeEventListener("blur", onBlur);
+      win.removeEventListener("blur", onBlur);
       session.listeners.delete(refresh);
       ctrl.current?.stopAll();
       timers.forEach(window.clearTimeout);
       window.clearTimeout(nudgeTimer);
-      cancelAnimationFrame(raf);
+      win.cancelAnimationFrame(raf);
       ro.disconnect();
       session.host.remove(); // detach only: the xterm instance stays alive in the store
       window.clearTimeout(hintTimer.current);
       undoHintCss();
+      undoXtermCss();
       undoKb();
       undoRing();
       undoStacking();
     };
   }, [id]);
+
+  useEffect(() => {
+    if (!kbOpen) {
+      setKbTop(0);
+      return;
+    }
+    const doc = rootRef.current!.ownerDocument;
+    const win = doc.defaultView ?? window;
+    const sel = resolveClasses("VirtualKeyboardContainer").map((c) => "." + c).join(",");
+    const measure = () => {
+      let bottom = 0;
+      if (sel) doc.querySelectorAll(sel).forEach((el) => (bottom = Math.max(bottom, el.getBoundingClientRect().bottom)));
+      setKbTop(Math.round(bottom));
+    };
+    measure();
+    const t = win.setInterval(measure, 120);
+    return () => win.clearInterval(t);
+  }, [kbOpen]);
 
   const ctrl = useRef<ReturnType<typeof createController>>();
   if (!ctrl.current) {
@@ -114,7 +142,7 @@ export function TerminalPage() {
       evt.stopPropagation?.();
       return;
     }
-    if (cfg.debugButtons) console.log("[deck-terminal] button", isDown ? "down" : "up", detail.button);
+    if (cfg.debugButtons || (globalThis as any).__deckTerminal?.debug) console.log("[deck-terminal] button", isDown ? "down" : "up", detail.button);
     // Exited process: A restarts it.
     if (!session.alive && isDown && detail.button === Btn.A) {
       session.term.reset();
@@ -139,7 +167,7 @@ export function TerminalPage() {
         position: "fixed",
         left: 0,
         right: 0,
-        top: cfg.insetTop,
+        top: Math.max(cfg.insetTop, kbTop),
         bottom: cfg.insetBottom,
         zIndex: 7100,
         background: "#000",
@@ -156,15 +184,16 @@ export function TerminalPage() {
         onButtonUp={(e: any) => handle(e, false)}
       >
         <div ref={areaRef} style={{ position: "absolute", inset: 0 }} />
-        <KeyboardBridge
-          apiRef={kbApi}
-          getTerm={() => session.term}
-          send={sendData}
-          debug={() => currentConfig().debugButtons}
-          onClosed={() => takeFocusRef.current()}
-        />
         <ExitHint position={cfg.hintPosition} visible={hintVisible} holding={holding} />
       </FocusableAny>
+      <KeyboardBridge
+        apiRef={kbApi}
+        getTerm={() => session.term}
+        send={sendData}
+        debug={() => currentConfig().debugButtons}
+        onClosed={() => takeFocusRef.current()}
+        onOpenChange={setKbOpen}
+      />
     </div>
   );
 }

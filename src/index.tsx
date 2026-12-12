@@ -1,10 +1,8 @@
 import { definePlugin, routerHook } from "@decky/api";
 import { DialogButton, Focusable, ButtonItem, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
 import { useEffect, useState } from "react";
-import xtermCss from "@xterm/xterm/css/xterm.css";
 import { createTerminal, getTerminals, removeTerminal, TermInfo } from "./backend";
 import { currentConfig, loadConfig } from "./config";
-import { injectStyle } from "./steam/chrome";
 import { dropSession, disposeAllSessions } from "./terminal/store";
 import { ROUTE, TerminalPage } from "./terminal/TerminalPage";
 
@@ -13,6 +11,12 @@ const open = (id: string) => {
   Navigation.Navigate(ROUTE.replace(":id", id));
 };
 
+async function addTerminal() {
+  const id = crypto.randomUUID();
+  await createTerminal(id, currentConfig().defaultCommand || null, 24, 80);
+  open(id);
+}
+
 function Panel() {
   const [terms, setTerms] = useState<TermInfo[]>([]);
   const refresh = () => getTerminals().then(setTerms).catch((e) => console.error(e));
@@ -20,11 +24,7 @@ function Panel() {
     refresh();
   }, []);
 
-  const add = async () => {
-    const id = crypto.randomUUID();
-    await createTerminal(id, currentConfig().defaultCommand || null, 24, 80);
-    open(id);
-  };
+  const add = addTerminal;
   const close = async (id: string) => {
     dropSession(id);
     await removeTerminal(id);
@@ -64,7 +64,9 @@ const Icon = () => (
 
 export default definePlugin(() => {
   loadConfig();
-  const removeCss = injectStyle("deck-terminal-xterm-css", xtermCss);
+  // Debug handle so CDP can do exactly what the panel button does (do NOT call the Decky API
+  // `connect()` from CDP: it hijacks the plugin's event routing).
+  (globalThis as any).__deckTerminal = { ...(globalThis as any).__deckTerminal, add: addTerminal };
   routerHook.addRoute(ROUTE, TerminalPage, { exact: true });
   return {
     name: "Deck Terminal",
@@ -74,7 +76,6 @@ export default definePlugin(() => {
     onDismount() {
       routerHook.removeRoute(ROUTE);
       disposeAllSessions();
-      removeCss();
     },
   };
 });

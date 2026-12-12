@@ -3,8 +3,11 @@
 // Target: "Steam Big Picture Mode" (exists only in Game Mode); falls back to SharedJSContext.
 const expr = process.argv[2];
 const list = await (await fetch("http://localhost:8080/json")).json();
-const target =
-  list.find((t) => t.title === "Steam Big Picture Mode") || list.find((t) => t.title === "SharedJSContext");
+// Optional 2nd arg: exact target title (e.g. SharedJSContext).
+const want = process.argv[3];
+const target = want
+  ? list.find((t) => t.title === want)
+  : list.find((t) => t.title === "Steam Big Picture Mode") || list.find((t) => t.title === "SharedJSContext");
 if (!target) { console.error("No CDP target. Titles:", list.map((t) => t.title)); process.exit(2); }
 console.error("target:", target.title);
 const ws = new WebSocket(target.webSocketDebuggerUrl);

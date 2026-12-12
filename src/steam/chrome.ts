@@ -22,11 +22,13 @@ interface Saved {
 }
 
 export function uncoverStacking(root: HTMLElement): () => void {
+  // The plugin JS runs in SharedJSContext, but the page lives in another window: use that window's APIs.
+  const win = root.ownerDocument.defaultView ?? window;
   const saved = new Map<HTMLElement, Map<string, Saved>>();
 
   const apply = () => {
     for (let el = root.parentElement; el && el !== document.body; el = el.parentElement) {
-      const cs = getComputedStyle(el);
+      const cs = win.getComputedStyle(el);
       for (const [prop, value, needs] of PROPS) {
         if (!needs(cs)) continue;
         let per = saved.get(el);
@@ -40,9 +42,9 @@ export function uncoverStacking(root: HTMLElement): () => void {
   };
 
   apply();
-  const timer = window.setInterval(apply, 150);
+  const timer = win.setInterval(apply, 150);
   return () => {
-    window.clearInterval(timer);
+    win.clearInterval(timer);
     saved.forEach((per, el) => {
       per.forEach((s, prop) => {
         if (s.value) el.style.setProperty(prop, s.value, s.priority);
@@ -64,20 +66,20 @@ export function resolveClasses(key: string): string[] {
 }
 
 /** Inject a <style> into the page; returns a remover. */
-export function injectStyle(id: string, css: string): () => void {
-  let el = document.getElementById(id) as HTMLStyleElement | null;
+export function injectStyle(doc: Document, id: string, css: string): () => void {
+  let el = doc.getElementById(id) as HTMLStyleElement | null;
   if (!el) {
-    el = document.createElement("style");
+    el = doc.createElement("style");
     el.id = id;
-    document.head.appendChild(el);
+    doc.head.appendChild(el);
   }
   el.textContent = css;
   return () => el?.remove();
 }
 
 /** Hide Steam's global focus ring while the terminal page is mounted. */
-export function hideFocusRing(): () => void {
+export function hideFocusRing(doc: Document): () => void {
   const classes = resolveClasses("FocusRing");
   if (!classes.length) return () => {};
-  return injectStyle("deck-terminal-focusring", classes.map((c) => `.${c}`).join(",") + " { display: none !important; }");
+  return injectStyle(doc, "deck-terminal-focusring", classes.map((c) => `.${c}`).join(",") + " { display: none !important; }");
 }

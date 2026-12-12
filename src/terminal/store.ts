@@ -18,12 +18,15 @@ export interface Session {
   alive: boolean;
   exitCode: number | null;
   gotOutput: boolean;
+  opened: boolean;
   /** Called when title/alive changes so the UI can refresh. */
   listeners: Set<() => void>;
   dispose: () => void;
 }
 
 const sessions = new Map<string, Session>();
+// Debug handle: inspect from CDP in SharedJSContext (`__deckTerminal.sessions`).
+(globalThis as any).__deckTerminal = { ...(globalThis as any).__deckTerminal, sessions };
 
 const THEME = {
   background: "#000000",
@@ -48,8 +51,6 @@ export function getSession(id: string): Session {
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
-  term.open(host);
-
   const s: Session = {
     id,
     term,
@@ -59,6 +60,7 @@ export function getSession(id: string): Session {
     alive: true,
     exitCode: null,
     gotOutput: false,
+    opened: false,
     listeners: new Set(),
     dispose: () => {},
   };
@@ -131,6 +133,17 @@ export function getSession(id: string): Session {
   return s;
 }
 
+/**
+ * xterm must be opened once its host is inside the page's own document (not SharedJSContext's),
+ * so it binds to the right window for rAF, measurements and events.
+ */
+export function ensureOpen(s: Session): void {
+  if (!s.opened) {
+    s.term.open(s.host);
+    s.opened = true;
+  }
+}
+
 export function dropSession(id: string): void {
   const s = sessions.get(id);
   if (s) {
@@ -146,6 +159,7 @@ export function disposeAllSessions(): void {
 
 /** Fit to the host size, then make sure the pty knows even if the grid did not change. */
 export function refit(s: Session): void {
+  if (!s.opened) return;
   try {
     s.fit.fit();
   } catch {
@@ -156,6 +170,6 @@ export function refit(s: Session): void {
 /** Force a SIGWINCH (cols-1 then cols) when nothing was drawn, so the shell repaints its prompt. */
 export function nudge(s: Session): void {
   const { rows, cols } = s.term;
-  if (cols < 2) return;
+  if (!s.opened || cols < 2) return;
   resizeTerminal(s.id, rows, cols - 1).then(() => resizeTerminal(s.id, rows, cols));
 }

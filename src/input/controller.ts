@@ -8,7 +8,6 @@ import { currentConfig } from "../config";
  */
 const HOLD_EXIT_MS = 1000;
 const REPEAT_CAP_MS = 30_000;
-const SPACE_CAP_MS = 10 * 60_000;
 
 export interface ControllerHooks {
   term: () => Terminal;
@@ -79,7 +78,8 @@ export function createController(h: ControllerHooks) {
       case Btn.MENU: h.send("\x1b[Z"); return true;
       case Btn.L1: h.send("\t"); return true;
       case Btn.R1: startRepeat(button, () => "\x7f"); return true;
-      case Btn.Y: startRepeat(button, () => " ", SPACE_CAP_MS); return true;
+      // Single Space per press: Claude Code voice is in "tap" mode (tap starts, tap stops and sends).
+      case Btn.Y: h.send(" "); return true;
       case Btn.B:
         if (!bHeld) {
           bHeld = true;
@@ -100,10 +100,10 @@ export function createController(h: ControllerHooks) {
   const up = (button: number): boolean => {
     switch (button) {
       case Btn.UP: case Btn.DOWN: case Btn.LEFT: case Btn.RIGHT:
-      case Btn.R1: case Btn.Y:
+      case Btn.R1:
         stopRepeat(button);
         return true;
-      case Btn.A: case Btn.L1: case Btn.X: case Btn.VIEW: case Btn.MENU:
+      case Btn.A: case Btn.L1: case Btn.Y: case Btn.X: case Btn.VIEW: case Btn.MENU:
         return true;
       case Btn.B:
         window.clearTimeout(bTimer);
