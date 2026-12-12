@@ -72,3 +72,10 @@ Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
   terminal and must NOT resize the terminal container (no `kbTop` shrink, no pty resize when it
   opens/closes). This replaces the interim "terminal shrinks below the keyboard" behavior added in
   `TerminalPage.tsx` (kbTop effect); remove it when implementing. Pairs with the top/bottom toggle.
+- **X button redesign (Seth's proposal, supersedes "X toggles keyboard"):** X tap = Backspace;
+  X held 1 s = open Steam keyboard at the last used position; X held + D-pad Up/Down = open it at
+  top/bottom immediately and remember that position (persist `keyboardPosition`). While X is held the
+  D-pad must not send arrows. Delays (X hold, B hold, repeat delay/interval) must be configurable in
+  Settings (`xHoldMs`, `bHoldMs`). Implement together with the floating keyboard (no terminal resize).
+  Code: `src/input/controller.ts` (X case, add hold timer like B), `KeyboardBridge.tsx` (position arg),
+  `src/steam/keyboard.ts` (top/bottom CSS).
