@@ -1,11 +1,15 @@
 import { Focusable, Navigation, useParams } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
-import { restartTerminal } from "../backend";
+import { restartTerminal, sendInput } from "../backend";
 import { currentConfig } from "../config";
 import { createController } from "../input/controller";
 import { hideFocusRing, uncoverStacking } from "../steam/chrome";
 import { getSession, nudge, refit } from "./store";
 import { Btn } from "../input/buttons";
+import { pinKeyboardToTop } from "../steam/keyboard";
+import { injectStyle } from "../steam/chrome";
+import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
+import { ExitHint, HINT_CSS } from "./ExitHint";
 
 export const ROUTE = "/deck-terminal/terminals/:id";
 
@@ -15,14 +19,30 @@ export function TerminalPage() {
   const areaRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<any>(null);
   const [, bump] = useState(0);
+  const kbApi = useRef<KeyboardApi | null>(null);
+  const [hintVisible, setHintVisible] = useState(true);
+  const [holding, setHolding] = useState(false);
+  const hintTimer = useRef<number>();
+  const showHint = (ms: number) => {
+    setHintVisible(true);
+    window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => setHintVisible(false), ms);
+  };
   const cfg = currentConfig();
   const session = getSession(id);
+  const takeFocusRef = useRef<() => void>(() => {});
+  const sendData = (d: string) => {
+    if (session.alive) sendInput(id, d).catch((e) => console.error(e));
+  };
 
   useEffect(() => {
     const root = rootRef.current!;
     const area = areaRef.current!;
     const undoStacking = uncoverStacking(root);
     const undoRing = hideFocusRing();
+    const undoKb = pinKeyboardToTop(currentConfig().insetTop);
+    const undoHintCss = injectStyle("deck-terminal-hint", HINT_CSS);
+    showHint(5000);
     area.appendChild(session.host);
 
     let raf = 0;
@@ -33,13 +53,14 @@ export function TerminalPage() {
     const ro = new ResizeObserver(doFit);
     ro.observe(area);
 
-    const takeFocus = () => {
+    takeFocusRef.current = () => {
       try {
         navRef.current?.TakeFocus?.();
       } catch (e) {
         console.error("[deck-terminal] TakeFocus failed", e);
       }
     };
+    const takeFocus = takeFocusRef.current;
     // The page animates in; re-fit and re-take focus while it settles.
     const timers = [0, 300, 1000, 2000].map((ms) =>
       window.setTimeout(() => {
@@ -66,6 +87,9 @@ export function TerminalPage() {
       cancelAnimationFrame(raf);
       ro.disconnect();
       session.host.remove(); // detach only: the xterm instance stays alive in the store
+      window.clearTimeout(hintTimer.current);
+      undoHintCss();
+      undoKb();
       undoRing();
       undoStacking();
     };
@@ -75,8 +99,11 @@ export function TerminalPage() {
   if (!ctrl.current) {
     ctrl.current = createController({
       term: () => session.term,
-      send: (d) => session.alive && import("../backend").then((b) => b.sendInput(id, d)),
+      send: sendData,
       exit: () => Navigation.NavigateBack(),
+      toggleKeyboard: () => kbApi.current?.toggle(),
+      onHold: setHolding,
+      onTap: () => showHint(3500),
     });
   }
 
@@ -129,6 +156,14 @@ export function TerminalPage() {
         onButtonUp={(e: any) => handle(e, false)}
       >
         <div ref={areaRef} style={{ position: "absolute", inset: 0 }} />
+        <KeyboardBridge
+          apiRef={kbApi}
+          getTerm={() => session.term}
+          send={sendData}
+          debug={() => currentConfig().debugButtons}
+          onClosed={() => takeFocusRef.current()}
+        />
+        <ExitHint position={cfg.hintPosition} visible={hintVisible} holding={holding} />
       </FocusableAny>
     </div>
   );

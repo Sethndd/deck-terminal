@@ -14,6 +14,10 @@ export interface ControllerHooks {
   term: () => Terminal;
   send: (data: string) => void;
   exit: () => void;
+  toggleKeyboard: () => void;
+  /** B hold started / ended without reaching the exit threshold / short tap sent Escape. */
+  onHold: (holding: boolean) => void;
+  onTap: () => void;
 }
 
 interface Repeater {
@@ -58,6 +62,7 @@ export function createController(h: ControllerHooks) {
     repeaters.forEach((r) => r.stop());
     repeaters.clear();
     window.clearTimeout(bTimer);
+    if (bHeld) h.onHold(false);
     bHeld = false;
   };
 
@@ -68,6 +73,10 @@ export function createController(h: ControllerHooks) {
       case Btn.RIGHT: startRepeat(button, () => arrow("C")); return true;
       case Btn.LEFT: startRepeat(button, () => arrow("D")); return true;
       case Btn.A: h.send("\r"); return true;
+      case Btn.X: h.toggleKeyboard(); return true;
+      // Temporary until the quick-command wheel (M4): Ctrl+C and Shift+Tab are needed to work in Claude Code.
+      case Btn.VIEW: h.send("\x03"); return true;
+      case Btn.MENU: h.send("\x1b[Z"); return true;
       case Btn.L1: h.send("\t"); return true;
       case Btn.R1: startRepeat(button, () => "\x7f"); return true;
       case Btn.Y: startRepeat(button, () => " ", SPACE_CAP_MS); return true;
@@ -75,8 +84,10 @@ export function createController(h: ControllerHooks) {
         if (!bHeld) {
           bHeld = true;
           bFired = false;
+          h.onHold(true);
           bTimer = window.setTimeout(() => {
             bFired = true;
+            h.onHold(false);
             h.exit();
           }, HOLD_EXIT_MS);
         }
@@ -92,11 +103,15 @@ export function createController(h: ControllerHooks) {
       case Btn.R1: case Btn.Y:
         stopRepeat(button);
         return true;
-      case Btn.A: case Btn.L1:
+      case Btn.A: case Btn.L1: case Btn.X: case Btn.VIEW: case Btn.MENU:
         return true;
       case Btn.B:
         window.clearTimeout(bTimer);
-        if (bHeld && !bFired) h.send("\x1b");
+        if (bHeld && !bFired) {
+          h.onHold(false);
+          h.send("\x1b");
+          h.onTap();
+        }
         bHeld = false;
         return true;
       default:

@@ -1,4 +1,5 @@
 import { getConfigRaw } from "./backend";
+import type { HintPosition } from "./terminal/ExitHint";
 
 export interface Config {
   /** Command run by new terminals. Empty = login shell. */
@@ -10,6 +11,7 @@ export interface Config {
   repeatDelay: number;
   repeatInterval: number;
   debugButtons: boolean;
+  hintPosition: HintPosition;
 }
 
 export const DEFAULT_CONFIG: Config = {
@@ -21,6 +23,7 @@ export const DEFAULT_CONFIG: Config = {
   repeatDelay: 400,
   repeatInterval: 33,
   debugButtons: false,
+  hintPosition: "top-right",
 };
 
 let cached: Config = { ...DEFAULT_CONFIG };
