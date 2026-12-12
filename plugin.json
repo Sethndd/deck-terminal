@@ -1,0 +1,11 @@
+{
+  "name": "Deck Terminal",
+  "author": "Seth",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": ["terminal"],
+    "description": "Controller-first full-screen terminal for Game Mode.",
+    "image": ""
+  }
+}

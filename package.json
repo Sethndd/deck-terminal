@@ -1,0 +1,31 @@
+{
+  "name": "deck-terminal",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Controller-first full-screen terminal for Steam Deck Game Mode.",
+  "scripts": {
+    "build": "rollup -c",
+    "watch": "rollup -c -w"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@decky/rollup": "^1.0.1",
+    "@decky/ui": "^4.10.0",
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0",
+    "@types/webpack": "^5.28.5",
+    "rollup": "^4.22.5",
+    "rollup-plugin-import-css": "^3.3.1",
+    "typescript": "^5.6.2"
+  },
+  "dependencies": {
+    "@decky/api": "^1.1.2",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "tslib": "^2.7.0"
+  },
+  "pnpm": {
+    "peerDependencyRules": { "ignoreMissing": ["react", "react-dom"] }
+  }
+}
