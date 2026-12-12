@@ -73,6 +73,16 @@ Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
   Never call the Decky API `connect()` from CDP: it hijacks the plugin's event routing.
 
 ## Backlog
+- **B hold sometimes does not leave (partly understood, time-boxed and parked).** Reproduced with
+  `scripts/test-bstress.sh`: 7 of 8 scenarios leave fine; the failing one is "keyboard open -> B closes
+  it -> hold B within ~0.2 s". The B that closes Steam's keyboard is consumed by the keyboard, and Steam
+  keeps gamepad focus on the hidden field for ~100-200 ms, so the next press is lost. Mitigations in
+  place: close detection every 50 ms, refocus at 0/100/300 ms. Likely real-world case: user holds B to
+  exit while the keyboard is open -> first B only closes the keyboard, the rest of the hold is ignored
+  (by design they must release and hold again). Ideas: show the hint "B closes the keyboard" while it is
+  open; read raw controller state with `SteamClient.Input` (e.g. `RegisterForControllerStateChanges`)
+  instead of relying on focus. `navigator.getGamepads()` returns nothing for the page (verified), so it
+  is not an option.
 - M3: L2/R2 + sticks (scroll with R2 + right stick), verify View/Menu reach the page.
 - M4: quick-command wheel (L2 + left stick). M5: visual mapping editor.
 - M6: Settings page (xHoldMs, bHoldMs, repeat, hint position, font), Nerd Font bundling (p10k icons

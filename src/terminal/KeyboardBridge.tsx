@@ -104,7 +104,9 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
     openRef.current = false;
     setMounted(false);
     onOpenChange(false);
-    (probe.current?.ownerDocument.defaultView ?? window).setTimeout(onClosed, 50);
+    // Take gamepad focus back right away, and again shortly after in case Steam re-focuses the field.
+    const pw = probe.current?.ownerDocument.defaultView ?? window;
+    [0, 100, 300].forEach((ms) => pw.setTimeout(onClosed, ms));
   };
 
   // When the hidden field appears: wire it, focus it and ask Steam to show its keyboard.
@@ -169,7 +171,7 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
         input.blur();
         close();
       }
-    }, 150);
+    }, 50);
     return () => {
       pw.clearInterval(watcher);
       pw.clearTimeout(t);
