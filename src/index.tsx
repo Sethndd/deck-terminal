@@ -40,9 +40,9 @@ function Panel() {
       </PanelSectionRow>
       {terms.map((t) => (
         <PanelSectionRow key={t.id}>
-          <Focusable style={{ display: "flex", gap: 8, width: "100%" }} flow-children="horizontal">
+          <Focusable style={{ display: "flex", gap: 12, padding: "10px 16px", margin: "0 -16px" }} flow-children="horizontal">
             <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={() => open(t.id)}>
-              {t.title || t.command || t.id.slice(0, 8)}
+              {t.title || (t.command ? t.command : "Shell") + " " + t.id.slice(0, 4)}
               {t.alive ? "" : " (exited)"}
             </DialogButton>
             <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={() => close(t.id)}>
@@ -66,7 +66,16 @@ export default definePlugin(() => {
   loadConfig();
   // Debug handle so CDP can do exactly what the panel button does (do NOT call the Decky API
   // `connect()` from CDP: it hijacks the plugin's event routing).
-  (globalThis as any).__deckTerminal = { ...(globalThis as any).__deckTerminal, add: addTerminal };
+  (globalThis as any).__deckTerminal = {
+    ...(globalThis as any).__deckTerminal,
+    add: addTerminal,
+    clearAll: async () => {
+      for (const t of await getTerminals()) {
+        dropSession(t.id);
+        await removeTerminal(t.id);
+      }
+    },
+  };
   routerHook.addRoute(ROUTE, TerminalPage, { exact: true });
   return {
     name: "Deck Terminal",

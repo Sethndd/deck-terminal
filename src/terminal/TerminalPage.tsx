@@ -27,10 +27,11 @@ export function TerminalPage() {
   const [kbTop, setKbTop] = useState(0);
   const [kbOpen, setKbOpen] = useState(false);
   const hintTimer = useRef<number>();
+  const pageWin = (): Window => rootRef.current?.ownerDocument.defaultView ?? window;
   const showHint = (ms: number) => {
     setHintVisible(true);
-    window.clearTimeout(hintTimer.current);
-    hintTimer.current = window.setTimeout(() => setHintVisible(false), ms);
+    pageWin().clearTimeout(hintTimer.current);
+    hintTimer.current = pageWin().setTimeout(() => setHintVisible(false), ms);
   };
   const cfg = currentConfig();
   const session = getSession(id);
@@ -72,12 +73,12 @@ export function TerminalPage() {
     const takeFocus = takeFocusRef.current;
     // The page animates in; re-fit and re-take focus while it settles.
     const timers = [0, 300, 1000, 2000].map((ms) =>
-      window.setTimeout(() => {
+      win.setTimeout(() => {
         refit(session);
         takeFocus();
       }, ms),
     );
-    const nudgeTimer = window.setTimeout(() => {
+    const nudgeTimer = win.setTimeout(() => {
       if (!session.gotOutput && session.alive) nudge(session);
     }, 1500);
 
@@ -91,12 +92,12 @@ export function TerminalPage() {
       win.removeEventListener("blur", onBlur);
       session.listeners.delete(refresh);
       ctrl.current?.stopAll();
-      timers.forEach(window.clearTimeout);
-      window.clearTimeout(nudgeTimer);
+      timers.forEach((t) => win.clearTimeout(t));
+      win.clearTimeout(nudgeTimer);
       win.cancelAnimationFrame(raf);
       ro.disconnect();
       session.host.remove(); // detach only: the xterm instance stays alive in the store
-      window.clearTimeout(hintTimer.current);
+      win.clearTimeout(hintTimer.current);
       undoHintCss();
       undoXtermCss();
       undoKb();
@@ -128,7 +129,14 @@ export function TerminalPage() {
     ctrl.current = createController({
       term: () => session.term,
       send: sendData,
-      exit: () => Navigation.NavigateBack(),
+      win: pageWin,
+      exit: () => {
+        Navigation.NavigateBack();
+        // If history is odd and we are still on the page shortly after, go to the library instead.
+        pageWin().setTimeout(() => {
+          if (rootRef.current?.isConnected) Navigation.Navigate("/library/home");
+        }, 600);
+      },
       toggleKeyboard: () => kbApi.current?.toggle(),
       onHold: setHolding,
       onTap: () => showHint(3500),

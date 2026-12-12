@@ -13,6 +13,8 @@ export interface ControllerHooks {
   term: () => Terminal;
   send: (data: string) => void;
   exit: () => void;
+  /** Window the page lives in: timers must run there, not in the hidden SharedJSContext. */
+  win: () => Window;
   toggleKeyboard: () => void;
   /** B hold started / ended without reaching the exit threshold / short tap sent Escape. */
   onHold: (holding: boolean) => void;
@@ -24,6 +26,7 @@ interface Repeater {
 }
 
 export function createController(h: ControllerHooks) {
+  const W = () => h.win();
   const repeaters = new Map<number, Repeater>();
   let bTimer: number | undefined;
   let bHeld = false;
@@ -39,15 +42,15 @@ export function createController(h: ControllerHooks) {
     const cfg = currentConfig();
     h.send(produce());
     let interval: number | undefined;
-    const delay = window.setTimeout(() => {
-      interval = window.setInterval(() => h.send(produce()), cfg.repeatInterval);
+    const delay = W().setTimeout(() => {
+      interval = W().setInterval(() => h.send(produce()), cfg.repeatInterval);
     }, cfg.repeatDelay);
-    const cap = window.setTimeout(() => stopRepeat(button), capMs);
+    const cap = W().setTimeout(() => stopRepeat(button), capMs);
     repeaters.set(button, {
       stop: () => {
-        window.clearTimeout(delay);
-        window.clearTimeout(cap);
-        if (interval !== undefined) window.clearInterval(interval);
+        W().clearTimeout(delay);
+        W().clearTimeout(cap);
+        if (interval !== undefined) W().clearInterval(interval);
       },
     });
   };
@@ -60,7 +63,7 @@ export function createController(h: ControllerHooks) {
   const stopAll = () => {
     repeaters.forEach((r) => r.stop());
     repeaters.clear();
-    window.clearTimeout(bTimer);
+    W().clearTimeout(bTimer);
     if (bHeld) h.onHold(false);
     bHeld = false;
   };
@@ -81,11 +84,13 @@ export function createController(h: ControllerHooks) {
       // Single Space per press: Claude Code voice is in "tap" mode (tap starts, tap stops and sends).
       case Btn.Y: h.send(" "); return true;
       case Btn.B:
-        if (!bHeld) {
+        // Always restart: a lost B-up (focus moved while held) must not block later holds.
+        W().clearTimeout(bTimer);
+        {
           bHeld = true;
           bFired = false;
           h.onHold(true);
-          bTimer = window.setTimeout(() => {
+          bTimer = W().setTimeout(() => {
             bFired = true;
             h.onHold(false);
             h.exit();
@@ -106,7 +111,7 @@ export function createController(h: ControllerHooks) {
       case Btn.A: case Btn.L1: case Btn.Y: case Btn.X: case Btn.VIEW: case Btn.MENU:
         return true;
       case Btn.B:
-        window.clearTimeout(bTimer);
+        W().clearTimeout(bTimer);
         if (bHeld && !bFired) {
           h.onHold(false);
           h.send("\x1b");

@@ -103,7 +103,7 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
     openRef.current = false;
     setMounted(false);
     onOpenChange(false);
-    window.setTimeout(onClosed, 50);
+    (probe.current?.ownerDocument.defaultView ?? window).setTimeout(onClosed, 50);
   };
 
   // When the hidden field appears: wire it, focus it and ask Steam to show its keyboard.
@@ -150,7 +150,8 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
     input.addEventListener("blur", onBlur);
     reset();
     // Let Steam finish mounting its keyboard hooks before asking for focus + click.
-    const t = window.setTimeout(() => {
+    const pw = input.ownerDocument.defaultView ?? window;
+    const t = pw.setTimeout(() => {
       input.focus();
       input.click(); // Steam shows the keyboard on click of a keyboard-target input
     }, 50);
@@ -160,7 +161,7 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
     const sel = resolveClasses("VirtualKeyboardContainer").map((c) => "." + c).join(",");
     const started = performance.now();
     let seen = false;
-    const watcher = window.setInterval(() => {
+    const watcher = pw.setInterval(() => {
       const shown = !!sel && [...doc.querySelectorAll(sel)].some((el) => el.getBoundingClientRect().height > 0);
       if (shown) seen = true;
       else if ((seen && performance.now() - started > 400) || performance.now() - started > 3000) {
@@ -169,8 +170,8 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
       }
     }, 150);
     return () => {
-      window.clearInterval(watcher);
-      window.clearTimeout(t);
+      pw.clearInterval(watcher);
+      pw.clearTimeout(t);
       input.removeEventListener("keydown", onKeydown);
       input.removeEventListener("input", onInput);
       input.removeEventListener("blur", onBlur);
