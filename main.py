@@ -54,6 +54,15 @@ def _build_env() -> dict:
     env["HOME"] = decky.HOME
     env.setdefault("USER", decky.USER)
     env["SHELL"] = _user_shell()
+    # Decky starts plugins with a minimal environment. Programs that talk to the session (audio for
+    # Claude Code voice, D-Bus) need these to find PipeWire/PulseAudio and the session bus.
+    runtime = f"/run/user/{os.getuid()}"
+    if os.path.isdir(runtime):
+        env.setdefault("XDG_RUNTIME_DIR", runtime)
+        if os.path.exists(f"{runtime}/bus"):
+            env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={runtime}/bus")
+        if os.path.exists(f"{runtime}/pulse/native"):
+            env.setdefault("PULSE_SERVER", f"unix:{runtime}/pulse/native")
     return env
 
 

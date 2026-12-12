@@ -68,3 +68,7 @@ Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
   (inset by the keyboard height) so the prompt row stays visible above it.
 - Quick-command wheel (L2 + left stick), R2 + right stick scroll, future terminal switching: see CLAUDE.md.
 - Nerd Font bundling (p10k icons render as boxes), settings page, visual mapping editor.
+- **Floating keyboard (Seth, follow-up to the position toggle):** the keyboard must float over the
+  terminal and must NOT resize the terminal container (no `kbTop` shrink, no pty resize when it
+  opens/closes). This replaces the interim "terminal shrinks below the keyboard" behavior added in
+  `TerminalPage.tsx` (kbTop effect); remove it when implementing. Pairs with the top/bottom toggle.
