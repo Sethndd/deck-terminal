@@ -20,7 +20,7 @@ superseded by the "Controls redesign" below).
 - License: MIT (assumed, confirm before any public release). Third parties: xterm.js (MIT),
   ptyprocess (ISC, vendored in `py_modules/` with its LICENSE). Keep THIRD_PARTY_LICENSES updated.
 - Controls redesign: **L2 held + left stick = radial quick-command wheel** (release L2 runs the
-  entry, centered stick cancels, X inserts without Enter). **R2 held + right stick = scroll**.
+  entry, centered stick cancels, X inserts without Enter). **R2 held + right stick = scroll** (sticks do not reach the page: implemented as R2 + D-pad).
   Fallback if stick axes do not reach the page: trigger + D-pad. Wheel config is a simple list
   editor in Settings (`quickCommands` in config.json). Future: R2 + stick switches terminals.
 - Other mappings as in SPEC: D-pad arrows, A Enter, B tap Esc / hold 1 s exit, X Steam keyboard
@@ -49,9 +49,9 @@ superseded by the "Controls redesign" below).
 - Suppress the global FocusRing (`noFocusRing` + runtime-resolved CSS).
 
 ## Status
-- [~] M1 backend + full-screen page (installed; offset bug under investigation)
-- [~] M2 keyboards (on-screen + physical) (installed; untested)
-- [ ] M3 controller mapping, B exit, hint, scroll
+- [x] M1 backend + full-screen page (verified in Game Mode)
+- [x] M2 on-screen keyboard (X tap/hold/chord, floating); physical keyboard untested
+- [~] M3 controller mapping, B exit, hint, R2 + D-pad scroll (done); stick axes unavailable
 - [ ] M4 quick-command wheel
 - [ ] M5 visual mapping editor
 - [ ] M6 polish and settings

@@ -15,6 +15,9 @@ export interface ControllerHooks {
   /** Window the page lives in: timers must run there, not in the hidden SharedJSContext. */
   win: () => Window;
   /** Open Steam's keyboard; `position` undefined = last used. */
+  /** Scroll the scrollback by N lines (negative = up). */
+  scroll: (lines: number) => void;
+  scrollTo: (where: "top" | "bottom") => void;
   openKeyboard: (position?: "top" | "bottom") => void;
   /** B hold started / ended without reaching the exit threshold / short tap sent Escape. */
   onHold: (holding: boolean) => void;
@@ -35,19 +38,24 @@ export function createController(h: ControllerHooks) {
   let xTimer: number | undefined;
   let xHeld = false;
   let xUsed = false;
+  // R2 held turns the D-pad into scroll controls (Up/Down lines, Left/Right top/bottom).
+  let r2Held = false;
 
   const arrow = (letter: string) => {
     const app = h.term().modes.applicationCursorKeysMode;
     return (app ? "\x1bO" : "\x1b[") + letter;
   };
 
-  const startRepeat = (button: number, produce: () => string, capMs = REPEAT_CAP_MS) => {
+  const startRepeat = (button: number, produce: () => string, capMs = REPEAT_CAP_MS) =>
+    repeatAction(button, () => h.send(produce()), capMs);
+
+  const repeatAction = (button: number, fire: () => void, capMs = REPEAT_CAP_MS) => {
     stopRepeat(button);
     const cfg = currentConfig();
-    h.send(produce());
+    fire();
     let interval: number | undefined;
     const delay = W().setTimeout(() => {
-      interval = W().setInterval(() => h.send(produce()), cfg.repeatInterval);
+      interval = W().setInterval(fire, cfg.repeatInterval);
     }, cfg.repeatDelay);
     const cap = W().setTimeout(() => stopRepeat(button), capMs);
     repeaters.set(button, {
@@ -71,7 +79,10 @@ export function createController(h: ControllerHooks) {
     if (bHeld) h.onHold(false);
     bHeld = false;
     resetX();
+    r2Held = false;
   };
+
+  const SCROLL_LINES = 3;
 
   const resetX = () => {
     W().clearTimeout(xTimer);
@@ -89,7 +100,14 @@ export function createController(h: ControllerHooks) {
       }
       return true;
     }
+    if (r2Held && (button === Btn.UP || button === Btn.DOWN || button === Btn.LEFT || button === Btn.RIGHT)) {
+      if (button === Btn.UP) repeatAction(button, () => h.scroll(-SCROLL_LINES));
+      else if (button === Btn.DOWN) repeatAction(button, () => h.scroll(SCROLL_LINES));
+      else h.scrollTo(button === Btn.LEFT ? "top" : "bottom");
+      return true;
+    }
     switch (button) {
+      case Btn.R2: r2Held = true; return true;
       case Btn.UP: startRepeat(button, () => arrow("A")); return true;
       case Btn.DOWN: startRepeat(button, () => arrow("B")); return true;
       case Btn.RIGHT: startRepeat(button, () => arrow("C")); return true;
@@ -143,6 +161,9 @@ export function createController(h: ControllerHooks) {
         if (xHeld && !xUsed) h.send("\x7f"); // short tap: Backspace
         xHeld = false;
         xUsed = false;
+        return true;
+      case Btn.R2:
+        r2Held = false;
         return true;
       case Btn.A: case Btn.L1: case Btn.Y: case Btn.VIEW: case Btn.MENU:
         return true;

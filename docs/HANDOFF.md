@@ -72,6 +72,14 @@ Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
   `scripts/cdp.sh`, `scripts/shot.sh`, `scripts/test-bhold.sh`, `__deckTerminal.{add,clearAll,sessions}`.
   Never call the Decky API `connect()` from CDP: it hijacks the plugin's event routing.
 
+## Verified input facts (Game Mode, virtual pad)
+- Reach the page's onButtonDown/Up: A B X Y, L1 R1, **L2 (7), R2 (8)**, **L3 (15), R3 (16)**, **View (13), Menu (14)**, D-pad.
+- Left stick arrives as D-pad button events (no axis). Right stick did NOT arrive at all via these events;
+  `navigator.getGamepads()` is empty. Raw sticks would need `SteamClient.Input` (untested).
+- So the controls use trigger + D-pad chords: **R2 + D-pad** = scroll (Up/Down 3 lines with repeat,
+  Left = top, Right = bottom; implemented). **L2 + D-pad** is reserved for the quick-command wheel (M4).
+- Console logs from plugin code appear in the SharedJSContext target, not in the page target.
+
 ## Backlog
 - **B hold sometimes does not leave (partly understood, time-boxed and parked).** Reproduced with
   `scripts/test-bstress.sh`: 7 of 8 scenarios leave fine; the failing one is "keyboard open -> B closes
@@ -83,7 +91,7 @@ Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
   open; read raw controller state with `SteamClient.Input` (e.g. `RegisterForControllerStateChanges`)
   instead of relying on focus. `navigator.getGamepads()` returns nothing for the page (verified), so it
   is not an option.
-- M3: L2/R2 + sticks (scroll with R2 + right stick), verify View/Menu reach the page.
+- M3 leftovers: scroll speed setting; optional right-stick/axis support via SteamClient.Input.
 - M4: quick-command wheel (L2 + left stick). M5: visual mapping editor.
 - M6: Settings page (xHoldMs, bHoldMs, repeat, hint position, font), Nerd Font bundling (p10k icons
   render as boxes), README/THIRD_PARTY_LICENSES.

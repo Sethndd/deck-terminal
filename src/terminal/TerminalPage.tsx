@@ -124,6 +124,8 @@ export function TerminalPage() {
         placeKbRef.current(pos ?? currentConfig().keyboardPosition);
         kbApi.current?.open();
       },
+      scroll: (n) => session.term.scrollLines(n),
+      scrollTo: (w) => (w === "top" ? session.term.scrollToTop() : session.term.scrollToBottom()),
       onHold: setHolding,
       onTap: () => showHint(3500),
     });
