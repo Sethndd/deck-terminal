@@ -15,6 +15,12 @@ export interface ControllerHooks {
   /** Window the page lives in: timers must run there, not in the hidden SharedJSContext. */
   win: () => Window;
   /** Open Steam's keyboard; `position` undefined = last used. */
+  wheel: {
+    open: () => void;
+    select: (slot: number | null, insertOnly: boolean) => void;
+    page: (delta: number) => void;
+    close: (commit: boolean, insertOnly: boolean) => void;
+  };
   /** Scroll the scrollback by N lines (negative = up). */
   scroll: (lines: number) => void;
   scrollTo: (where: "top" | "bottom") => void;
@@ -80,6 +86,37 @@ export function createController(h: ControllerHooks) {
     bHeld = false;
     resetX();
     r2Held = false;
+    closeWheel(false);
+  };
+
+  // L2 held opens the quick-command wheel; D-pad / left stick (they arrive as D-pad events) pick one of 8 slots.
+  let wheelActive = false;
+  let wheelSel: number | null = null;
+  let wheelInsertOnly = false;
+  let wheelTimer: number | undefined;
+  const dpadHeld = new Set<number>();
+  const SLOT_BY_XY: Record<string, number> = { "0,-1": 0, "1,-1": 1, "1,0": 2, "1,1": 3, "0,1": 4, "-1,1": 5, "-1,0": 6, "-1,-1": 7 };
+  const isDpad = (b: number) => b === Btn.UP || b === Btn.DOWN || b === Btn.LEFT || b === Btn.RIGHT;
+  // Debounced so that Up then Right (a stick diagonal) lands on NE, and so that returning the stick to
+  // center keeps the last slot instead of drifting through intermediate directions.
+  const scheduleWheelSelect = () => {
+    W().clearTimeout(wheelTimer);
+    wheelTimer = W().setTimeout(() => {
+      const x = (dpadHeld.has(Btn.RIGHT) ? 1 : 0) - (dpadHeld.has(Btn.LEFT) ? 1 : 0);
+      const y = (dpadHeld.has(Btn.DOWN) ? 1 : 0) - (dpadHeld.has(Btn.UP) ? 1 : 0);
+      const slot = SLOT_BY_XY[`${x},${y}`];
+      if (slot !== undefined) {
+        wheelSel = slot;
+        h.wheel.select(wheelSel, wheelInsertOnly);
+      }
+    }, 70);
+  };
+  const closeWheel = (commit: boolean) => {
+    W().clearTimeout(wheelTimer);
+    if (!wheelActive) return;
+    wheelActive = false;
+    dpadHeld.clear();
+    h.wheel.close(commit && wheelSel !== null, wheelInsertOnly);
   };
 
   const SCROLL_LINES = 3;
@@ -91,6 +128,19 @@ export function createController(h: ControllerHooks) {
   };
 
   const down = (button: number): boolean => {
+    if (wheelActive) {
+      // While the wheel is open every button belongs to it.
+      if (isDpad(button)) {
+        dpadHeld.add(button);
+        scheduleWheelSelect();
+      } else if (button === Btn.X) {
+        wheelInsertOnly = true;
+        h.wheel.select(wheelSel, true);
+      } else if (button === Btn.L1) h.wheel.page(-1);
+      else if (button === Btn.R1) h.wheel.page(1);
+      else if (button === Btn.B) closeWheel(false);
+      return true;
+    }
     if (xHeld && (button === Btn.UP || button === Btn.DOWN || button === Btn.LEFT || button === Btn.RIGHT)) {
       // X + D-pad is a chord: Up/Down pick the keyboard position, nothing is sent to the terminal.
       if (!xUsed && (button === Btn.UP || button === Btn.DOWN)) {
@@ -108,6 +158,13 @@ export function createController(h: ControllerHooks) {
     }
     switch (button) {
       case Btn.R2: r2Held = true; return true;
+      case Btn.L2:
+        wheelActive = true;
+        wheelSel = null;
+        wheelInsertOnly = false;
+        dpadHeld.clear();
+        h.wheel.open();
+        return true;
       case Btn.UP: startRepeat(button, () => arrow("A")); return true;
       case Btn.DOWN: startRepeat(button, () => arrow("B")); return true;
       case Btn.RIGHT: startRepeat(button, () => arrow("C")); return true;
@@ -151,6 +208,17 @@ export function createController(h: ControllerHooks) {
   };
 
   const up = (button: number): boolean => {
+    if (button === Btn.L2) {
+      closeWheel(true);
+      return true;
+    }
+    if (wheelActive) {
+      if (isDpad(button)) {
+        dpadHeld.delete(button);
+        scheduleWheelSelect();
+      }
+      return true;
+    }
     switch (button) {
       case Btn.UP: case Btn.DOWN: case Btn.LEFT: case Btn.RIGHT:
       case Btn.R1:
@@ -181,5 +249,18 @@ export function createController(h: ControllerHooks) {
     }
   };
 
-  return { down, up, stopAll, resetX };
+  /**
+   * Raw digital source ids from SteamClient.Input.RegisterForControllerInputMessages. Unlike the Focusable
+   * events, this channel reports every D-pad direction independently, so diagonals reach the wheel.
+   */
+  const DPAD_SOURCES: Record<number, number> = { 20: Btn.UP, 21: Btn.DOWN, 22: Btn.LEFT, 23: Btn.RIGHT };
+  const feedRaw = (sourceId: number, pressed: boolean) => {
+    const btn = DPAD_SOURCES[sourceId];
+    if (btn === undefined || !wheelActive) return;
+    if (pressed) dpadHeld.add(btn);
+    else dpadHeld.delete(btn);
+    scheduleWheelSelect();
+  };
+
+  return { down, up, stopAll, resetX, feedRaw };
 }

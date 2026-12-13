@@ -52,7 +52,7 @@ superseded by the "Controls redesign" below).
 - [x] M1 backend + full-screen page (verified in Game Mode)
 - [x] M2 on-screen keyboard (X tap/hold/chord, floating); physical keyboard untested
 - [~] M3 controller mapping, B exit, hint, R2 + D-pad scroll (done); stick axes unavailable
-- [ ] M4 quick-command wheel
+- [~] M4 quick-command wheel (L2 + D-pad/left stick, 3 default pages; no Settings editor yet)
 - [ ] M5 visual mapping editor
 - [ ] M6 polish and settings
 

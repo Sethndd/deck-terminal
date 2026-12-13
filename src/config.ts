@@ -1,5 +1,6 @@
 import { appendConfig, getConfigRaw } from "./backend";
 import type { HintPosition } from "./terminal/ExitHint";
+import { DEFAULT_QUICK_COMMANDS, QuickCommand } from "./quickCommands";
 
 export interface Config {
   /** Command run by new terminals. Empty = login shell. */
@@ -17,6 +18,8 @@ export interface Config {
   /** How long X / B must be held (ms). */
   xHoldMs: number;
   bHoldMs: number;
+  /** Entries of the L2 wheel, 8 per page (slot order N, NE, E, SE, S, SW, W, NW). */
+  quickCommands: QuickCommand[];
 }
 
 export const DEFAULT_CONFIG: Config = {
@@ -32,6 +35,7 @@ export const DEFAULT_CONFIG: Config = {
   keyboardPosition: "top",
   xHoldMs: 1000,
   bHoldMs: 1000,
+  quickCommands: DEFAULT_QUICK_COMMANDS,
 };
 
 let cached: Config = { ...DEFAULT_CONFIG };

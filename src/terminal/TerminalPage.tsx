@@ -11,6 +11,8 @@ import { placeKeyboard } from "../steam/keyboard";
 import { injectStyle } from "../steam/chrome";
 import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
 import { ExitHint, HINT_CSS } from "./ExitHint";
+import { Wheel } from "./Wheel";
+import { pageCount, pageSlots, payloadFor } from "../quickCommands";
 
 export const ROUTE = "/deck-terminal/terminals/:id";
 
@@ -23,6 +25,12 @@ export function TerminalPage() {
   const kbApi = useRef<KeyboardApi | null>(null);
   const [hintVisible, setHintVisible] = useState(true);
   const [holding, setHolding] = useState(false);
+  const [wheel, setWheelState] = useState({ open: false, slot: null as number | null, page: 0, insertOnly: false });
+  const wheelRef = useRef(wheel);
+  const setWheel = (w: typeof wheel) => {
+    wheelRef.current = w;
+    setWheelState(w);
+  };
   const hintTimer = useRef<number>();
   const pageWin = (): Window => rootRef.current?.ownerDocument.defaultView ?? window;
   const showHint = (ms: number) => {
@@ -85,10 +93,21 @@ export function TerminalPage() {
     const refresh = () => bump((n) => n + 1);
     session.listeners.add(refresh);
 
+    // Raw controller channel (reports D-pad chords, which Focusable events do not).
+    let rawReg: { unregister?: () => void } | undefined;
+    try {
+      rawReg = (globalThis as any).SteamClient?.Input?.RegisterForControllerInputMessages?.(
+        (_controller: number, source: number, pressed: boolean) => ctrl.current?.feedRaw(source, pressed),
+      );
+    } catch (e) {
+      console.warn("[deck-terminal] raw controller channel unavailable", e);
+    }
+
     const onBlur = () => ctrl.current?.stopAll();
     win.addEventListener("blur", onBlur);
 
     return () => {
+      rawReg?.unregister?.();
       win.removeEventListener("blur", onBlur);
       session.listeners.delete(refresh);
       ctrl.current?.stopAll();
@@ -123,6 +142,26 @@ export function TerminalPage() {
         if (pos) setConfigValue({ keyboardPosition: pos }); // remembered for the next opening
         placeKbRef.current(pos ?? currentConfig().keyboardPosition);
         kbApi.current?.open();
+      },
+      wheel: {
+        open: () => setWheel({ open: true, slot: null, page: 0, insertOnly: false }),
+        select: (slot, insertOnly) => setWheel({ ...wheelRef.current, slot, insertOnly }),
+        page: (delta) => {
+          const pages = pageCount(currentConfig().quickCommands);
+          setWheel({ ...wheelRef.current, page: (wheelRef.current.page + delta + pages) % pages, slot: null });
+        },
+        close: (commit, insertOnly) => {
+          const w = wheelRef.current;
+          if (commit && w.slot !== null) {
+            const entry = pageSlots(currentConfig().quickCommands, w.page)[w.slot];
+            if (entry) {
+              const data = payloadFor(entry, insertOnly);
+              if (entry.kind === "text" && entry.text.includes("\n") && !insertOnly) session.term.paste(entry.text + "\r");
+              else if (data) sendData(data);
+            }
+          }
+          setWheel({ ...w, open: false, slot: null });
+        },
       },
       scroll: (n) => session.term.scrollLines(n),
       scrollTo: (w) => (w === "top" ? session.term.scrollToTop() : session.term.scrollToBottom()),
@@ -180,6 +219,15 @@ export function TerminalPage() {
         onButtonUp={(e: any) => handle(e, false)}
       >
         <div ref={areaRef} style={{ position: "absolute", inset: 0 }} />
+        {wheel.open && (
+          <Wheel
+            slots={pageSlots(cfg.quickCommands, wheel.page)}
+            selected={wheel.slot}
+            page={wheel.page}
+            pages={pageCount(cfg.quickCommands)}
+            insertOnly={wheel.insertOnly}
+          />
+        )}
         <ExitHint position={cfg.hintPosition} visible={hintVisible} holding={holding} holdMs={cfg.bHoldMs} />
       </FocusableAny>
       <KeyboardBridge

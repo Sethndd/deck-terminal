@@ -80,7 +80,19 @@ Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
   Left = top, Right = bottom; implemented). **L2 + D-pad** is reserved for the quick-command wheel (M4).
 - Console logs from plugin code appear in the SharedJSContext target, not in the page target.
 
+## Raw controller channel (verified with the virtual pad)
+`SteamClient.Input.RegisterForControllerInputMessages((controller, sourceId, pressed) => ...)` reports every
+physical input independently, unlike Focusable `onButtonDown` (which drops the 2nd direction of a D-pad
+chord). Ids: A0 B1 X2 Y3, D-pad Up/Down/Left/Right 20/21/22/23, L3 25, L2 28, R2 29, L1 30, R1 31,
+View 35, Menu 36, R3 41. Left stick = the same ids 20-23 (cardinals only; a diagonal at 0.8/0.8 produced
+nothing, 1.0 on one axis works). Right stick: no events at all. `RegisterForControllerAnalogInputMessages`
+only delivers source 47 (gyro-like, constant stream), not sticks.
+Used by `controller.feedRaw` so the wheel gets D-pad diagonals (L2 + Up + Right = NE). Whether a real
+Deck stick diagonal produces two ids depends on Steam's conversion: to be checked on hardware.
+
 ## Backlog
+- M4 wheel: Settings list editor for `quickCommands` (add/edit/reorder/delete); currently edited in config.json.
+- Wheel with a real stick: confirm diagonals on hardware; if not, consider 4-way stick + L1/R1 rings.
 - **B hold sometimes does not leave (partly understood, time-boxed and parked).** Reproduced with
   `scripts/test-bstress.sh`: 7 of 8 scenarios leave fine; the failing one is "keyboard open -> B closes
   it -> hold B within ~0.2 s". The B that closes Steam's keyboard is consumed by the keyboard, and Steam
