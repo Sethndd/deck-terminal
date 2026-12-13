@@ -20,8 +20,23 @@ const results = [];
 const check = (name, ok, extra = "") => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name} ${extra}`); };
 
 await sjc("__deckTerminal.clearAll().then(()=>1)");
+// First-run guide: shown, swallows input, A dismisses it.
+await sjc("__deckTerminal.setConfig({tutorialSeen:false}); 1");
 await sjc("__deckTerminal.add().then(()=>1)");
 await sleep(6000);
+let tut = await bp("document.body.innerText");
+check("first-run guide is shown", /Quick guide/.test(tut) || /Gu[ií]a r[aá]pida/.test(tut));
+const x0 = (await sjc(S)).x;
+await vpad("tap Y;wait 0.3;tap X;wait 0.3");
+check("guide swallows other buttons", (await sjc(S)).x === x0);
+await vpad("tap A;wait 0.8");
+tut = await bp("document.body.innerText");
+check("A dismisses the guide", !/Quick guide|Gu[ií]a r[aá]pida/.test(tut));
+await sjc("__deckTerminal.clearAll().then(()=>1)");
+await sjc("__deckTerminal.add().then(()=>1)");
+await sleep(6000);
+tut = await bp("document.body.innerText");
+check("guide is not shown again", !/Quick guide|Gu[ií]a r[aá]pida/.test(tut));
 // fill scrollback locally for the scroll test
 await sjc(`(()=>{const s=[...__deckTerminal.sessions.values()].pop(); let t=""; for(let i=0;i<150;i++) t+="line "+i+"\\r\\n"; s.term.write(t)})()`);
 await sleep(800);

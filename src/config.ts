@@ -28,6 +28,8 @@ export interface Config {
   keyboardPosition: "top" | "bottom";
   /** How long a button must be held (ms) to trigger its hold action. Global, not per button. */
   holdMs: number;
+  /** The first-run quick guide has been dismissed. */
+  tutorialSeen: boolean;
   /** Per-button overrides of the default bindings (see bindings.ts). */
   bindings: Bindings;
   /** Entries of the L2 wheel, 8 per page (slot order N, NE, E, SE, S, SW, W, NW). */
@@ -56,6 +58,7 @@ export const DEFAULT_CONFIG: Config = {
   keyboardPosition: "top",
   holdMs: 1000,
   bindings: {},
+  tutorialSeen: false,
   quickCommands: DEFAULT_QUICK_COMMANDS,
 };
 

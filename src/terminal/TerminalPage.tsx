@@ -14,6 +14,7 @@ import { injectStyle } from "../steam/chrome";
 import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
 import { ExitHint, HINT_CSS } from "./ExitHint";
 import { Wheel } from "./Wheel";
+import { Tutorial } from "./Tutorial";
 import { pageCount, pageSlots, payloadFor } from "../quickCommands";
 
 export const ROUTE = "/deck-terminal/terminals/:id";
@@ -33,6 +34,9 @@ export function TerminalPage() {
     wheelRef.current = w;
     setWheelState(w);
   };
+  const [tutorial, setTutorial] = useState(!currentConfig().tutorialSeen);
+  const tutorialRef = useRef(tutorial);
+  tutorialRef.current = tutorial;
   const hintTimer = useRef<number>();
   const pageWin = (): Window => rootRef.current?.ownerDocument.defaultView ?? window;
   const showHint = (ms: number) => {
@@ -42,11 +46,15 @@ export function TerminalPage() {
   };
   const cfg = currentConfig();
   const session = getSession(id);
+  // The component instance can be re-used for another terminal id: hooks created once must read the latest one.
+  const live = useRef({ id, session });
+  live.current = { id, session };
   const takeFocusRef = useRef<() => void>(() => {});
   const releaseChromeRef = useRef<() => void>(() => {});
   const placeKbRef = useRef<(pos: "top" | "bottom") => () => void>(() => () => {});
   const sendData = (d: string) => {
-    if (session.alive) sendInput(id, d).catch((e) => console.error(e));
+    const { id: cur, session: sess } = live.current;
+    if (sess.alive) sendInput(cur, d).catch((e) => console.error(e));
   };
 
   useEffect(() => {
@@ -136,7 +144,7 @@ export function TerminalPage() {
   const ctrl = useRef<ReturnType<typeof createController>>();
   if (!ctrl.current) {
     ctrl.current = createController({
-      term: () => session.term,
+      term: () => live.current.session.term,
       send: sendData,
       win: pageWin,
       exit: () => {
@@ -172,15 +180,15 @@ export function TerminalPage() {
             const entry = pageSlots(currentConfig().quickCommands, w.page)[w.slot];
             if (entry) {
               const data = payloadFor(entry, insertOnly);
-              if (entry.kind === "text" && entry.text.includes("\n") && !insertOnly) session.term.paste(entry.text + "\r");
+              if (entry.kind === "text" && entry.text.includes("\n") && !insertOnly) live.current.session.term.paste(entry.text + "\r");
               else if (data) sendData(data);
             }
           }
           setWheel({ ...w, open: false, slot: null });
         },
       },
-      scroll: (n) => session.term.scrollLines(n),
-      scrollTo: (w) => (w === "top" ? session.term.scrollToTop() : session.term.scrollToBottom()),
+      scroll: (n) => live.current.session.term.scrollLines(n),
+      scrollTo: (w) => (w === "top" ? live.current.session.term.scrollToTop() : live.current.session.term.scrollToBottom()),
       onHold: setHolding,
       onTap: () => showHint(3500),
     });
@@ -198,6 +206,16 @@ export function TerminalPage() {
     (dbg.trace ??= []).push(`${Math.round(performance.now())} ${isDown ? "down" : "up"} ${detail.button}`);
     if (dbg.trace.length > 120) dbg.trace.shift();
     if (cfg.debugButtons || (globalThis as any).__deckTerminal?.debug) console.log("[deck-terminal] button", isDown ? "down" : "up", detail.button);
+    // First-run guide: A dismisses it and nothing else reaches the terminal meanwhile.
+    if (tutorialRef.current) {
+      if (isDown && detail.button === Btn.A) {
+        setConfigValue({ tutorialSeen: true });
+        setTutorial(false);
+      }
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      return;
+    }
     // Exited process: A restarts it.
     if (!session.alive && isDown && detail.button === Btn.A) {
       session.term.reset();
@@ -248,11 +266,12 @@ export function TerminalPage() {
             insertOnly={wheel.insertOnly}
           />
         )}
-        <ExitHint position={cfg.hintPosition} visible={hintVisible} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
+        {tutorial && <Tutorial />}
+        <ExitHint position={cfg.hintPosition} visible={hintVisible && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
       </FocusableAny>
       <KeyboardBridge
         apiRef={kbApi}
-        getTerm={() => session.term}
+        getTerm={() => live.current.session.term}
         send={sendData}
         debug={() => currentConfig().debugButtons}
         onClosed={() => {

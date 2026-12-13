@@ -54,6 +54,6 @@ superseded by the "Controls redesign" below).
 - [~] M3 controller mapping, B exit, hint, R2 + D-pad scroll (done); stick axes unavailable
 - [~] M4 quick-command wheel (L2 + D-pad/left stick, 3 default pages; no Settings editor yet)
 - [x] M5 visual mapping editor (route /deck-terminal/buttons; explicit focus graph; tap/hold bindings)
-- [~] M6 polish and settings (Settings window + i18n done; first-run tutorial, font bundling, README/licenses pending)
+- [~] M6 polish and settings (Settings window, i18n, bundled icon font, first-run guide done; README and translating action names pending)
 
 See `docs/HANDOFF.md` for the current state, known bugs and next steps.

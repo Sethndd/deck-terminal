@@ -64,3 +64,13 @@ export function buttonWithHold(b: Bindings, action: string): number | undefined 
   const hit = Object.entries(b).find(([, v]) => v.hold === action);
   return hit ? Number(hit[0]) : undefined;
 }
+
+/** Glyph token ("[L2]", "[UP]"...) for a button id, for GlyphText. */
+export function glyphToken(id: number): string {
+  const map: Record<number, string> = {
+    [Btn.A]: "A", [Btn.B]: "B", [Btn.X]: "X", [Btn.Y]: "Y", [Btn.L1]: "L1", [Btn.R1]: "R1", [Btn.L2]: "L2", [Btn.R2]: "R2",
+    [Btn.UP]: "UP", [Btn.DOWN]: "DOWN", [Btn.LEFT]: "LEFT", [Btn.RIGHT]: "RIGHT",
+    [Btn.VIEW]: "VIEW", [Btn.MENU]: "MENU", [Btn.L3]: "L3", [Btn.R3]: "R3",
+  };
+  return map[id] ? `[${map[id]}]` : buttonName(id);
+}

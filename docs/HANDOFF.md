@@ -100,12 +100,15 @@ bundles `assets/DeckTerminalSymbols.woff2` (279 KB): a subset of Nerd Fonts Symb
 permissively licensed sets (Powerline, Octicons, Devicons, Seti, Font Awesome; attribution in
 THIRD_PARTY_LICENSES). It is inlined by rollup (`inlineWoff2` in rollup.config.js), injected as an @font-face
 into the page document and listed last in every font stack. The installed MesloLGS NF was NOT bundled (license
-text not in the files). To regenerate the subset: see scratch recipe in git history (subset-font in node).
+text not in the files). To regenerate the subset: run scripts/subset-symbols.mjs (instructions in its header).
+
+## First-run guide
+`tutorialSeen` (config) false -> `src/terminal/Tutorial.tsx` card over the terminal on open (text built from the
+current bindings in `src/tutorial.ts`, glyphs via `src/ui/Glyph.tsx` tokens like `[L2]` `[UP]` `[DPAD]`); A dismisses
+it and nothing else reaches the terminal meanwhile. Replay: Settings > Help. `TerminalPage` reads the current
+terminal through `live` (a ref) because the page instance can be reused for another terminal id.
 
 ## Backlog
-- **First-run tutorial** (Seth's idea): a short card over the terminal the first time one is opened
-  (L2 wheel, hold X keyboard, X + D-pad top/bottom, R2 + D-pad scroll, hold B exit); replayable from
-  Settings; remember `tutorialSeen` in config.
 - **Localization** (Seth's idea): Decky has no plugin i18n. Plan: `src/i18n.ts` with `t(key)`, English as the
   source language and Spanish as the second one, language taken from Steam's UI language (the page URL has
   `LANGUAGE=english`). Use `t()` from the start in the Settings pages.

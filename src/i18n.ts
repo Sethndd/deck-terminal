@@ -87,6 +87,17 @@ const EN = {
   "btn.edit": "Edit button",
   "btn.defaults": "Reset all buttons to defaults",
   "btn.modifierNote": "This action is active while the button is held, so it has no separate hold action.",
+  // tutorial / help
+  "tut.title": "Quick guide",
+  "tut.wheel": "Hold {btn}: quick-command wheel. Pick with [DPAD] or the left stick [LSTICK], release to run it.",
+  "tut.wheelKeys": "While the wheel is open: [L1] [R1] change page, [X] inserts without Enter, [B] cancels.",
+  "tut.keyboard": "Hold {btn}: Steam keyboard. Hold it and press [UP] or [DOWN] to open it at the top or the bottom.",
+  "tut.scroll": "Hold {btn} and use [DPAD]: [UP] [DOWN] scroll, [LEFT] [RIGHT] jump to the top or the bottom.",
+  "tut.exit": "Hold {btn}: leave the terminal (it keeps running in the background).",
+  "tut.settings": "Change any of this in Decky ▸ Deck Terminal ▸ Settings.",
+  "tut.start": "Press [A] to start",
+  "help.replay": "Show the quick guide again",
+  "help.intro": "Your current controls:",
 } as const;
 
 export type Key = keyof typeof EN;
@@ -170,6 +181,16 @@ const ES: Partial<Record<Key, string>> = {
   "btn.edit": "Editar botón",
   "btn.defaults": "Restablecer todos los botones",
   "btn.modifierNote": "Esta acción está activa mientras mantienes el botón, así que no tiene acción de mantener aparte.",
+  "tut.title": "Guía rápida",
+  "tut.wheel": "Mantén {btn}: rueda de comandos rápidos. Elige con [DPAD] o el stick izquierdo [LSTICK] y suelta para ejecutarla.",
+  "tut.wheelKeys": "Con la rueda abierta: [L1] [R1] cambian de página, [X] inserta sin Enter, [B] cancela.",
+  "tut.keyboard": "Mantén {btn}: teclado de Steam. Sin soltarlo, pulsa [UP] o [DOWN] para abrirlo arriba o abajo.",
+  "tut.scroll": "Mantén {btn} y usa [DPAD]: [UP] [DOWN] hacen scroll, [LEFT] [RIGHT] saltan al inicio o al final.",
+  "tut.exit": "Mantén {btn}: salir de la terminal (sigue corriendo en segundo plano).",
+  "tut.settings": "Cambia todo esto en Decky ▸ Deck Terminal ▸ Ajustes.",
+  "tut.start": "Pulsa [A] para empezar",
+  "help.replay": "Ver la guía rápida otra vez",
+  "help.intro": "Tus controles actuales:",
 };
 
 let lang: "en" | "es" | undefined;
@@ -187,7 +208,8 @@ function detect(): "en" | "es" {
 }
 
 /** Translate a key (falls back to English). */
-export function t(key: Key): string {
+export function t(key: Key, vars?: Record<string, string>): string {
   lang ??= detect();
-  return (lang === "es" ? ES[key] : undefined) ?? EN[key];
+  const text: string = (lang === "es" ? ES[key] : undefined) ?? EN[key];
+  return vars ? text.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? `{${k}}`) : text;
 }
