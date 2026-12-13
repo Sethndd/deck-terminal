@@ -2,7 +2,8 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { addEventListener, removeEventListener } from "@decky/api";
 import { resizeTerminal, sendInput, subscribeTerminal, unsubscribeTerminal } from "../backend";
-import { currentConfig } from "../config";
+import { currentConfig, effectiveFont, subscribeConfig } from "../config";
+import { THEMES } from "../themes";
 
 /**
  * Module-level store: each xterm instance lives here, keyed by terminal id. The route page only
@@ -28,12 +29,6 @@ const sessions = new Map<string, Session>();
 // Debug handle: inspect from CDP in SharedJSContext (`__deckTerminal.sessions`).
 (globalThis as any).__deckTerminal = { ...(globalThis as any).__deckTerminal, sessions };
 
-const THEME = {
-  background: "#000000",
-  foreground: "#e6e6e6",
-  cursor: "#e6e6e6",
-};
-
 export function getSession(id: string): Session {
   const existing = sessions.get(id);
   if (existing) return existing;
@@ -42,12 +37,14 @@ export function getSession(id: string): Session {
   const host = document.createElement("div");
   host.style.cssText = "position:absolute;inset:0;overflow:hidden;";
   const term = new Terminal({
-    fontFamily: cfg.fontFamily,
+    fontFamily: effectiveFont(cfg),
     fontSize: cfg.fontSize,
-    scrollback: 10000,
-    cursorBlink: false,
+    lineHeight: cfg.lineHeight,
+    scrollback: cfg.scrollback,
+    cursorBlink: cfg.cursorBlink,
+    cursorStyle: cfg.cursorStyle,
     allowProposedApi: true,
-    theme: THEME,
+    theme: THEMES[cfg.theme]?.colors ?? THEMES.dark.colors,
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
@@ -143,6 +140,23 @@ export function ensureOpen(s: Session): void {
     s.opened = true;
   }
 }
+
+/** Push the current appearance settings into a live terminal. */
+export function applyOptions(s: Session): void {
+  const c = currentConfig();
+  const o = s.term.options;
+  o.fontFamily = effectiveFont(c);
+  o.fontSize = c.fontSize;
+  o.lineHeight = c.lineHeight;
+  o.scrollback = c.scrollback;
+  o.cursorBlink = c.cursorBlink;
+  o.cursorStyle = c.cursorStyle;
+  o.theme = THEMES[c.theme]?.colors ?? THEMES.dark.colors;
+  refit(s);
+}
+
+// Settings changes show up in every open terminal immediately.
+subscribeConfig(() => sessions.forEach(applyOptions));
 
 export function dropSession(id: string): void {
   const s = sessions.get(id);

@@ -90,6 +90,15 @@ only delivers source 47 (gyro-like, constant stream), not sticks.
 Used by `controller.feedRaw` so the wheel gets D-pad diagonals (L2 + Up + Right = NE). Whether a real
 Deck stick diagonal produces two ids depends on Steam's conversion: to be checked on hardware.
 
+## Settings UI (new)
+Route `/deck-terminal/settings` (panel button "Settings"): Steam-style `SidebarNavigation` with Terminal
+(appearance + behavior + layout, applied live to open terminals), Buttons (placeholder, next) and
+Quick commands (list per wheel page + modal editor: label/type/text/key, move, delete, reset).
+Strings go through `t()` (`src/i18n.ts`, EN source + ES). Default font is `'MesloLGS NF', 'DejaVu Sans Mono'`:
+Steam's browser sees user-installed fonts, so Nerd Font icons work on this Deck. Bundling a font was
+dropped for now: the installed MesloLGS NF files are ~2.5 MB each and their license text is not in the
+files (only Apple/Tavmjong Bah copyright lines); pick a clearly licensed, subsetted font before release.
+
 ## Backlog
 - **First-run tutorial** (Seth's idea): a short card over the terminal the first time one is opened
   (L2 wheel, hold X keyboard, X + D-pad top/bottom, R2 + D-pad scroll, hold B exit); replayable from

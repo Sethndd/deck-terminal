@@ -12,7 +12,6 @@ import { Btn } from "./buttons";
  * after the global hold time. Modifier actions (wheel, scroll mode) are active while the button is down.
  */
 const REPEAT_CAP_MS = 30_000;
-const SCROLL_LINES = 3;
 
 export interface ControllerHooks {
   term: () => Terminal;
@@ -90,8 +89,8 @@ export function createController(h: ControllerHooks) {
       case "down": return h.send(arrow("B"));
       case "right": return h.send(arrow("C"));
       case "left": return h.send(arrow("D"));
-      case "scroll_up": return h.scroll(-SCROLL_LINES);
-      case "scroll_down": return h.scroll(SCROLL_LINES);
+      case "scroll_up": return h.scroll(-currentConfig().scrollLines);
+      case "scroll_down": return h.scroll(currentConfig().scrollLines);
       case "scroll_top": return h.scrollTo("top");
       case "scroll_bottom": return h.scrollTo("bottom");
       case "keyboard": return h.openKeyboard();
@@ -191,8 +190,8 @@ export function createController(h: ControllerHooks) {
 
     if (isDpad(button)) {
       if (scrollModeOn()) {
-        if (button === Btn.UP) repeatAction(button, () => h.scroll(-SCROLL_LINES));
-        else if (button === Btn.DOWN) repeatAction(button, () => h.scroll(SCROLL_LINES));
+        if (button === Btn.UP) repeatAction(button, () => h.scroll(-currentConfig().scrollLines));
+        else if (button === Btn.DOWN) repeatAction(button, () => h.scroll(currentConfig().scrollLines));
         else h.scrollTo(button === Btn.LEFT ? "top" : "bottom");
         return true;
       }

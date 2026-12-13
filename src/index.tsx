@@ -2,8 +2,10 @@ import { definePlugin, routerHook } from "@decky/api";
 import { DialogButton, Focusable, ButtonItem, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { createTerminal, getTerminals, removeTerminal, TermInfo } from "./backend";
-import { currentConfig, loadConfig } from "./config";
+import { currentConfig, loadConfig, setConfigValue } from "./config";
 import { dropSession, disposeAllSessions } from "./terminal/store";
+import { SETTINGS_ROUTE, SettingsPage } from "./settings/Settings";
+import { t as tr } from "./i18n";
 import { ROUTE, TerminalPage } from "./terminal/TerminalPage";
 
 const open = (id: string) => {
@@ -32,10 +34,21 @@ function Panel() {
   };
 
   return (
-    <PanelSection title="Terminals">
+    <PanelSection title={tr("panel.terminals")}>
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={add}>
-          Add Terminal
+          {tr("panel.add")}
+        </ButtonItem>
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <ButtonItem
+          layout="below"
+          onClick={() => {
+            Navigation.CloseSideMenus();
+            Navigation.Navigate(SETTINGS_ROUTE);
+          }}
+        >
+          {tr("panel.settings")}
         </ButtonItem>
       </PanelSectionRow>
       {terms.map((t) => (
@@ -43,7 +56,7 @@ function Panel() {
           <Focusable style={{ display: "flex", gap: 12, padding: "10px 16px", margin: "0 -16px" }} flow-children="horizontal">
             <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={() => open(t.id)}>
               {t.title || (t.command ? t.command : "Shell") + " " + t.id.slice(0, 4)}
-              {t.alive ? "" : " (exited)"}
+              {t.alive ? "" : " " + tr("panel.exited")}
             </DialogButton>
             <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={() => close(t.id)}>
               ✕
@@ -69,6 +82,7 @@ export default definePlugin(() => {
   (globalThis as any).__deckTerminal = {
     ...(globalThis as any).__deckTerminal,
     add: addTerminal,
+    setConfig: setConfigValue,
     clearAll: async () => {
       for (const t of await getTerminals()) {
         dropSession(t.id);
@@ -77,6 +91,7 @@ export default definePlugin(() => {
     },
   };
   routerHook.addRoute(ROUTE, TerminalPage, { exact: true });
+  routerHook.addRoute(SETTINGS_ROUTE, SettingsPage, { exact: true });
   return {
     name: "Deck Terminal",
     titleView: <div>Deck Terminal</div>,
@@ -84,6 +99,7 @@ export default definePlugin(() => {
     icon: <Icon />,
     onDismount() {
       routerHook.removeRoute(ROUTE);
+      routerHook.removeRoute(SETTINGS_ROUTE);
       disposeAllSessions();
     },
   };

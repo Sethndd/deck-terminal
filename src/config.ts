@@ -1,13 +1,23 @@
 import { appendConfig, getConfigRaw } from "./backend";
 import type { HintPosition } from "./terminal/ExitHint";
 import type { Bindings } from "./bindings";
+import type { ThemeName } from "./themes";
 import { DEFAULT_QUICK_COMMANDS, QuickCommand } from "./quickCommands";
 
 export interface Config {
   /** Command run by new terminals. Empty = login shell. */
   defaultCommand: string;
   fontFamily: string;
+  /** Optional CSS font-family typed by the user; wins over `fontFamily` when not empty. */
+  fontFamilyCustom: string;
   fontSize: number;
+  lineHeight: number;
+  theme: ThemeName;
+  cursorStyle: "block" | "bar" | "underline";
+  cursorBlink: boolean;
+  scrollback: number;
+  /** Lines moved per scroll step (R2 + D-pad Up/Down). */
+  scrollLines: number;
   insetTop: number;
   insetBottom: number;
   repeatDelay: number;
@@ -26,8 +36,16 @@ export interface Config {
 
 export const DEFAULT_CONFIG: Config = {
   defaultCommand: "",
-  fontFamily: "'DejaVu Sans Mono', monospace",
+  // Steam's browser sees fonts installed for the user; MesloLGS NF draws the powerlevel10k icons.
+  fontFamily: "'MesloLGS NF', 'DejaVu Sans Mono', monospace",
+  fontFamilyCustom: "",
   fontSize: 14,
+  lineHeight: 1,
+  theme: "dark",
+  cursorStyle: "block",
+  cursorBlink: false,
+  scrollback: 10000,
+  scrollLines: 3,
   insetTop: 0,
   insetBottom: 0,
   repeatDelay: 400,
@@ -41,6 +59,14 @@ export const DEFAULT_CONFIG: Config = {
 };
 
 let cached: Config = { ...DEFAULT_CONFIG };
+const listeners = new Set<() => void>();
+
+/** Be told whenever settings change (the terminals re-apply their options). */
+export function subscribeConfig(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+const notify = () => listeners.forEach((fn) => fn());
 
 export const currentConfig = (): Config => cached;
 
@@ -50,6 +76,7 @@ export async function loadConfig(): Promise<Config> {
     cached = { ...DEFAULT_CONFIG, ...stored };
     // Older configs stored per-button hold times; the hold time is global now.
     if (stored.holdMs === undefined && stored.bHoldMs !== undefined) cached.holdMs = stored.bHoldMs;
+    notify();
   } catch (e) {
     console.error("[deck-terminal] config load failed", e);
   }
@@ -59,5 +86,9 @@ export async function loadConfig(): Promise<Config> {
 /** Update one or more settings in memory and persist them (deep-merged by the backend). */
 export function setConfigValue(patch: Partial<Config>): void {
   cached = { ...cached, ...patch };
+  notify();
   appendConfig(patch as Record<string, unknown>).catch((e) => console.error("[deck-terminal] config save failed", e));
 }
+
+/** The font stack actually used by the terminal. */
+export const effectiveFont = (c: Config): string => (c.fontFamilyCustom.trim() ? `${c.fontFamilyCustom.trim()}, monospace` : c.fontFamily);
