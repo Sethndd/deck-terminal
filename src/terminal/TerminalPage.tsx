@@ -7,6 +7,7 @@ import { hideFocusRing, uncoverStacking } from "../steam/chrome";
 import xtermCss from "@xterm/xterm/css/xterm.css";
 import { ensureOpen, getSession, nudge, refit } from "./store";
 import { Btn } from "../input/buttons";
+import { buttonName, buttonWithHold, resolveBindings } from "../bindings";
 import { placeKeyboard } from "../steam/keyboard";
 import { injectStyle } from "../steam/chrome";
 import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
@@ -41,6 +42,7 @@ export function TerminalPage() {
   const cfg = currentConfig();
   const session = getSession(id);
   const takeFocusRef = useRef<() => void>(() => {});
+  const releaseChromeRef = useRef<() => void>(() => {});
   const placeKbRef = useRef<(pos: "top" | "bottom") => () => void>(() => () => {});
   const sendData = (d: string) => {
     if (session.alive) sendInput(id, d).catch((e) => console.error(e));
@@ -53,6 +55,7 @@ export function TerminalPage() {
     const doc = root.ownerDocument;
     const win = doc.defaultView ?? window;
     const undoStacking = uncoverStacking(root);
+    releaseChromeRef.current = undoStacking;
     const undoRing = hideFocusRing(doc);
     const place = (pos: "top" | "bottom") => placeKeyboard(doc, pos, currentConfig().insetTop, currentConfig().insetBottom);
     placeKbRef.current = place;
@@ -132,11 +135,19 @@ export function TerminalPage() {
       send: sendData,
       win: pageWin,
       exit: () => {
+        // Steam waits for its page animation to end before unmounting us on exit. Our wrapper overrides
+        // (animation: none, transform: none) would stall that, so release them first.
+        releaseChromeRef.current();
         Navigation.NavigateBack();
-        // If history is odd and we are still on the page shortly after, go to the library instead.
+        // If history is odd and we are still on the page shortly after, go to the library instead,
+        // and as a last resort hide the page so it can never cover Steam.
         pageWin().setTimeout(() => {
           if (rootRef.current?.isConnected) Navigation.Navigate("/library/home");
         }, 600);
+        pageWin().setTimeout(() => {
+          const r = rootRef.current;
+          if (r?.isConnected) r.style.display = "none";
+        }, 1800);
       },
       openKeyboard: (pos) => {
         if (pos) setConfigValue({ keyboardPosition: pos }); // remembered for the next opening
@@ -177,6 +188,10 @@ export function TerminalPage() {
       evt.stopPropagation?.();
       return;
     }
+    // Ring buffer of recent events for post-mortem debugging via CDP: __deckTerminal.trace
+    const dbg = ((globalThis as any).__deckTerminal ??= {});
+    (dbg.trace ??= []).push(`${Math.round(performance.now())} ${isDown ? "down" : "up"} ${detail.button}`);
+    if (dbg.trace.length > 120) dbg.trace.shift();
     if (cfg.debugButtons || (globalThis as any).__deckTerminal?.debug) console.log("[deck-terminal] button", isDown ? "down" : "up", detail.button);
     // Exited process: A restarts it.
     if (!session.alive && isDown && detail.button === Btn.A) {
@@ -228,7 +243,7 @@ export function TerminalPage() {
             insertOnly={wheel.insertOnly}
           />
         )}
-        <ExitHint position={cfg.hintPosition} visible={hintVisible} holding={holding} holdMs={cfg.bHoldMs} />
+        <ExitHint position={cfg.hintPosition} visible={hintVisible} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
       </FocusableAny>
       <KeyboardBridge
         apiRef={kbApi}
@@ -236,10 +251,10 @@ export function TerminalPage() {
         send={sendData}
         debug={() => currentConfig().debugButtons}
         onClosed={() => {
-          ctrl.current?.resetX(); // the X release goes to Steam's keyboard, not to us
+          ctrl.current?.resetHolds(); // the release goes to Steam's keyboard, not to us
           takeFocusRef.current();
         }}
-        onOpenChange={() => ctrl.current?.resetX()}
+        onOpenChange={() => ctrl.current?.resetHolds()}
       />
     </div>
   );

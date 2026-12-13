@@ -1,5 +1,6 @@
 import { appendConfig, getConfigRaw } from "./backend";
 import type { HintPosition } from "./terminal/ExitHint";
+import type { Bindings } from "./bindings";
 import { DEFAULT_QUICK_COMMANDS, QuickCommand } from "./quickCommands";
 
 export interface Config {
@@ -15,9 +16,10 @@ export interface Config {
   hintPosition: HintPosition;
   /** Where Steam's keyboard opens by default; updated whenever X + D-pad picks one. */
   keyboardPosition: "top" | "bottom";
-  /** How long X / B must be held (ms). */
-  xHoldMs: number;
-  bHoldMs: number;
+  /** How long a button must be held (ms) to trigger its hold action. Global, not per button. */
+  holdMs: number;
+  /** Per-button overrides of the default bindings (see bindings.ts). */
+  bindings: Bindings;
   /** Entries of the L2 wheel, 8 per page (slot order N, NE, E, SE, S, SW, W, NW). */
   quickCommands: QuickCommand[];
 }
@@ -33,8 +35,8 @@ export const DEFAULT_CONFIG: Config = {
   debugButtons: false,
   hintPosition: "top-right",
   keyboardPosition: "top",
-  xHoldMs: 1000,
-  bHoldMs: 1000,
+  holdMs: 1000,
+  bindings: {},
   quickCommands: DEFAULT_QUICK_COMMANDS,
 };
 
@@ -44,7 +46,10 @@ export const currentConfig = (): Config => cached;
 
 export async function loadConfig(): Promise<Config> {
   try {
-    cached = { ...DEFAULT_CONFIG, ...((await getConfigRaw()) as Partial<Config>) };
+    const stored = (await getConfigRaw()) as Partial<Config> & { bHoldMs?: number };
+    cached = { ...DEFAULT_CONFIG, ...stored };
+    // Older configs stored per-button hold times; the hold time is global now.
+    if (stored.holdMs === undefined && stored.bHoldMs !== undefined) cached.holdMs = stored.bHoldMs;
   } catch (e) {
     console.error("[deck-terminal] config load failed", e);
   }

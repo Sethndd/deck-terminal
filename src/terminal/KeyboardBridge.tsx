@@ -100,6 +100,7 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
   }, []);
 
   const close = () => {
+    ((globalThis as any).__deckTerminal?.trace ?? []).push(`${Math.round(performance.now())} kbd-close open=${openRef.current}`);
     if (!openRef.current) return;
     openRef.current = false;
     setMounted(false);
