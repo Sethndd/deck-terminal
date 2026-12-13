@@ -73,6 +73,20 @@ const EN = {
   "cmd.save": "Save",
   "cmd.cancel": "Cancel",
   "cmd.new": "New command",
+  // button editor
+  "btn.intro": "Choose what each button does when tapped, and optionally what it does when held. The hold time is global (Terminal settings).",
+  "btn.open": "Open the button layout",
+  "btn.title": "Button layout",
+  "btn.tap": "tap",
+  "btn.hold": "hold",
+  "btn.tapAction": "When tapped",
+  "btn.holdAction": "When held",
+  "btn.none": "Nothing",
+  "btn.change": "Change",
+  "btn.reset": "Reset button",
+  "btn.edit": "Edit button",
+  "btn.defaults": "Reset all buttons to defaults",
+  "btn.modifierNote": "This action is active while the button is held, so it has no separate hold action.",
 } as const;
 
 export type Key = keyof typeof EN;
@@ -143,6 +157,19 @@ const ES: Partial<Record<Key, string>> = {
   "cmd.save": "Guardar",
   "cmd.cancel": "Cancelar",
   "cmd.new": "Comando nuevo",
+  "btn.intro": "Elige qué hace cada botón al tocarlo y, opcionalmente, qué hace al mantenerlo. El tiempo de mantener es global (ajustes de Terminal).",
+  "btn.open": "Abrir la distribución de botones",
+  "btn.title": "Distribución de botones",
+  "btn.tap": "toque",
+  "btn.hold": "mantener",
+  "btn.tapAction": "Al tocar",
+  "btn.holdAction": "Al mantener",
+  "btn.none": "Nada",
+  "btn.change": "Cambiar",
+  "btn.reset": "Restablecer botón",
+  "btn.edit": "Editar botón",
+  "btn.defaults": "Restablecer todos los botones",
+  "btn.modifierNote": "Esta acción está activa mientras mantienes el botón, así que no tiene acción de mantener aparte.",
 };
 
 let lang: "en" | "es" | undefined;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createTerminal, getTerminals, removeTerminal, TermInfo } from "./backend";
 import { currentConfig, loadConfig, setConfigValue } from "./config";
 import { dropSession, disposeAllSessions } from "./terminal/store";
+import { BUTTONS_ROUTE, ButtonsEditorPage } from "./settings/ButtonsEditor";
 import { SETTINGS_ROUTE, SettingsPage } from "./settings/Settings";
 import { t as tr } from "./i18n";
 import { ROUTE, TerminalPage } from "./terminal/TerminalPage";
@@ -92,6 +93,7 @@ export default definePlugin(() => {
   };
   routerHook.addRoute(ROUTE, TerminalPage, { exact: true });
   routerHook.addRoute(SETTINGS_ROUTE, SettingsPage, { exact: true });
+  routerHook.addRoute(BUTTONS_ROUTE, ButtonsEditorPage, { exact: true });
   return {
     name: "Deck Terminal",
     titleView: <div>Deck Terminal</div>,
@@ -100,6 +102,7 @@ export default definePlugin(() => {
     onDismount() {
       routerHook.removeRoute(ROUTE);
       routerHook.removeRoute(SETTINGS_ROUTE);
+      routerHook.removeRoute(BUTTONS_ROUTE);
       disposeAllSessions();
     },
   };
