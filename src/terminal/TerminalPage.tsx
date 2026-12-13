@@ -5,6 +5,7 @@ import { currentConfig, setConfigValue } from "../config";
 import { createController } from "../input/controller";
 import { hideFocusRing, uncoverStacking } from "../steam/chrome";
 import xtermCss from "@xterm/xterm/css/xterm.css";
+import symbolsFont from "../../assets/DeckTerminalSymbols.woff2";
 import { ensureOpen, getSession, nudge, refit } from "./store";
 import { Btn } from "../input/buttons";
 import { buttonName, buttonWithHold, resolveBindings } from "../bindings";
@@ -62,6 +63,9 @@ export function TerminalPage() {
     const undoKb = place(currentConfig().keyboardPosition);
     const undoHintCss = injectStyle(doc, "deck-terminal-hint", HINT_CSS);
     const undoXtermCss = injectStyle(doc, "deck-terminal-xterm-css", xtermCss);
+    // Bundled icon fallback (Nerd Fonts symbols subset). Re-fit once it is ready so cell sizes are measured with it.
+    const undoFont = injectStyle(doc, "deck-terminal-font", `@font-face { font-family: 'Deck Terminal Symbols'; src: url(${symbolsFont}) format('woff2'); }`);
+    doc.fonts?.load("14px 'Deck Terminal Symbols'").then(() => refit(session)).catch(() => {});
     showHint(5000);
     area.appendChild(session.host);
     ensureOpen(session);
@@ -122,6 +126,7 @@ export function TerminalPage() {
       win.clearTimeout(hintTimer.current);
       undoHintCss();
       undoXtermCss();
+      undoFont();
       undoKb();
       undoRing();
       undoStacking();

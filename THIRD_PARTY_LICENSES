@@ -1,0 +1,29 @@
+Deck Terminal bundles or builds on the following third-party components.
+
+1. xterm.js (@xterm/xterm, @xterm/addon-fit) — MIT License
+   Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
+   Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com)
+   Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/)
+   Terminal emulator used by VS Code (xterm 5.5.0, addon-fit 0.10.0). Full text: node_modules/@xterm/xterm/LICENSE
+
+2. ptyprocess 0.7.0 — ISC License (vendored in py_modules/ptyprocess, license file included there)
+   Copyright (c) 2013-2014, Pexpect development team; Copyright (c) 2012, Noah Spurrier
+   https://github.com/pexpect/ptyprocess
+
+3. "Deck Terminal Symbols" (assets/DeckTerminalSymbols.woff2)
+   A subset of "Symbols Nerd Font Mono" from Nerd Fonts v3.5.1 (https://github.com/ryanoasis/nerd-fonts),
+   MIT License, Copyright (c) 2014 Ryan L McIntyre (full text: assets/NERD_FONTS_LICENSE).
+   Only these icon sets are included (private-use ranges U+E0A0-E0D7, U+E200-E2A9, U+E5FA-E6B7,
+   U+E700-E7C5, U+F000-F2E0, U+F400-F532):
+     - Powerline Symbols and Powerline Extra — MIT
+     - Octicons (GitHub) — MIT
+     - Devicons — MIT
+     - Seti-UI — MIT
+     - Font Awesome Extension — MIT
+     - Font Awesome Free 6.5.1 — Icons: CC BY 4.0, Copyright Fonticons, Inc.
+       (https://fontawesome.com/license/free). This notice is the required attribution.
+   Not included: Font Logos (no license stated), Material Design (Apache 2.0), Codicons (CC BY 4.0),
+   Weather Icons and Pomicons (OFL).
+
+Inspiration (no code reused): Decky Loader (https://github.com/SteamDeckHomebrew/decky-loader) and the
+original Decky Terminal plugin (BSD-3-Clause).

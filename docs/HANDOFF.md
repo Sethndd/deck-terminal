@@ -95,9 +95,12 @@ Route `/deck-terminal/settings` (panel button "Settings"): Steam-style `SidebarN
 (appearance + behavior + layout, applied live to open terminals), Buttons (placeholder, next) and
 Quick commands (list per wheel page + modal editor: label/type/text/key, move, delete, reset).
 Strings go through `t()` (`src/i18n.ts`, EN source + ES). Default font is `'MesloLGS NF', 'DejaVu Sans Mono'`:
-Steam's browser sees user-installed fonts, so Nerd Font icons work on this Deck. Bundling a font was
-dropped for now: the installed MesloLGS NF files are ~2.5 MB each and their license text is not in the
-files (only Apple/Tavmjong Bah copyright lines); pick a clearly licensed, subsetted font before release.
+Steam's browser sees user-installed fonts, so Nerd Font icons work on this Deck. For other Decks the plugin
+bundles `assets/DeckTerminalSymbols.woff2` (279 KB): a subset of Nerd Fonts Symbols Only v3.5.1 limited to the
+permissively licensed sets (Powerline, Octicons, Devicons, Seti, Font Awesome; attribution in
+THIRD_PARTY_LICENSES). It is inlined by rollup (`inlineWoff2` in rollup.config.js), injected as an @font-face
+into the page document and listed last in every font stack. The installed MesloLGS NF was NOT bundled (license
+text not in the files). To regenerate the subset: see scratch recipe in git history (subset-font in node).
 
 ## Backlog
 - **First-run tutorial** (Seth's idea): a short card over the terminal the first time one is opened

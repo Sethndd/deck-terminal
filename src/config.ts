@@ -36,8 +36,9 @@ export interface Config {
 
 export const DEFAULT_CONFIG: Config = {
   defaultCommand: "",
-  // Steam's browser sees fonts installed for the user; MesloLGS NF draws the powerlevel10k icons.
-  fontFamily: "'MesloLGS NF', 'DejaVu Sans Mono', monospace",
+  // Steam's browser sees fonts installed for the user (MesloLGS NF, if present); 'Deck Terminal Symbols' is the
+  // bundled icon fallback (Nerd Fonts symbols subset) so prompts with Nerd Font icons work on any Deck.
+  fontFamily: "'MesloLGS NF', 'DejaVu Sans Mono', 'Deck Terminal Symbols', monospace",
   fontFamilyCustom: "",
   fontSize: 14,
   lineHeight: 1,
@@ -91,4 +92,4 @@ export function setConfigValue(patch: Partial<Config>): void {
 }
 
 /** The font stack actually used by the terminal. */
-export const effectiveFont = (c: Config): string => (c.fontFamilyCustom.trim() ? `${c.fontFamilyCustom.trim()}, monospace` : c.fontFamily);
+export const effectiveFont = (c: Config): string => (c.fontFamilyCustom.trim() ? `${c.fontFamilyCustom.trim()}, 'Deck Terminal Symbols', monospace` : c.fontFamily);
