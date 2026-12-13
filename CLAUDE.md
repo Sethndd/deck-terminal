@@ -9,7 +9,8 @@ superseded by the "Controls redesign" below).
 - Host is SteamOS (read-only root). Never touch /usr or /etc. `sudo` needs Seth's approval each time.
   Restarting `plugin_loader` needs sudo and kills all running terminals.
 - Commit locally at each verified milestone with a descriptive message. No remote, no push, never
-  force-push. Git identity is repo-local (`seth@deck.local`), not Seth's real email.
+  force-push. Git identity is repo-local: `Seth Díaz <33437473+Sethndd@users.noreply.github.com>` (GitHub noreply address,
+  so commits link to the account without exposing the real email). Remote: private repo `Sethndd/deck-terminal` (SSH).
 - Never use hashed Steam class names directly: resolve through `classMap` from `@decky/ui`.
 - Do not copy code from the old fork (`~/src/decky-terminal`); it is reference only.
 

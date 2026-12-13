@@ -6,11 +6,8 @@ Decky Loader plugin: controller-first full-screen terminal for Steam Deck Game M
 Claude Code from the couch). Repo: `~/src/deck-terminal` (git, branch `main`, local only).
 Spec: `docs/SPEC.md`. Project rules and decisions: `CLAUDE.md` (read it first).
 
-### Commits so far
-- `b2d1f52` Step 0: repo skeleton, CLAUDE.md, spec
-- `0269573` M1: PTY backend (`main.py` + vendored `py_modules/ptyprocess`), xterm store, terminal page, panel
-- (CDP helper) `scripts/cdp.mjs`
-- `121c705` M2: Steam keyboard bridge (top-pinned), physical keyboard translation, exit hint, X/View/Menu
+### Commits
+See `git log --oneline` (history was rewritten once on 2026-12-12 to use the GitHub noreply identity, so older hashes quoted in notes no longer exist).
 
 ### What is installed
 - `~/homebrew/plugins/deck-terminal` (Decky loads it: "Loaded Deck Terminal (v0.1.0)").
