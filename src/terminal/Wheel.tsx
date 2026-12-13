@@ -26,8 +26,52 @@ export interface WheelProps {
   insertOnly: boolean;
 }
 
-export function Wheel({ slots, selected, page, pages, insertOnly }: WheelProps) {
+/** The wheel drawing alone (used by the terminal overlay and by the commands editor). */
+export function WheelDiagram({
+  slots, selected, page, pages, insertOnly, size = SIZE, centerHint,
+}: WheelProps & { size?: number; centerHint?: string }) {
   const sel = selected !== null ? slots[selected] : null;
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${SIZE} ${SIZE}`} style={{ fontFamily: "sans-serif" }}>
+      {Array.from({ length: SLOTS }, (_, i) => {
+        const entry = slots[i];
+        const mid = -90 + i * 45;
+        const lx = C + ((R_IN + R_OUT) / 2) * Math.cos(rad(mid));
+        const ly = C + ((R_IN + R_OUT) / 2) * Math.sin(rad(mid));
+        const active = selected === i;
+        return (
+          <g key={i}>
+            <path
+              d={slicePath(i)}
+              fill={active ? "#1a9fff" : entry ? "rgba(30,36,48,0.92)" : "rgba(30,36,48,0.4)"}
+              stroke={active ? "#fff" : "rgba(255,255,255,0.15)"}
+              strokeWidth={active ? 2 : 1}
+            />
+            {entry && (
+              <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize={15} fontWeight={active ? 700 : 500} fill="#fff">
+                {short(entry.label)}
+              </text>
+            )}
+          </g>
+        );
+      })}
+      <circle cx={C} cy={C} r={R_IN - 6} fill="rgba(14,18,26,0.95)" stroke="rgba(255,255,255,0.2)" />
+      <text x={C} y={C - 12} textAnchor="middle" fontSize={14} fill="#fff" fontWeight={700}>
+        {sel ? short(sel.label, 16) : "Choose"}
+      </text>
+      <text x={C} y={C + 8} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.7)">
+        {sel ? (insertOnly ? "insert only" : sel.kind === "keys" ? "send key" : "run") : (centerHint ?? "D-pad / stick")}
+      </text>
+      {pages > 1 && (
+        <text x={C} y={C + 26} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.6)">
+          L1 ◂ {page + 1}/{pages} ▸ R1
+        </text>
+      )}
+    </svg>
+  );
+}
+
+export function Wheel(props: WheelProps) {
   return (
     <div
       style={{
@@ -41,42 +85,7 @@ export function Wheel({ slots, selected, page, pages, insertOnly }: WheelProps) 
         pointerEvents: "none",
       }}
     >
-      <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} style={{ fontFamily: "sans-serif" }}>
-        {Array.from({ length: SLOTS }, (_, i) => {
-          const entry = slots[i];
-          const mid = -90 + i * 45;
-          const lx = C + ((R_IN + R_OUT) / 2) * Math.cos(rad(mid));
-          const ly = C + ((R_IN + R_OUT) / 2) * Math.sin(rad(mid));
-          const active = selected === i;
-          return (
-            <g key={i}>
-              <path
-                d={slicePath(i)}
-                fill={active ? "#1a9fff" : entry ? "rgba(30,36,48,0.92)" : "rgba(30,36,48,0.4)"}
-                stroke={active ? "#fff" : "rgba(255,255,255,0.15)"}
-                strokeWidth={active ? 2 : 1}
-              />
-              {entry && (
-                <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize={15} fontWeight={active ? 700 : 500} fill="#fff">
-                  {short(entry.label)}
-                </text>
-              )}
-            </g>
-          );
-        })}
-        <circle cx={C} cy={C} r={R_IN - 6} fill="rgba(14,18,26,0.95)" stroke="rgba(255,255,255,0.2)" />
-        <text x={C} y={C - 12} textAnchor="middle" fontSize={14} fill="#fff" fontWeight={700}>
-          {sel ? short(sel.label, 16) : "Choose"}
-        </text>
-        <text x={C} y={C + 8} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.7)">
-          {sel ? (insertOnly ? "insert only" : sel.kind === "keys" ? "send key" : "run") : "D-pad / stick"}
-        </text>
-        {pages > 1 && (
-          <text x={C} y={C + 26} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.6)">
-            L1 ◂ {page + 1}/{pages} ▸ R1
-          </text>
-        )}
-      </svg>
+      <WheelDiagram {...props} />
       <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, textAlign: "center", color: "rgba(255,255,255,0.75)", fontSize: 13 }}>
         Release L2: run · X: insert without Enter · B: cancel
       </div>
