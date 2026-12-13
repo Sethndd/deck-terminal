@@ -56,6 +56,9 @@ Current state, verified facts and backlog: `docs/HANDOFF.md` (read it right afte
 - Hands: `nohup setsid python3 scripts/vpad.py serve &` once, then `scripts/vpad.py tap A`, `hold B 1.3`,
   `seq "down X;wait 0.3;tap UP;up X"`, `trig L2 1`, `stick L 1 0`. Steam sees it as an Xbox 360 pad and it wakes the
   screensaver. Stop the daemon when done (`pkill -f "vpad.py serve"`, only the one we started).
+- Seth's rule: the virtual pad stays OFF between development sessions. Start it when resuming development and
+  stop it when done (it is a uinput device only while the daemon runs; a stale `/run/user/1000/vpad.sock` can be deleted).
+  Steam's own virtual pad (`28de:11ff`, held by `steam`) is not ours: leave it.
 - Open a terminal without touching the UI: `scripts/cdp.sh @scripts/open-terminal.js SharedJSContext`.
 - NEVER call the Decky API `connect()` from CDP: it hijacks the plugin's event routing (terminals stop updating).
 - zsh gotcha: do not name shell variables `LINES`/`COLUMNS`.
