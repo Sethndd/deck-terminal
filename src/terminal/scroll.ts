@@ -30,7 +30,12 @@ function wheel(s: Session, lines: number): void {
   }
 }
 
-const inAlternate = (s: Session) => s.term.buffer.active.type === "alternate";
+/**
+ * The app scrolls itself when it asked for mouse input or runs in the alternate buffer. Mouse tracking is checked
+ * too because xterm can be rebuilt from a truncated replay (e.g. after a Steam UI reload) that no longer contains
+ * the app's "enter alternate screen" sequence: the buffer then reads "normal" while the app still draws full-screen.
+ */
+const inAlternate = (s: Session) => s.term.modes.mouseTrackingMode !== "none" || s.term.buffer.active.type === "alternate";
 
 export function scrollSession(s: Session, lines: number): void {
   if (inAlternate(s)) wheel(s, lines);

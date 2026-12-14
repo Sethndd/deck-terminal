@@ -50,6 +50,13 @@ state of the work and what is left.
   Verified with the virtual pad (terminal <-> terminal <-> Settings, close active). NOT run: `scripts/test-controls.sh` (it calls
   `clearAll()`, which kills every open terminal including a live Claude Code session).
 
+- Scroll fix #2 (2026-12-14): after a Steam UI reload xterm is rebuilt from the last 512 KB of the backend ring buffer, which can
+  miss the app's "enter alternate screen" sequence: xterm then reads `buffer.active.type === "normal"` (no scrollback) while Claude Code
+  still draws full-screen with mouse tracking on. `scroll.ts` therefore sends wheel events whenever `mouseTrackingMode !== "none"`.
+  Known root cause left open: the replay does not restore terminal modes (alt screen); idea: have the backend remember the last
+  `?1049h/l` (and mouse modes) and prepend them to the replay. Dev gotcha: after a UI reload `__deckTerminal.sessions` is empty
+  until a page opens a terminal; never navigate by `sessions.keys().pop()` (it created a ghost `undefined` session once).
+
 ## Backlog / ideas (none started unless noted)
 1. **Public release.** README, attributions (`THIRD_PARTY_LICENSES`) and package metadata are done (2026-12-14). Left: screenshots
    in the README, confirm the MIT license, `plugin.json` image, versioning, Decky store layout, then make the repo public.
