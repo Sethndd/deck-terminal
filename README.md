@@ -6,6 +6,22 @@ A controller-first, full-screen terminal for the Steam Deck's **Game Mode**, bui
 
 > Status: early (v0.1.0). Developed and tested on a Steam Deck; not yet published in the Decky store.
 
+## Why this exists
+
+The goal is quick access to a terminal from Game Mode so that **Claude Code can be used from the couch, with
+the controller only**. The intended split is roughly:
+
+- **~90% of the time: talk to Claude Code.** Claude Code's voice input (`/voice`, tap mode) turns speech into
+  instructions, so no keyboard is needed. Y is bound to Space, which is Claude Code's tap-to-talk key.
+- **~10% of the time: keystrokes Claude cannot do for you.** Confirm or cancel a prompt (A, B, Ctrl+C on View),
+  cycle modes (Shift+Tab on Menu), move through menus (D-pad), scroll back through the chat (R2 + D-pad), or
+  type something short with Steam's keyboard (hold X).
+- **Quick commands fill the gaps.** The L2 wheel holds 8 slots per page for the things you would otherwise
+  type: slash commands, `claude --resume`, `/clear`, a favorite shell one-liner. Pick with the D-pad or stick,
+  release to run it (or press X to insert it without running).
+
+It still works as a general terminal (shell, `less`, `vim`, ssh), but those are secondary.
+
 ## Features
 
 - Full-screen terminal on top of Steam's UI, powered by [xterm.js](https://xtermjs.org). Several terminals can stay
@@ -15,7 +31,7 @@ A controller-first, full-screen terminal for the Steam Deck's **Game Mode**, bui
 - **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code, `less` and `vim`.
 - Steam's on-screen keyboard, floating at the top or bottom, never resizes the terminal. Physical keyboards are translated too.
 - Settings: fonts, size, themes, cursor, scrollback, button layout, quick commands. English and Spanish UI.
-- Voice-ready environment (audio/session variables) so Claude Code's `/voice` can work.
+- Voice-ready environment (audio/session variables) so Claude Code's `/voice` speech-to-text works; Y (Space) is the tap-to-talk button.
 
 ## Default controls
 
