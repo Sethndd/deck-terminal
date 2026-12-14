@@ -3,6 +3,7 @@ import { ACTION_BY_ID } from "../actions";
 import { resolveBindings } from "../bindings";
 import { currentConfig } from "../config";
 import { Btn } from "./buttons";
+import { isRawHeld } from "./raw";
 
 /**
  * Controller -> terminal input, driven by the bindings table (bindings.ts / actions.ts).
@@ -44,6 +45,9 @@ interface Pending {
   tap: string;
   hold: string;
 }
+
+// Raw source id -> button for the triggers that can hold scroll mode (see raw.ts).
+const RAW_TRIGGERS: Record<number, number> = { 28: Btn.L2, 29: Btn.R2 };
 
 const isDpad = (b: number) => b === Btn.UP || b === Btn.DOWN || b === Btn.LEFT || b === Btn.RIGHT;
 
@@ -152,6 +156,17 @@ export function createController(h: ControllerHooks) {
 
   const scrollModeOn = () => [...modifiers.values()].includes("scroll_mode");
 
+  /**
+   * Re-apply scroll mode when its trigger is still physically held but this page never saw the press (a tab switch
+   * remounted the page, or it was reset by stopAll): the plugin-wide raw state is the ground truth.
+   */
+  const syncHeld = () => {
+    for (const [source, btn] of Object.entries(RAW_TRIGGERS)) {
+      if (modifiers.has(btn) || !isRawHeld(Number(source))) continue;
+      if (binding(btn)?.tap === "scroll_mode") modifiers.set(btn, "scroll_mode");
+    }
+  };
+
   // ---- holds ------------------------------------------------------------------------------------------
   const clearPending = (button: number) => {
     const p = pending.get(button);
@@ -178,6 +193,7 @@ export function createController(h: ControllerHooks) {
 
   // ---- events -----------------------------------------------------------------------------------------
   const down = (button: number): boolean => {
+    syncHeld();
     if (wheelActive) {
       // While the wheel is open every button belongs to it.
       if (isDpad(button)) {
@@ -285,6 +301,9 @@ export function createController(h: ControllerHooks) {
    */
   const DPAD_SOURCES: Record<number, number> = { 20: Btn.UP, 21: Btn.DOWN, 22: Btn.LEFT, 23: Btn.RIGHT };
   const feedRaw = (sourceId: number, pressed: boolean) => {
+    // Safety net: a trigger released while no focusable saw it must not leave scroll mode stuck on.
+    const trigger = RAW_TRIGGERS[sourceId];
+    if (trigger !== undefined && !pressed && modifiers.get(trigger) === "scroll_mode") modifiers.delete(trigger);
     const btn = DPAD_SOURCES[sourceId];
     if (btn === undefined || !wheelActive) return;
     if (pressed) dpadHeld.add(btn);

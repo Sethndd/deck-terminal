@@ -2,6 +2,7 @@ import { definePlugin, routerHook } from "@decky/api";
 import { DialogButton, Focusable, ButtonItem, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { getTerminals, removeTerminal, TermInfo } from "./backend";
+import { startRawInput, stopRawInput } from "./input/raw";
 import { addTerminal, closeTerminal } from "./terminal/tabs";
 import { loadConfig, setConfigValue } from "./config";
 import { dropSession, disposeAllSessions } from "./terminal/store";
@@ -72,6 +73,7 @@ const Icon = () => (
 
 export default definePlugin(() => {
   loadConfig();
+  startRawInput();
   // Debug handle so CDP can do exactly what the panel button does (do NOT call the Decky API
   // `connect()` from CDP: it hijacks the plugin's event routing).
   (globalThis as any).__deckTerminal = {
@@ -99,6 +101,7 @@ export default definePlugin(() => {
       routerHook.removeRoute(SETTINGS_ROUTE);
       routerHook.removeRoute(BUTTONS_ROUTE);
       disposeAllSessions();
+      stopRawInput();
     },
   };
 });

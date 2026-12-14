@@ -48,7 +48,8 @@ state of the work and what is left.
   On the Settings page the chord comes from the raw channel (`useSettingsTab.ts`, R2 29, L1 30, R1 31). Leaving the terminal page
   for Settings releases the stacking override first. `closeTerminal(id)` (panel ✕, `__deckTerminal.close`) moves to the previous
   terminal (else next, else leaves to Steam) before destroying the session: closing the active one used to leave a black screen.
-  Verified with the virtual pad (terminal <-> terminal <-> Settings, close active). NOT run: `scripts/test-controls.sh` (it calls
+  R2 can stay held while switching several tabs: the plugin-wide raw state (`src/input/raw.ts`, started in `index.tsx`) is the ground truth and
+  `controller.syncHeld()` re-applies scroll mode after each page remount. Verified with the virtual pad (terminal <-> terminal <-> Settings, close active). NOT run: `scripts/test-controls.sh` (it calls
   `clearAll()`, which kills every open terminal including a live Claude Code session).
 
 - Scroll fix #2 (2026-12-14): after a Steam UI reload xterm is rebuilt from the last 512 KB of the backend ring buffer, which can

@@ -46,6 +46,7 @@ export async function listTabs(): Promise<string[]> {
 export async function addTerminal(): Promise<void> {
   const id = crypto.randomUUID();
   await createTerminal(id, currentConfig().defaultCommand || null, 24, 80);
+  active = id;
   Navigation.CloseSideMenus();
   Navigation.Navigate(terminalPath(id));
 }
@@ -73,6 +74,7 @@ export async function goTab(delta: number): Promise<void> {
     }
     return;
   }
+  active = target; // before the page mounts, so quick repeated presses keep moving
   if (target === SETTINGS_TAB) {
     page?.release(); // leaving the terminal page for another route
     Navigation.Navigate(SETTINGS_ROUTE);
