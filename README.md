@@ -76,6 +76,13 @@ Uninstall: `sudo rm -rf ~/homebrew/plugins/deck-terminal && sudo systemctl resta
 `CLAUDE.md` (architecture, build/test loop, verified Steam/Decky facts) and `docs/HANDOFF.md` (state and backlog)
 document the project. `docs/SPEC.md` is the original brief and is partly superseded.
 
+## Author
+
+Made by Seth Díaz, a backend engineer from Mexico who builds things to scratch his own itch and learns by
+breaking and fixing them. More at [sethcode.com](https://sethcode.com) · [GitHub](https://github.com/Sethndd).
+Deck Terminal was built with Claude Code as a coding assistant, with the author directing the design and testing
+every change on a real Steam Deck.
+
 ## Credits and licenses
 
 Deck Terminal is released under the [MIT License](LICENSE). It bundles or builds on:
