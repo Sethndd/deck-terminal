@@ -45,6 +45,8 @@ run `claude` in Deck Terminal on the Deck itself.
 | ![A shell running full-screen in Game Mode](docs/screenshots/terminal.png) | ![The quick-command wheel over a terminal](docs/screenshots/wheel.png) |
 | **Settings** | **Button layout editor** |
 | ![Deck Terminal settings](docs/screenshots/settings.png) | ![The button layout editor](docs/screenshots/buttons-editor.png) |
+| **Quick Access panel** | |
+| ![The Deck Terminal panel in Decky's Quick Access menu](docs/screenshots/panel.png) | |
 
 ## Features
 
@@ -115,8 +117,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). `CLAUDE.md` (architecture, build/test lo
 
 Made by Seth Díaz, a backend engineer from Mexico who builds things to scratch his own itch and learns by
 breaking and fixing them. More at [sethcode.com](https://sethcode.com) · [GitHub](https://github.com/Sethndd).
-Deck Terminal was built with Claude Code as a coding assistant, with the author directing the design and testing
-every change on a real Steam Deck.
+Deck Terminal was developed 100% on a Steam Deck, with Claude Code as the coding assistant and the author directing
+the design and testing every change on the device. It started in Desktop Mode; once the plugin was usable, development
+moved to Game Mode and the plugin was used to develop itself, running Claude Code inside Deck Terminal.
 
 ## Credits and licenses
 
