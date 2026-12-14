@@ -3,8 +3,9 @@
 Pending features and improvements, most important first. When a feature ships, delete its entry in the same commit
 (history lives in `git log`). Mark an entry *(in progress)* while someone is working on it.
 
-1. **Public release.** README, attributions (`THIRD_PARTY_LICENSES`) and package metadata are done (2026-12-14). Left: screenshots
-   in the README, confirm the MIT license, `plugin.json` image, versioning, Decky store layout, then make the repo public.
+1. **Public release (outside the Decky store).** Packaging (`scripts/package.sh`), README install section and metadata are done. Left: screenshots
+   in the README, a plugin image, confirm the MIT license, make the repo public and attach the ZIP to a GitHub release. The official store
+   is closed to us: its policy rejects plugins written mostly with generative AI.
 2. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), exit hint pill visually, wheel diagonals with a real stick,
    bars covered on every entry (5 tries), `tput cols; tput lines` vs visible grid.

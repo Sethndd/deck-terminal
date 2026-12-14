@@ -72,6 +72,15 @@ All of these can be changed in the plugin's Settings, under Buttons.
 - Steam Deck (or another Steam Big Picture device) with [Decky Loader](https://decky.xyz) installed.
 - To build from source: a container runtime (Podman or Docker) or Node.js with pnpm.
 
+## Install from a release ZIP
+
+Download `deck-terminal-vX.Y.Z.zip` from the repository's Releases page, then in Decky's settings use
+**Manual Plugin Install** (see the [Decky wiki](https://wiki.deckbrew.xyz/en/user-guide/settings)). It takes a URL to
+a `.zip` file, not a local file, so paste the release asset's link.
+
+Deck Terminal is not in the official Decky plugin store: the store does not accept plugins written mostly with
+generative AI, and this one was built with Claude Code (see *Author*).
+
 ## Install from source
 
 ```sh
