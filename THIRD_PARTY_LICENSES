@@ -25,5 +25,31 @@ Deck Terminal bundles or builds on the following third-party components.
    Not included: Font Logos (no license stated), Material Design (Apache 2.0), Codicons (CC BY 4.0),
    Weather Icons and Pomicons (OFL).
 
+4. decky.pyi — type stubs for the `decky` module, taken from the Decky plugin template (Steam Deck Homebrew).
+   BSD 3-Clause License. Copyright (c) 2022-2023, Steam Deck Homebrew. All rights reserved.
+   (License text as published with the Decky plugins; upstream: https://github.com/SteamDeckHomebrew/decky-plugin-template)
+
+   1. Redistributions of source code must retain the above copyright notice, this
+      list of conditions and the following disclaimer.
+
+   2. Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
+
+   3. Neither the name of the copyright holder nor the names of its
+      contributors may be used to endorse or promote products derived from
+      this software without specific prior written permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+   AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+   DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+   FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+   DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+   SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+   CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+   OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+   OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
 Inspiration (no code reused): Decky Loader (https://github.com/SteamDeckHomebrew/decky-loader) and the
 original Decky Terminal plugin (BSD-3-Clause).

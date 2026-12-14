@@ -43,8 +43,8 @@ state of the work and what is left.
   "Top" in the alternate buffer is a 300-line wheel burst (heuristic).
 
 ## Backlog / ideas (none started unless noted)
-1. **README** for the repo (screenshots, install, controls, credits) and public-release checklist (license
-   confirmation, plugin.json image, versioning, Decky store layout).
+1. **Public release.** README, attributions (`THIRD_PARTY_LICENSES`) and package metadata are done (2026-12-14). Left: screenshots
+   in the README, confirm the MIT license, `plugin.json` image, versioning, Decky store layout, then make the repo public.
 2. **Translate action names** (`src/actions.ts` labels, wheel overlay text, ExitHint, steam-keyboard strings) to ES via `t()`.
 3. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), exit hint pill visually, wheel diagonals with a real stick,

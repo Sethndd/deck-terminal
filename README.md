@@ -1,0 +1,78 @@
+# Deck Terminal
+
+A controller-first, full-screen terminal for the Steam Deck's **Game Mode**, built as a
+[Decky Loader](https://decky.xyz) plugin. Its main use case is running command-line tools such as
+[Claude Code](https://claude.com/claude-code) from the couch, without a keyboard or touchscreen.
+
+> Status: early (v0.1.0). Developed and tested on a Steam Deck; not yet published in the Decky store.
+
+## Features
+
+- Full-screen terminal on top of Steam's UI, powered by [xterm.js](https://xtermjs.org). Several terminals can stay
+  open; leaving and re-entering keeps scrollback.
+- Every controller button is a configurable binding (tap and optional hold), edited in a Steam-style layout screen.
+- **Quick-command wheel** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it.
+- **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code, `less` and `vim`.
+- Steam's on-screen keyboard, floating at the top or bottom, never resizes the terminal. Physical keyboards are translated too.
+- Settings: fonts, size, themes, cursor, scrollback, button layout, quick commands. English and Spanish UI.
+- Voice-ready environment (audio/session variables) so Claude Code's `/voice` can work.
+
+## Default controls
+
+| Button | Action |
+| --- | --- |
+| A | Enter |
+| B | Tap: Esc. Hold: leave the terminal |
+| X | Tap: Backspace. Hold: open the Steam keyboard (X + D-pad Up/Down picks top/bottom) |
+| Y | Space |
+| L1 / R1 | Tab / Backspace |
+| L2 (hold) | Quick-command wheel (D-pad or left stick picks, release runs, X inserts without running, L1/R1 change page, B cancels) |
+| R2 (hold) + D-pad | Up/Down scroll, Left/Right jump to top/bottom |
+| D-pad | Arrow keys |
+| View / Menu | Ctrl+C / Shift+Tab |
+
+All of these can be changed in the plugin's Settings, under Buttons.
+
+## Requirements
+
+- Steam Deck (or another Steam Big Picture device) with [Decky Loader](https://decky.xyz) installed.
+- To build from source: a container runtime (Podman or Docker) or Node.js with pnpm.
+
+## Install from source
+
+```sh
+git clone https://github.com/Sethndd/deck-terminal.git
+cd deck-terminal
+# Build (no local Node needed):
+podman run --rm -v "$PWD":/src:Z -w /src docker.io/library/node:lts sh -c "npx --yes pnpm@latest install && npx --yes pnpm@latest build"
+# One-time setup of the plugin folder (needs sudo, Decky owns the plugins directory):
+sudo mkdir -p ~/homebrew/plugins/deck-terminal && sudo chown -R "$USER": ~/homebrew/plugins/deck-terminal
+scripts/install.sh
+sudo systemctl restart plugin_loader   # closes any running terminal
+```
+
+Then open the Quick Access Menu, find **Deck Terminal** and press *Add Terminal*.
+
+Uninstall: `sudo rm -rf ~/homebrew/plugins/deck-terminal && sudo systemctl restart plugin_loader`.
+
+## Development
+
+`CLAUDE.md` (architecture, build/test loop, verified Steam/Decky facts) and `docs/HANDOFF.md` (state and backlog)
+document the project. `docs/SPEC.md` is the original brief and is partly superseded.
+
+## Credits and licenses
+
+Deck Terminal is released under the [MIT License](LICENSE). It bundles or builds on:
+
+- [xterm.js](https://github.com/xtermjs/xterm.js) (MIT) and its fit addon.
+- [ptyprocess](https://github.com/pexpect/ptyprocess) (ISC), vendored for the PTY backend.
+- A subset of [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) symbols (MIT; includes Font Awesome Free icons, CC BY 4.0).
+- Type stubs from the Decky plugin template (BSD-3-Clause, Steam Deck Homebrew).
+- [Decky Loader](https://github.com/SteamDeckHomebrew/decky-loader) and the original
+  [Decky Terminal](https://github.com/Alex4386/decky-terminal) plugin were inspirations; no code from the latter is reused.
+
+Full notices: [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).
+
+Deck Terminal is an independent project. It is not affiliated with or endorsed by Valve, Anthropic or the Decky
+Loader project. "Steam" and "Steam Deck" are trademarks of Valve Corporation; "Claude" and "Claude Code" are
+trademarks of Anthropic, PBC.

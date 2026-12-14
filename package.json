@@ -8,6 +8,8 @@
     "watch": "rollup -c -w"
   },
   "license": "MIT",
+  "author": "Seth Díaz",
+  "repository": { "type": "git", "url": "git+https://github.com/Sethndd/deck-terminal.git" },
   "devDependencies": {
     "@decky/rollup": "^1.0.1",
     "@decky/ui": "^4.10.0",
