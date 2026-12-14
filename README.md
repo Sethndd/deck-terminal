@@ -38,6 +38,14 @@ and binds Y to Space. To enable it, once, in the terminal running Claude Code:
 Notes: the audio is streamed to Anthropic for transcription, and voice does not work in remote sessions such as SSH, so
 run `claude` in Deck Terminal on the Deck itself.
 
+## Screenshots
+
+| Terminal | Quick-command wheel (hold L2) |
+|---|---|
+| ![A shell running full-screen in Game Mode](docs/screenshots/terminal.png) | ![The quick-command wheel over a terminal](docs/screenshots/wheel.png) |
+| **Settings** | **Button layout editor** |
+| ![Deck Terminal settings](docs/screenshots/settings.png) | ![The button layout editor](docs/screenshots/buttons-editor.png) |
+
 ## Features
 
 - Full-screen terminal on top of Steam's UI, powered by [xterm.js](https://xtermjs.org). Several terminals can stay
