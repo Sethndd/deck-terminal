@@ -22,6 +22,22 @@ the controller only**. The intended split is roughly:
 
 It still works as a general terminal (shell, `less`, `vim`, ssh), but those are secondary.
 
+### Setting up voice input
+
+Voice is a Claude Code feature, not part of this plugin; the plugin only passes the audio/session environment through
+and binds Y to Space. To enable it, once, in the terminal running Claude Code:
+
+1. Sign in with a Claude.ai account (`/login`). Per Claude Code's [voice dictation docs](https://code.claude.com/docs/en/voice-dictation),
+   voice is not available when Claude Code uses an API key, Amazon Bedrock, Google Vertex AI or Microsoft Foundry, and an
+   organization admin can disable it. The docs name no specific plan tier; check them if it does not show up for you.
+2. Run `/voice tap`, or set it in `~/.claude/settings.json`: `"voice": { "enabled": true, "mode": "tap" }`.
+   Tap mode needs a recent Claude Code (the docs mention v2.1.116 or later).
+3. Press **Y** (Space) to start talking and **Y** again to stop. The key is the `voice:pushToTalk` binding and can be
+   changed in `~/.claude/keybindings.json`.
+
+Notes: the audio is streamed to Anthropic for transcription, and voice does not work in remote sessions such as SSH, so
+run `claude` in Deck Terminal on the Deck itself.
+
 ## Features
 
 - Full-screen terminal on top of Steam's UI, powered by [xterm.js](https://xtermjs.org). Several terminals can stay
