@@ -36,6 +36,12 @@ state of the work and what is left.
   event (1.0 on one axis does): real-Deck stick diagonals for the wheel are unverified.
   `RegisterForControllerAnalogInputMessages` only streams source 47 (gyro-like), never sticks.
 
+- Scrolling in full-screen apps: Claude Code runs in the xterm *alternate* buffer (no scrollback) with mouse tracking
+  `any`, so `scrollLines` does nothing there. `src/terminal/scroll.ts` sends synthetic wheel events to `.xterm-screen`
+  in the alternate buffer (xterm encodes them as mouse reports / arrow keys); the page must be mounted, otherwise the
+  coordinates come out as NaN. Verified 2026-12-14: R2 + Up scrolls the chat, R2 + Right returns to the bottom.
+  "Top" in the alternate buffer is a 300-line wheel burst (heuristic).
+
 ## Backlog / ideas (none started unless noted)
 1. **README** for the repo (screenshots, install, controls, credits) and public-release checklist (license
    confirmation, plugin.json image, versioning, Decky store layout).

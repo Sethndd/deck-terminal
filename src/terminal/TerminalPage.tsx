@@ -7,6 +7,7 @@ import { hideFocusRing, uncoverStacking } from "../steam/chrome";
 import xtermCss from "@xterm/xterm/css/xterm.css";
 import symbolsFont from "../../assets/DeckTerminalSymbols.woff2";
 import { ensureOpen, getSession, nudge, refit } from "./store";
+import { scrollSession, scrollSessionTo } from "./scroll";
 import { Btn } from "../input/buttons";
 import { buttonName, buttonWithHold, resolveBindings } from "../bindings";
 import { placeKeyboard } from "../steam/keyboard";
@@ -187,8 +188,8 @@ export function TerminalPage() {
           setWheel({ ...w, open: false, slot: null });
         },
       },
-      scroll: (n) => live.current.session.term.scrollLines(n),
-      scrollTo: (w) => (w === "top" ? live.current.session.term.scrollToTop() : live.current.session.term.scrollToBottom()),
+      scroll: (n) => scrollSession(live.current.session, n),
+      scrollTo: (w) => scrollSessionTo(live.current.session, w),
       onHold: setHolding,
       onTap: () => showHint(3500),
     });
