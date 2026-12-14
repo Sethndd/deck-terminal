@@ -30,6 +30,8 @@ export interface Config {
   holdMs: number;
   /** Show Settings as the first tab (left of the terminals) when switching with R2 + L1/R1. */
   settingsTab: boolean;
+  /** R2 + R1 on the last tab opens a new terminal. */
+  newTerminalOnRight: boolean;
   /** The first-run quick guide has been dismissed. */
   tutorialSeen: boolean;
   /** Per-button overrides of the default bindings (see bindings.ts). */
@@ -61,6 +63,7 @@ export const DEFAULT_CONFIG: Config = {
   holdMs: 1000,
   bindings: {},
   settingsTab: true,
+  newTerminalOnRight: true,
   tutorialSeen: false,
   quickCommands: DEFAULT_QUICK_COMMANDS,
 };

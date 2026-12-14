@@ -23,7 +23,8 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
     };
   }, [visible, current]);
 
-  if (!visible || tabs.length < 2) return null;
+  const plus = currentConfig().newTerminalOnRight;
+  if (!visible || tabs.length + (plus ? 1 : 0) < 2) return null;
   return (
     <div
       style={{
@@ -60,6 +61,7 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
           {x.label}
         </div>
       ))}
+      {plus && <div style={{ padding: "3px 10px", borderRadius: 6, color: "#fff", opacity: 0.55 }}>+</div>}
     </div>
   );
 }

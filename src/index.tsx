@@ -1,9 +1,9 @@
 import { definePlugin, routerHook } from "@decky/api";
 import { DialogButton, Focusable, ButtonItem, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
 import { useEffect, useState } from "react";
-import { createTerminal, getTerminals, removeTerminal, TermInfo } from "./backend";
-import { closeTerminal } from "./terminal/tabs";
-import { currentConfig, loadConfig, setConfigValue } from "./config";
+import { getTerminals, removeTerminal, TermInfo } from "./backend";
+import { addTerminal, closeTerminal } from "./terminal/tabs";
+import { loadConfig, setConfigValue } from "./config";
 import { dropSession, disposeAllSessions } from "./terminal/store";
 import { BUTTONS_ROUTE, ButtonsEditorPage } from "./settings/ButtonsEditor";
 import { SETTINGS_ROUTE, SettingsPage } from "./settings/Settings";
@@ -14,12 +14,6 @@ const open = (id: string) => {
   Navigation.CloseSideMenus();
   Navigation.Navigate(ROUTE.replace(":id", id));
 };
-
-async function addTerminal() {
-  const id = crypto.randomUUID();
-  await createTerminal(id, currentConfig().defaultCommand || null, 24, 80);
-  open(id);
-}
 
 function Panel() {
   const [terms, setTerms] = useState<TermInfo[]>([]);

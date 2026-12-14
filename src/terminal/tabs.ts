@@ -1,5 +1,5 @@
 import { Navigation } from "@decky/ui";
-import { getTerminals, removeTerminal } from "../backend";
+import { createTerminal, getTerminals, removeTerminal } from "../backend";
 import { currentConfig } from "../config";
 import { dropSession } from "./store";
 
@@ -42,14 +42,37 @@ export async function listTabs(): Promise<string[]> {
   return currentConfig().settingsTab ? [SETTINGS_TAB, ...ids] : ids;
 }
 
-/** Go to the next (+1) or previous (-1) tab. Does nothing at either end. */
+/** Create a terminal with the default command and show it (same path as the panel's "Add Terminal"). */
+export async function addTerminal(): Promise<void> {
+  const id = crypto.randomUUID();
+  await createTerminal(id, currentConfig().defaultCommand || null, 24, 80);
+  Navigation.CloseSideMenus();
+  Navigation.Navigate(terminalPath(id));
+}
+
+let creating = false;
+
+/**
+ * Go to the next (+1) or previous (-1) tab. Past the left end nothing happens; past the right end a new terminal is
+ * opened (when `newTerminalOnRight` is on). Several quick presses create only one.
+ */
 export async function goTab(delta: number): Promise<void> {
-  if (!active) return;
+  if (!active || creating) return;
   const tabs = await listTabs();
   const from = tabs.indexOf(active);
   if (from < 0) return;
   const target = tabs[from + delta];
-  if (target === undefined) return;
+  if (target === undefined) {
+    if (delta > 0 && currentConfig().newTerminalOnRight) {
+      creating = true;
+      try {
+        await addTerminal();
+      } finally {
+        creating = false;
+      }
+    }
+    return;
+  }
   if (target === SETTINGS_TAB) {
     page?.release(); // leaving the terminal page for another route
     Navigation.Navigate(SETTINGS_ROUTE);
