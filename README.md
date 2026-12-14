@@ -76,7 +76,7 @@ Uninstall: `sudo rm -rf ~/homebrew/plugins/deck-terminal && sudo systemctl resta
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). `CLAUDE.md` (architecture, build/test loop, verified Steam/Decky facts) and
-`docs/HANDOFF.md` (state and backlog) document the project. `docs/SPEC.md` is the original brief and is partly superseded.
+`docs/BACKLOG.md` (pending work) and `docs/STEAM_FACTS.md` (verified Steam/Decky behaviour) document the project. `docs/SPEC.md` is the original brief and is partly superseded.
 
 ## Author
 

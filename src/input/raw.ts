@@ -3,7 +3,7 @@
  *
  * Pages come and go while the player keeps a button down (R2 + L1/R1 switches tabs and remounts the page), so
  * "which buttons are held" cannot live inside a page. This module keeps it for the whole plugin lifetime.
- * Source ids: see docs/HANDOFF.md (D-pad 20-23, L2 28, R2 29, L1 30, R1 31).
+ * Source ids: see docs/STEAM_FACTS.md (D-pad 20-23, L2 28, R2 29, L1 30, R1 31).
  */
 export const RAW = { L2: 28, R2: 29, L1: 30, R1: 31 } as const;
 

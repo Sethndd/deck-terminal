@@ -1,4 +1,4 @@
-/** Quick-command wheel entries. Stored in config.json as `quickCommands` (see docs/HANDOFF.md). */
+/** Quick-command wheel entries. Stored in config.json as `quickCommands` (typed in src/config.ts). */
 
 export type QuickCommand =
   | { kind: "text"; label: string; text: string; submit?: boolean }

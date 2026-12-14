@@ -2,7 +2,8 @@
 
 Decky Loader plugin: a controller-first, full-screen terminal for Steam Deck Game Mode (main use:
 Claude Code from the couch). Original brief: `docs/SPEC.md` (partly superseded, see "Decisions").
-Current state, verified facts and backlog: `docs/HANDOFF.md` (read it right after this file).
+Pending work: `docs/BACKLOG.md`. Verified Steam/Decky behaviour (input ids, scroll, tabs, debug tips): `docs/STEAM_FACTS.md`;
+read it before touching input, scrolling or page stacking.
 
 ## Conventions
 - Everything on disk (code, comments, docs, commit messages) is in English. UI strings go through `t()` in
@@ -73,7 +74,7 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
   (otherwise Steam focuses it and our buttons stop). Detect keyboard close by the container disappearing
   (B closes it without blurring the field).
 - Focusable `onButtonDown` drops the 2nd direction of a D-pad chord; the raw channel
-  `SteamClient.Input.RegisterForControllerInputMessages` reports every input (ids in HANDOFF).
+  `SteamClient.Input.RegisterForControllerInputMessages` reports every input (ids in `docs/STEAM_FACTS.md`).
 - Left stick = D-pad events (cardinals only). Right stick and rear grips never reach plugins.
 - Steam's own layout screens use fixed coordinates for exact leader lines; Steam's spatial nav only moves along
   one axis in absolute layouts, so `ButtonsEditor` routes D-pad moves through an explicit focus graph.
@@ -88,7 +89,3 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
   R2 hold + D-pad = scroll (Left/Right = top/bottom); View Ctrl+C; Menu Shift+Tab; D-pad arrows.
 - The keyboard floats over the terminal and never resizes it.
 - Font: user-installed `MesloLGS NF` first, DejaVu Sans Mono, then the bundled symbols subset.
-
-## Status
-M1 terminal, M2 keyboards, M3 controls, M4 wheel, M5 button editor, M6 settings/i18n/font/tutorial: done and
-verified in Game Mode (17/17 controller tests). Open items live in `docs/HANDOFF.md` (backlog).

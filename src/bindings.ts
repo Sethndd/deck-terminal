@@ -10,7 +10,7 @@ export type Bindings = Record<string, Binding>;
 export interface ButtonInfo {
   id: number;
   name: string;
-  /** Verified to reach the page (see docs/HANDOFF.md). */
+  /** Verified to reach the page (see docs/STEAM_FACTS.md). */
   verified: boolean;
 }
 
