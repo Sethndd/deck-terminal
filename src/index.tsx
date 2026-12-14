@@ -51,7 +51,7 @@ function Panel() {
         <PanelSectionRow key={t.id}>
           <Focusable style={{ display: "flex", gap: 12, padding: "10px 16px", margin: "0 -16px" }} flow-children="horizontal">
             <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={() => open(t.id)}>
-              {t.title || (t.command ? t.command : "Shell") + " " + t.id.slice(0, 4)}
+              {t.title || (t.command ? t.command : tr("panel.shell")) + " " + t.id.slice(0, 4)}
               {t.alive ? "" : " " + tr("panel.exited")}
             </DialogButton>
             <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={() => close(t.id)}>

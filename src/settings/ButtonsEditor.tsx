@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ACTIONS, ACTION_BY_ID, actionLabel } from "../actions";
 import { Binding, DEFAULT_BINDINGS, resolveBindings } from "../bindings";
 import { currentConfig, setConfigValue } from "../config";
-import { t } from "../i18n";
+import { t, Key } from "../i18n";
 import { Btn } from "../input/buttons";
 import { useConfig } from "./useConfig";
 
@@ -23,7 +23,7 @@ const resetBinding = (button: number) => writeBinding(button, DEFAULT_BINDINGS[b
 
 const GROUPS = ["Basic", "Keys", "Navigation", "Scroll", "Tools", "Special"] as const;
 const tapOptions = GROUPS.map((g) => ({
-  label: g,
+  label: t(`group.${g}` as Key),
   options: ACTIONS.filter((a) => a.group === g).map((a) => ({ data: a.id, label: a.label })),
 })).filter((g) => g.options.length);
 const holdOptions = [
@@ -79,8 +79,8 @@ interface Entry {
 const E = (id: number, name: string, glyph: string, round = false): Entry => ({ id, name, glyph, round });
 const L1 = E(Btn.L1, "L1", "L1"), L2 = E(Btn.L2, "L2", "L2"), R1 = E(Btn.R1, "R1", "R1"), R2 = E(Btn.R2, "R2", "R2");
 const VIEW = E(Btn.VIEW, "View", "▤"), MENU = E(Btn.MENU, "Menu", "☰");
-const UP = E(Btn.UP, "D-pad Up", "↑"), DOWN = E(Btn.DOWN, "D-pad Down", "↓"), LEFT = E(Btn.LEFT, "D-pad Left", "←"), RIGHT = E(Btn.RIGHT, "D-pad Right", "→");
-const L3 = E(Btn.L3, "Left stick click (L3)", "L3", true), R3 = E(Btn.R3, "Right stick click (R3)", "R3", true);
+const UP = E(Btn.UP, t("btn.dpadUp"), "↑"), DOWN = E(Btn.DOWN, t("btn.dpadDown"), "↓"), LEFT = E(Btn.LEFT, t("btn.dpadLeft"), "←"), RIGHT = E(Btn.RIGHT, t("btn.dpadRight"), "→");
+const L3 = E(Btn.L3, t("btn.l3"), "L3", true), R3 = E(Btn.R3, t("btn.r3"), "R3", true);
 const A = E(Btn.A, "A", "A", true), B = E(Btn.B, "B", "B", true), X = E(Btn.X, "X", "X", true), Y = E(Btn.Y, "Y", "Y", true);
 
 /** Where each button sits on the drawn Deck (also where the highlight line ends). */
@@ -250,15 +250,15 @@ export function ButtonsEditorPage() {
           <Row e={e} align={side === "left" ? "right" : "left"} {...rowProps} />
         </div>
       ))}
-      <div style={{ position: "absolute", left: 24, top: 150, width: 270, fontSize: 12, opacity: 0.55, textAlign: "right" }}>L4 / L5 · R4 / R5 (rear grips): not available to plugins</div>
-      <Group title="DIRECTIONAL PAD" left={24}>
+      <div style={{ position: "absolute", left: 24, top: 150, width: 270, fontSize: 12, opacity: 0.55, textAlign: "right" }}>{t("lay.rear")}</div>
+      <Group title={t("lay.dpad")} left={24}>
         {[UP, RIGHT, DOWN, LEFT].map((e) => <Row key={e.id} e={e} align="left" width={250} {...rowProps} />)}
       </Group>
-      <Group title="LEFT STICK" left={300}>
+      <Group title={t("lay.lstick")} left={300}>
         <Row e={L3} align="left" width={250} {...rowProps} />
-        <div style={{ fontSize: 12, opacity: 0.55, padding: "4px 8px", maxWidth: 240 }}>Tilting the stick acts as the D-pad.</div>
+        <div style={{ fontSize: 12, opacity: 0.55, padding: "4px 8px", maxWidth: 240 }}>{t("lay.stickDpad")}</div>
       </Group>
-      <Group title="RIGHT STICK" left={560}>
+      <Group title={t("lay.rstick")} left={560}>
         <Row e={R3} align="left" width={250} {...rowProps} />
       </Group>
       <Group title="A, B, X, Y" left={800} width={250}>

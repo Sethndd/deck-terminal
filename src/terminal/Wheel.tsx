@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { QuickCommand, SLOTS } from "../quickCommands";
 
 const R_IN = 70;
@@ -57,10 +58,10 @@ export function WheelDiagram({
       })}
       <circle cx={C} cy={C} r={R_IN - 6} fill="rgba(14,18,26,0.95)" stroke="rgba(255,255,255,0.2)" />
       <text x={C} y={C - 12} textAnchor="middle" fontSize={14} fill="#fff" fontWeight={700}>
-        {sel ? short(sel.label, 16) : "Choose"}
+        {sel ? short(sel.label, 16) : t("wheel.choose")}
       </text>
       <text x={C} y={C + 8} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.7)">
-        {sel ? (insertOnly ? "insert only" : sel.kind === "keys" ? "send key" : "run") : (centerHint ?? "D-pad / stick")}
+        {sel ? (insertOnly ? t("wheel.insertOnly") : sel.kind === "keys" ? t("wheel.sendKey") : t("wheel.run")) : (centerHint ?? t("wheel.hint"))}
       </text>
       {pages > 1 && (
         <text x={C} y={C + 26} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.6)">

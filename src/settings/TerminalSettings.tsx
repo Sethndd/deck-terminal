@@ -6,10 +6,10 @@ import { useConfig } from "./useConfig";
 
 const SYM = "'Deck Terminal Symbols'";
 const FONTS = [
-  { data: `'MesloLGS NF', 'DejaVu Sans Mono', ${SYM}, monospace`, label: "MesloLGS NF (if installed)" },
-  { data: `'JetBrainsMono Nerd Font Mono', 'DejaVu Sans Mono', ${SYM}, monospace`, label: "JetBrainsMono Nerd Font (if installed)" },
-  { data: `'DejaVu Sans Mono', ${SYM}, monospace`, label: "DejaVu Sans Mono + bundled icons" },
-  { data: `monospace`, label: "Monospace (system)" },
+  { data: `'MesloLGS NF', 'DejaVu Sans Mono', ${SYM}, monospace`, label: t("term.font.meslo") },
+  { data: `'JetBrainsMono Nerd Font Mono', 'DejaVu Sans Mono', ${SYM}, monospace`, label: t("term.font.jb") },
+  { data: `'DejaVu Sans Mono', ${SYM}, monospace`, label: t("term.font.dejavu") },
+  { data: `monospace`, label: t("term.font.mono") },
 ];
 
 const HINT_POSITIONS = [

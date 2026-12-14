@@ -1,5 +1,7 @@
 /** Everything a controller button can do. Bindings (see bindings.ts) refer to these ids. */
 
+import { t } from "./i18n";
+
 export type ActionId = string;
 
 export interface ActionDef {
@@ -20,8 +22,8 @@ const key = (id: string, label: string, seq: string, group: ActionDef["group"] =
 });
 
 export const ACTIONS: ActionDef[] = [
-  { id: "none", label: "Nothing (swallow)", group: "Special", mode: "press", help: "The button does nothing and Steam does not see it." },
-  { id: "steam", label: "Steam default", group: "Special", mode: "press", help: "Let Steam handle the button as usual." },
+  { id: "none", label: t("act.none"), group: "Special", mode: "press", help: "The button does nothing and Steam does not see it." },
+  { id: "steam", label: t("act.steam"), group: "Special", mode: "press", help: "Let Steam handle the button as usual." },
   key("enter", "Enter", "\r", "Basic"),
   key("escape", "Escape", "\x1b", "Basic"),
   key("backspace", "Backspace", "\x7f", "Basic", true),
@@ -37,23 +39,23 @@ export const ACTIONS: ActionDef[] = [
   key("pgup", "Page Up", "\x1b[5~"),
   key("pgdn", "Page Down", "\x1b[6~"),
   // Arrows are special: application cursor mode decides the sequence, so no `seq` here.
-  { id: "up", label: "Arrow Up", group: "Navigation", mode: "press", repeat: true },
-  { id: "down", label: "Arrow Down", group: "Navigation", mode: "press", repeat: true },
-  { id: "left", label: "Arrow Left", group: "Navigation", mode: "press", repeat: true },
-  { id: "right", label: "Arrow Right", group: "Navigation", mode: "press", repeat: true },
-  { id: "scroll_up", label: "Scroll up", group: "Scroll", mode: "press", repeat: true },
-  { id: "scroll_down", label: "Scroll down", group: "Scroll", mode: "press", repeat: true },
-  { id: "scroll_top", label: "Scroll to top", group: "Scroll", mode: "press" },
-  { id: "scroll_bottom", label: "Scroll to bottom", group: "Scroll", mode: "press" },
-  { id: "scroll_mode", label: "Scroll mode (hold, then D-pad)", group: "Scroll", mode: "modifier",
+  { id: "up", label: t("act.up"), group: "Navigation", mode: "press", repeat: true },
+  { id: "down", label: t("act.down"), group: "Navigation", mode: "press", repeat: true },
+  { id: "left", label: t("act.left"), group: "Navigation", mode: "press", repeat: true },
+  { id: "right", label: t("act.right"), group: "Navigation", mode: "press", repeat: true },
+  { id: "scroll_up", label: t("act.scroll_up"), group: "Scroll", mode: "press", repeat: true },
+  { id: "scroll_down", label: t("act.scroll_down"), group: "Scroll", mode: "press", repeat: true },
+  { id: "scroll_top", label: t("act.scroll_top"), group: "Scroll", mode: "press" },
+  { id: "scroll_bottom", label: t("act.scroll_bottom"), group: "Scroll", mode: "press" },
+  { id: "scroll_mode", label: t("act.scroll_mode"), group: "Scroll", mode: "modifier",
     help: "While held: D-pad Up/Down scroll, Left/Right jump to top/bottom, L1/R1 switch terminal (also scrolls full-screen apps like Claude Code)." },
-  { id: "wheel", label: "Quick-command wheel (hold)", group: "Tools", mode: "modifier",
+  { id: "wheel", label: t("act.wheel"), group: "Tools", mode: "modifier",
     help: "While held: D-pad or left stick picks an entry; release to run it." },
-  { id: "keyboard", label: "Steam keyboard", group: "Tools", mode: "press",
+  { id: "keyboard", label: t("act.keyboard"), group: "Tools", mode: "press",
     help: "As a hold action, D-pad Up/Down while held opens it at the top/bottom." },
-  { id: "tab_prev", label: "Previous terminal", group: "Tools", mode: "press" },
-  { id: "tab_next", label: "Next terminal", group: "Tools", mode: "press" },
-  { id: "exit", label: "Leave to Steam", group: "Tools", mode: "press" },
+  { id: "tab_prev", label: t("act.tab_prev"), group: "Tools", mode: "press" },
+  { id: "tab_next", label: t("act.tab_next"), group: "Tools", mode: "press" },
+  { id: "exit", label: t("act.exit"), group: "Tools", mode: "press" },
 ];
 
 export const ACTION_BY_ID: Record<string, ActionDef> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
