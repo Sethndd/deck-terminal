@@ -4,20 +4,18 @@ Decky Loader plugin: a controller-first, full-screen terminal for Steam Deck Gam
 Claude Code from the couch). Original brief: `docs/SPEC.md` (partly superseded, see "Decisions").
 Current state, verified facts and backlog: `docs/HANDOFF.md` (read it right after this file).
 
-## Language and conventions
-- Chat with Seth in Mexican Spanish (neutral register, no slang); everything on disk (code, comments,
-  docs, commit messages) in English. UI strings go through `t()` in `src/i18n.ts` (EN source + ES).
-- Host is SteamOS (read-only root). Never touch /usr or /etc. `sudo` needs Seth's approval each time and
-  Claude cannot type passwords: give him the command. Restarting `plugin_loader` needs sudo and kills all
-  running terminals.
-- Git: commit locally at each verified milestone. Identity is repo-local:
-  `Seth Díaz <33437473+Sethndd@users.noreply.github.com>` (GitHub noreply: links to his account without
-  exposing his real email). Remote `origin` = private repo `Sethndd/deck-terminal` (SSH, `gh` is logged in).
-  Push only when Seth asks; never force-push; never rewrite pushed history. End commit messages with the
-  Co-Authored-By / Claude-Session trailers from the session's attribution reminder.
+## Conventions
+- Everything on disk (code, comments, docs, commit messages) is in English. UI strings go through `t()` in
+  `src/i18n.ts` (EN source + ES).
+- Host is SteamOS (read-only root, replaced on every system update). Do not modify `/usr` or `/etc`. Restarting
+  `plugin_loader` needs sudo and kills all running terminals: ask the user to run it.
+- Git: commit locally at each verified milestone, never force-push, never rewrite pushed history. Push only when
+  the maintainer asks. Remote `origin` = `Sethndd/deck-terminal`.
 - Never use hashed Steam class names directly: resolve through `classMap` / `resolveClasses()`.
-- Do not copy code from the old fork (`~/src/decky-terminal`); it is reference only.
-- Never publish secrets; `.gitignore` excludes `node_modules/`, `dist/`, `*.map`.
+- Do not copy code from the original Decky Terminal plugin; it was inspiration only.
+- Never commit secrets; `.gitignore` excludes `node_modules/`, `dist/`, `*.map`.
+- Personal or machine-specific instructions (identity, language, workflow) belong in `CLAUDE.local.md`
+  (gitignored, not part of the project).
 
 ## Architecture (where things live)
 - `main.py` — backend: PTY sessions over vendored `py_modules/ptyprocess`, `loop.add_reader`, 512 KB raw ring
@@ -44,25 +42,25 @@ Current state, verified facts and backlog: `docs/HANDOFF.md` (read it right afte
 - Install: `scripts/install.sh` (copies dist, main.py, ptyprocess to `~/homebrew/plugins/deck-terminal`; Decky re-owns the
   top folder to root, but `dist/` and the files stay writable). Frontend change: reload the Steam UI with
   `scripts/cdp.sh 'setTimeout(()=>location.reload(),100)' SharedJSContext` (no mode switch needed).
-  Backend (`main.py`) change: needs `sudo systemctl restart plugin_loader` (ask Seth).
-- Tests: `scripts/test-controls.sh` (17 checks, needs Game Mode + vpad; it calls `clearAll()`: do NOT run it while a real session such as Claude Code is open), `python3 tests/backend_smoke.py`
+  Backend (`main.py`) change: needs `sudo systemctl restart plugin_loader` (ask the user).
+- Tests: `scripts/test-controls.sh` (17 checks, needs Game Mode + vpad; it calls `clearAll()`: do NOT run it while a real session is open), `python3 tests/backend_smoke.py`
   (host, fake `decky`), `scripts/test-kbexit.mjs`, `scripts/test-bstress.sh`.
 - Logs: `journalctl -u plugin_loader`.
 
-## Working loop in Game Mode (Claude runs from Seth's PC over SSH inside tmux)
-- tmux must be started outside the SSH scope (logind `KillUserProcesses=True`):
-  `systemd-run --user --scope --unit=tmux-dev tmux new -d -s dev`, then `tmux attach -t dev`; resume with `claude --resume`.
+## Working loop in Game Mode
+Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode running):
 - Eyes: `scripts/shot.sh /abs/path.png` (sets `WAYLAND_DISPLAY=gamescope-0`). Inspect: `scripts/cdp.sh '<js>' [SharedJSContext]`
   (target default "Steam Big Picture Mode"; plugin code and its console logs live in `SharedJSContext`).
 - Hands: `nohup setsid python3 scripts/vpad.py serve &` once, then `scripts/vpad.py tap A`, `hold B 1.3`,
   `seq "down X;wait 0.3;tap UP;up X"`, `trig L2 1`, `stick L 1 0`. Steam sees it as an Xbox 360 pad and it wakes the
-  screensaver. Stop the daemon when done (`pkill -f "vpad.py serve"`, only the one we started).
-- Seth's rule: the virtual pad stays OFF between development sessions. Start it when resuming development and
-  stop it when done (it is a uinput device only while the daemon runs; a stale `/run/user/1000/vpad.sock` can be deleted).
+  screensaver. The socket is `$XDG_RUNTIME_DIR/vpad.sock`. Keep the daemon off between sessions
+  (`pkill -f "vpad.py serve"`, only the one you started; a stale socket can be deleted).
   Steam's own virtual pad (`28de:11ff`, held by `steam`) is not ours: leave it.
 - Open a terminal without touching the UI: `scripts/cdp.sh @scripts/open-terminal.js SharedJSContext`.
 - NEVER call the Decky API `connect()` from CDP: it hijacks the plugin's event routing (terminals stop updating).
 - zsh gotcha: do not name shell variables `LINES`/`COLUMNS`.
+- Developing over SSH: start tmux outside the SSH scope or logind (`KillUserProcesses=yes`) kills it on disconnect:
+  `systemd-run --user --scope --unit=tmux-dev tmux new -d -s dev`, then `tmux attach -t dev`.
 
 ## Steam / Decky facts (verified)
 - Plugin JS runs in `SharedJSContext`; the page renders in the "Steam Big Picture Mode" window = another

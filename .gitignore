@@ -5,3 +5,8 @@ dist/
 *.log
 .scratch/
 __pycache__/
+
+# Local, machine-specific files
+CLAUDE.local.md
+.claude/settings.local.json
+.backups/

@@ -1,5 +1,5 @@
 // Regression test for the controller mapping in Game Mode. Needs the vpad daemon running.
-// Run: podman run --rm --network=host -v ~/src/deck-terminal/scripts:/s:ro -v /run/user/1000:/run/user/1000 \
+// Run: podman run --rm --network=host -v ~/src/deck-terminal/scripts:/s:ro -v "$XDG_RUNTIME_DIR:$XDG_RUNTIME_DIR" -e VPAD_SOCK="$XDG_RUNTIME_DIR/vpad.sock" \
 //        docker.io/library/node:lts node /s/test-controls.mjs
 import net from "node:net";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -14,7 +14,8 @@ async function connect(title) {
 }
 const sjc = await connect("SharedJSContext");
 const bp = await connect("Steam Big Picture Mode");
-const vpad = (cmd) => new Promise((res) => { const s = net.connect("/run/user/1000/vpad.sock", () => s.write(cmd)); s.on("data", () => { s.destroy(); res(); }); });
+const VPAD_SOCK = process.env.VPAD_SOCK ?? "/run/user/1000/vpad.sock";
+const vpad = (cmd) => new Promise((res) => { const s = net.connect(VPAD_SOCK, () => s.write(cmd)); s.on("data", () => { s.destroy(); res(); }); });
 const S = `(()=>{const s=[...__deckTerminal.sessions.values()].pop(); const b=s.term.buffer.active; return {x:b.cursorX,y:b.cursorY,vy:b.viewportY,base:b.baseY,len:b.length}})()`;
 const results = [];
 const check = (name, ok, extra = "") => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name} ${extra}`); };

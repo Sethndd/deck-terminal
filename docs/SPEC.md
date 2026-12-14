@@ -1,5 +1,5 @@
 > **To the Claude session receiving this:** this is the complete brief for a new project. Chat with
-> the owner (Seth) in Mexican Spanish; write everything on disk in English. Start by reading the
+> the owner in their preferred language; write everything on disk in English. Start by reading the
 > device state (Decky running, `podman` available, no node on the host), then ask the owner the open
 > items of section 13 in ONE short message, then propose milestones before writing code. Suggested
 > order: **M1** backend + full-screen terminal page that opens focused with the prompt visible and the
@@ -25,7 +25,7 @@ usable with the **controller only** (no keyboard, no touchscreen typing), full s
 clean UI. The primary use case is running **Claude Code** (an interactive TUI) from the couch,
 but it must be a proper general terminal (zsh, ssh, vim-class programs), not a toy.
 
-The owner (Seth) is a developer who uses terminals daily. "Functional terminal" is the bar:
+The owner is a developer who uses terminals daily. "Functional terminal" is the bar:
 correct sizing, colors, scrollback, key handling, no flicker, no stuck keys, no stolen focus.
 Two needs come first after the basics: **frequently used commands within reach** (see 3.1) and
 the option to **use a physical keyboard whenever one is available** (see section 6).

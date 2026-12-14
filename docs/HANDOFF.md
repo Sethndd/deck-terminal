@@ -1,19 +1,14 @@
-# Deck Terminal — handoff (updated 2026-12-12)
+# Deck Terminal — handoff (updated 2026-12-14)
 
 Read `CLAUDE.md` first (conventions, architecture map, dev loop, hard-won Steam facts). This file is the
 state of the work and what is left.
 
 ## State
-- Repo `~/src/deck-terminal` (branch `main`), pushed to the private GitHub repo `Sethndd/deck-terminal`
-  (first push 2026-12-12). History was rewritten once, before that push, to use the GitHub noreply identity.
-- Installed in `~/homebrew/plugins/deck-terminal` and identical to the latest build (`dist/index.js`).
-  Decky loads it as "Deck Terminal v0.1.0". The old fork `deck-controller-terminal` is still installed, untouched.
-- Uninstall: `sudo rm -rf ~/homebrew/plugins/deck-terminal && sudo systemctl restart plugin_loader`.
-- The virtual-pad daemon (`scripts/vpad.py serve`) is OFF (stopped 2026-12-12 at Seth's request). Start it again when
-  development resumes: `nohup setsid python3 scripts/vpad.py serve > /dev/null 2>&1 &`.
-- `~/homebrew/settings/deck-terminal/config.json` holds Seth's settings plus leftovers from tests
-  (explicit default `bindings` for Y and L1, `tutorialSeen: false` so the guide shows on his next open).
-  The backend deep-merges dicts, so removed keys never disappear; write explicit values (see `resetBinding`).
+- Repo `Sethndd/deck-terminal`, branch `main`. Decky loads the plugin as "Deck Terminal v0.1.0".
+- Install into Decky with `scripts/install.sh` (see README). Uninstall: `sudo rm -rf ~/homebrew/plugins/deck-terminal && sudo systemctl restart plugin_loader`.
+- The virtual-pad daemon (`scripts/vpad.py serve`) is only needed while developing: `nohup setsid python3 scripts/vpad.py serve > /dev/null 2>&1 &`.
+- User settings live in `~/homebrew/settings/deck-terminal/config.json`. The backend deep-merges dicts, so removed keys
+  never disappear; write explicit values (see `resetBinding`).
 
 ## Done (all verified in Game Mode with screenshots + `scripts/test-controls.sh`, 17/17)
 - Backend PTY (ptyprocess), 512 KB replay buffer, title, resize, exit codes, voice-ready env (smoke test on host).

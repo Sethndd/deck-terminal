@@ -11,7 +11,8 @@ async function connect(title) {
   return (expr) => new Promise((res) => { const i = ++id; pend.set(i, (d) => res(d.result?.result?.value)); ws.send(JSON.stringify({ id: i, method: "Runtime.evaluate", params: { expression: expr, returnByValue: true, awaitPromise: true } })); });
 }
 const sjc = await connect("SharedJSContext"); const bp = await connect("Steam Big Picture Mode");
-const vpad = (cmd) => new Promise((res) => { const s = net.connect("/run/user/1000/vpad.sock", () => s.write(cmd)); s.on("data", () => { s.destroy(); res(); }); });
+const VPAD_SOCK = process.env.VPAD_SOCK ?? "/run/user/1000/vpad.sock";
+const vpad = (cmd) => new Promise((res) => { const s = net.connect(VPAD_SOCK, () => s.write(cmd)); s.on("data", () => { s.destroy(); res(); }); });
 const N = Number(process.argv[2] || 5), gap = Number(process.argv[3] || 1.5);
 let ok = 0;
 for (let i = 1; i <= N; i++) {
