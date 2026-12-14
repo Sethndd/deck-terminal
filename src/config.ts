@@ -28,6 +28,8 @@ export interface Config {
   keyboardPosition: "top" | "bottom";
   /** How long a button must be held (ms) to trigger its hold action. Global, not per button. */
   holdMs: number;
+  /** Show Settings as the first tab (left of the terminals) when switching with R2 + L1/R1. */
+  settingsTab: boolean;
   /** The first-run quick guide has been dismissed. */
   tutorialSeen: boolean;
   /** Per-button overrides of the default bindings (see bindings.ts). */
@@ -58,6 +60,7 @@ export const DEFAULT_CONFIG: Config = {
   keyboardPosition: "top",
   holdMs: 1000,
   bindings: {},
+  settingsTab: true,
   tutorialSeen: false,
   quickCommands: DEFAULT_QUICK_COMMANDS,
 };

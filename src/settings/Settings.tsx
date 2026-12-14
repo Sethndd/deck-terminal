@@ -4,10 +4,12 @@ import { ButtonsSettings } from "./ButtonsEditor";
 import { CommandsSettings } from "./CommandsSettings";
 import { HelpSettings } from "./HelpSettings";
 import { TerminalSettings } from "./TerminalSettings";
+import { useSettingsTab } from "./useSettingsTab";
 
-export const SETTINGS_ROUTE = "/deck-terminal/settings";
+export { SETTINGS_ROUTE } from "../terminal/tabs";
 
 export function SettingsPage() {
+  useSettingsTab();
   return (
     // 40px = Steam's top bar.
     <div style={{ marginTop: 40, height: "calc(100% - 40px)" }}>

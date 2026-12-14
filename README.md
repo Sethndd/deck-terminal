@@ -28,6 +28,7 @@ It still works as a general terminal (shell, `less`, `vim`, ssh), but those are 
   open; leaving and re-entering keeps scrollback.
 - Every controller button is a configurable binding (tap and optional hold), edited in a Steam-style layout screen.
 - **Quick-command wheel** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it.
+- **Switch terminals like desktops** (R2 + L1/R1): Settings (optional) on the far left, then your terminals in creation order. A small strip shows where you are.
 - **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code, `less` and `vim`.
 - Steam's on-screen keyboard, floating at the top or bottom, never resizes the terminal. Physical keyboards are translated too.
 - Settings: fonts, size, themes, cursor, scrollback, button layout, quick commands. English and Spanish UI.
@@ -44,6 +45,7 @@ It still works as a general terminal (shell, `less`, `vim`, ssh), but those are 
 | L1 / R1 | Tab / Backspace |
 | L2 (hold) | Quick-command wheel (D-pad or left stick picks, release runs, X inserts without running, L1/R1 change page, B cancels) |
 | R2 (hold) + D-pad | Up/Down scroll, Left/Right jump to top/bottom |
+| R2 (hold) + L1 / R1 | Previous / next terminal (Settings is the first tab, optional) |
 | D-pad | Arrow keys |
 | View / Menu | Ctrl+C / Shift+Tab |
 

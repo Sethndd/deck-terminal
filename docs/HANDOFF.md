@@ -42,6 +42,14 @@ state of the work and what is left.
   coordinates come out as NaN. Verified 2026-12-14: R2 + Up scrolls the chat, R2 + Right returns to the bottom.
   "Top" in the alternate buffer is a 300-line wheel burst (heuristic).
 
+- Tabs (2026-12-14): `src/terminal/tabs.ts`. R2 held + L1/R1 = previous/next tab (also bindable as actions `tab_prev`/`tab_next`).
+  Order = optional Settings tab (config `settingsTab`, default on) then terminals in backend creation order; no wrap-around.
+  On the Settings page the chord comes from the raw channel (`useSettingsTab.ts`, R2 29, L1 30, R1 31). Leaving the terminal page
+  for Settings releases the stacking override first. `closeTerminal(id)` (panel ✕, `__deckTerminal.close`) moves to the previous
+  terminal (else next, else leaves to Steam) before destroying the session: closing the active one used to leave a black screen.
+  Verified with the virtual pad (terminal <-> terminal <-> Settings, close active). NOT run: `scripts/test-controls.sh` (it calls
+  `clearAll()`, which kills every open terminal including a live Claude Code session).
+
 ## Backlog / ideas (none started unless noted)
 1. **Public release.** README, attributions (`THIRD_PARTY_LICENSES`) and package metadata are done (2026-12-14). Left: screenshots
    in the README, confirm the MIT license, `plugin.json` image, versioning, Decky store layout, then make the repo public.
@@ -49,8 +57,7 @@ state of the work and what is left.
 3. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), exit hint pill visually, wheel diagonals with a real stick,
    bars covered on every entry (5 tries), `tput cols; tput lines` vs visible grid.
-4. **Switch between open terminals** with the controller (idea: R2 + stick/D-pad); list + reorder in the panel. The page already
-   reads the current terminal through `live` so a reused page instance is safe.
+4. Terminal reordering in the panel (switching itself is done, see "Tabs").
 5. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes).
 6. Quick commands: richer entry types (multi-line, run in a new terminal), import/export; per-slot icons.
 7. Settings polish: restore-all button, keyboard-open delay, per-terminal command presets (e.g. "Claude Code" shortcut button).

@@ -46,11 +46,13 @@ export const ACTIONS: ActionDef[] = [
   { id: "scroll_top", label: "Scroll to top", group: "Scroll", mode: "press" },
   { id: "scroll_bottom", label: "Scroll to bottom", group: "Scroll", mode: "press" },
   { id: "scroll_mode", label: "Scroll mode (hold, then D-pad)", group: "Scroll", mode: "modifier",
-    help: "While held: D-pad Up/Down scroll, Left/Right jump to top/bottom (also scrolls full-screen apps like Claude Code)." },
+    help: "While held: D-pad Up/Down scroll, Left/Right jump to top/bottom, L1/R1 switch terminal (also scrolls full-screen apps like Claude Code)." },
   { id: "wheel", label: "Quick-command wheel (hold)", group: "Tools", mode: "modifier",
     help: "While held: D-pad or left stick picks an entry; release to run it." },
   { id: "keyboard", label: "Steam keyboard", group: "Tools", mode: "press",
     help: "As a hold action, D-pad Up/Down while held opens it at the top/bottom." },
+  { id: "tab_prev", label: "Previous terminal", group: "Tools", mode: "press" },
+  { id: "tab_next", label: "Next terminal", group: "Tools", mode: "press" },
   { id: "exit", label: "Leave to Steam", group: "Tools", mode: "press" },
 ];
 

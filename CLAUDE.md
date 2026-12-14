@@ -26,7 +26,8 @@ Current state, verified facts and backlog: `docs/HANDOFF.md` (read it right afte
 - `src/index.tsx` — plugin entry, QAM panel, routes (`/deck-terminal/terminals/:id`, `/settings`, `/buttons`),
   `__deckTerminal` debug handle (`add`, `clearAll`, `setConfig`, `sessions`, `trace`, `debug`).
 - `src/terminal/` — `store.ts` (xterm instances kept alive per id), `TerminalPage.tsx` (full-screen page),
-  `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx`, `ExitHint.tsx`, `Tutorial.tsx`.
+  `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx`, `ExitHint.tsx`, `Tutorial.tsx`,
+  `scroll.ts` (buffer-aware scrolling), `tabs.ts` + `TabStrip.tsx` (switch/close terminals, Settings tab).
 - `src/input/` — `controller.ts` (data-driven: tap/hold bindings, wheel, scroll mode, keyboard chord, raw
   D-pad channel), `keys.ts` (DOM key -> bytes), `buttons.ts` (button ids).
 - `src/actions.ts` (action registry), `src/bindings.ts` (defaults + resolve + glyph tokens),
@@ -44,7 +45,7 @@ Current state, verified facts and backlog: `docs/HANDOFF.md` (read it right afte
   top folder to root, but `dist/` and the files stay writable). Frontend change: reload the Steam UI with
   `scripts/cdp.sh 'setTimeout(()=>location.reload(),100)' SharedJSContext` (no mode switch needed).
   Backend (`main.py`) change: needs `sudo systemctl restart plugin_loader` (ask Seth).
-- Tests: `scripts/test-controls.sh` (17 checks, needs Game Mode + vpad), `python3 tests/backend_smoke.py`
+- Tests: `scripts/test-controls.sh` (17 checks, needs Game Mode + vpad; it calls `clearAll()`: do NOT run it while a real session such as Claude Code is open), `python3 tests/backend_smoke.py`
   (host, fake `decky`), `scripts/test-kbexit.mjs`, `scripts/test-bstress.sh`.
 - Logs: `journalctl -u plugin_loader`.
 

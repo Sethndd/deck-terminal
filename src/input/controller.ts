@@ -28,6 +28,8 @@ export interface ControllerHooks {
   /** Scroll the scrollback by N lines (negative = up). */
   scroll: (lines: number) => void;
   scrollTo: (where: "top" | "bottom") => void;
+  /** Switch to the previous (-1) or next (+1) tab. */
+  tab: (delta: -1 | 1) => void;
   /** Open Steam's keyboard; `position` undefined = last used. */
   openKeyboard: (position?: "top" | "bottom") => void;
   /** A hold of the "leave to Steam" button started / was released early. */
@@ -93,6 +95,8 @@ export function createController(h: ControllerHooks) {
       case "scroll_down": return h.scroll(currentConfig().scrollLines);
       case "scroll_top": return h.scrollTo("top");
       case "scroll_bottom": return h.scrollTo("bottom");
+      case "tab_prev": return h.tab(-1);
+      case "tab_next": return h.tab(1);
       case "keyboard": return h.openKeyboard();
       case "exit": return h.exit();
     }
@@ -185,6 +189,12 @@ export function createController(h: ControllerHooks) {
       } else if (button === Btn.L1) h.wheel.page(-1);
       else if (button === Btn.R1) h.wheel.page(1);
       else if (button === Btn.B) closeWheel(false);
+      return true;
+    }
+
+    // Scroll mode held: L1/R1 switch terminal (like desktops), before their normal bindings apply.
+    if ((button === Btn.L1 || button === Btn.R1) && scrollModeOn()) {
+      h.tab(button === Btn.L1 ? -1 : 1);
       return true;
     }
 

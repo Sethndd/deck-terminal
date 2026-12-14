@@ -25,7 +25,7 @@ const HINT_POSITIONS = [
 const RESET_KEYS = [
   "fontFamily", "fontFamilyCustom", "fontSize", "lineHeight", "theme", "cursorStyle", "cursorBlink", "scrollback",
   "scrollLines", "defaultCommand", "holdMs", "repeatDelay", "repeatInterval", "keyboardPosition", "hintPosition",
-  "insetTop", "insetBottom", "debugButtons",
+  "insetTop", "insetBottom", "debugButtons", "settingsTab",
 ] as const;
 
 export function TerminalSettings() {
@@ -110,6 +110,9 @@ export function TerminalSettings() {
             value={c.defaultCommand}
             onChange={(e) => set({ defaultCommand: e.target.value })}
           />
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <ToggleField label={t("term.settingsTab")} description={t("term.settingsTab.desc")} checked={c.settingsTab} onChange={(v) => set({ settingsTab: v })} />
         </PanelSectionRow>
         {slider(t("term.holdTime"), "holdMs", 300, 2500, 100, ` ${t("ms")}`, t("term.holdTime.desc"))}
         {slider(t("term.repeatDelay"), "repeatDelay", 100, 1000, 50, ` ${t("ms")}`)}

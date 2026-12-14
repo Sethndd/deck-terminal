@@ -2,6 +2,7 @@ import { definePlugin, routerHook } from "@decky/api";
 import { DialogButton, Focusable, ButtonItem, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { createTerminal, getTerminals, removeTerminal, TermInfo } from "./backend";
+import { closeTerminal } from "./terminal/tabs";
 import { currentConfig, loadConfig, setConfigValue } from "./config";
 import { dropSession, disposeAllSessions } from "./terminal/store";
 import { BUTTONS_ROUTE, ButtonsEditorPage } from "./settings/ButtonsEditor";
@@ -29,8 +30,7 @@ function Panel() {
 
   const add = addTerminal;
   const close = async (id: string) => {
-    dropSession(id);
-    await removeTerminal(id);
+    await closeTerminal(id);
     refresh();
   };
 
@@ -83,6 +83,7 @@ export default definePlugin(() => {
   (globalThis as any).__deckTerminal = {
     ...(globalThis as any).__deckTerminal,
     add: addTerminal,
+    close: closeTerminal,
     setConfig: setConfigValue,
     clearAll: async () => {
       for (const t of await getTerminals()) {

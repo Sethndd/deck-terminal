@@ -8,6 +8,8 @@ import xtermCss from "@xterm/xterm/css/xterm.css";
 import symbolsFont from "../../assets/DeckTerminalSymbols.woff2";
 import { ensureOpen, getSession, nudge, refit } from "./store";
 import { scrollSession, scrollSessionTo } from "./scroll";
+import { TabStrip } from "./TabStrip";
+import { clearActiveTab, goTab, registerPage, setActiveTab, TERMINAL_ROUTE } from "./tabs";
 import { Btn } from "../input/buttons";
 import { buttonName, buttonWithHold, resolveBindings } from "../bindings";
 import { placeKeyboard } from "../steam/keyboard";
@@ -18,7 +20,7 @@ import { Wheel } from "./Wheel";
 import { Tutorial } from "./Tutorial";
 import { pageCount, pageSlots, payloadFor } from "../quickCommands";
 
-export const ROUTE = "/deck-terminal/terminals/:id";
+export const ROUTE = TERMINAL_ROUTE;
 
 export function TerminalPage() {
   const { id } = useParams() as { id: string };
@@ -66,6 +68,8 @@ export function TerminalPage() {
     const win = doc.defaultView ?? window;
     const undoStacking = uncoverStacking(root);
     releaseChromeRef.current = undoStacking;
+    setActiveTab(id);
+    const unregisterPage = registerPage({ release: () => releaseChromeRef.current(), exit: leaveToSteam });
     const undoRing = hideFocusRing(doc);
     const place = (pos: "top" | "bottom") => placeKeyboard(doc, pos, currentConfig().insetTop, currentConfig().insetBottom);
     placeKbRef.current = place;
@@ -124,6 +128,8 @@ export function TerminalPage() {
 
     return () => {
       rawReg?.unregister?.();
+      unregisterPage();
+      clearActiveTab(id);
       win.removeEventListener("blur", onBlur);
       session.listeners.delete(refresh);
       ctrl.current?.stopAll();
@@ -142,26 +148,31 @@ export function TerminalPage() {
     };
   }, [id]);
 
+  const leaveToSteam = () => {
+    // Steam waits for its page animation to end before unmounting us on exit. Our wrapper overrides
+    // (animation: none, transform: none) would stall that, so release them first.
+    releaseChromeRef.current();
+    Navigation.NavigateBack();
+    // If history is odd and we are still on the page shortly after, go to the library instead,
+    // and as a last resort hide the page so it can never cover Steam.
+    pageWin().setTimeout(() => {
+      if (rootRef.current?.isConnected) Navigation.Navigate("/library/home");
+    }, 600);
+    pageWin().setTimeout(() => {
+      const r = rootRef.current;
+      if (r?.isConnected) r.style.display = "none";
+    }, 1800);
+  };
+
   const ctrl = useRef<ReturnType<typeof createController>>();
   if (!ctrl.current) {
     ctrl.current = createController({
       term: () => live.current.session.term,
       send: sendData,
       win: pageWin,
-      exit: () => {
-        // Steam waits for its page animation to end before unmounting us on exit. Our wrapper overrides
-        // (animation: none, transform: none) would stall that, so release them first.
-        releaseChromeRef.current();
-        Navigation.NavigateBack();
-        // If history is odd and we are still on the page shortly after, go to the library instead,
-        // and as a last resort hide the page so it can never cover Steam.
-        pageWin().setTimeout(() => {
-          if (rootRef.current?.isConnected) Navigation.Navigate("/library/home");
-        }, 600);
-        pageWin().setTimeout(() => {
-          const r = rootRef.current;
-          if (r?.isConnected) r.style.display = "none";
-        }, 1800);
+      exit: leaveToSteam,
+      tab: (delta) => {
+        goTab(delta);
       },
       openKeyboard: (pos) => {
         if (pos) setConfigValue({ keyboardPosition: pos }); // remembered for the next opening
@@ -268,6 +279,7 @@ export function TerminalPage() {
           />
         )}
         {tutorial && <Tutorial />}
+        <TabStrip current={id} visible={hintVisible && !tutorial} />
         <ExitHint position={cfg.hintPosition} visible={hintVisible && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
       </FocusableAny>
       <KeyboardBridge

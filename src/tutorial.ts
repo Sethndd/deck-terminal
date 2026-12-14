@@ -15,7 +15,10 @@ export function tutorialLines(b: Bindings): string[] {
   const kb = byHold("keyboard");
   if (kb) lines.push(t("tut.keyboard", { btn: glyphToken(kb.id) }));
   const scroll = byTap("scroll_mode");
-  if (scroll) lines.push(t("tut.scroll", { btn: glyphToken(scroll.id) }));
+  if (scroll) {
+    lines.push(t("tut.scroll", { btn: glyphToken(scroll.id) }));
+    lines.push(t("tut.tabs", { btn: glyphToken(scroll.id) }));
+  }
   const exit = byHold("exit");
   if (exit) lines.push(t("tut.exit", { btn: glyphToken(exit.id) }));
   lines.push(t("tut.settings"));
