@@ -56,8 +56,9 @@ run `claude` in Deck Terminal on the Deck itself.
   56 bindable actions: Enter/Esc/Tab, arrows, Shift as a held modifier, line editing (Ctrl+A/E/K/U/W/R/Z, Alt+B/F/D),
   Insert/Delete, F1-F12, scroll, tab switching and more.
 - **Quick-command wheels** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it. Wheels are named, can be turned on or off, reordered and duplicated (L1/R1 flip between the ones that are on), and the default for pressing Enter after a text command is a setting. Reorder them from the list with the D-pad (Y) or by dragging on the touchscreen. A text entry can hold keys in braces, such as `git status{enter}` or `{ctrl+z}`. Ships with three: Claude Code, Shell and Keys.
-- **Switch terminals like desktops** (R2 + L1/R1): Settings (optional) on the far left, then your terminals in creation order. Pressing R1 past the last one opens a new terminal (optional). A small strip shows where you are.
+- **Switch terminals like desktops** (R2 + L1/R1): Settings (optional) on the far left, then your terminals in the order you arranged them (Y + D-pad in the Quick Access panel; new ones go last). Pressing R1 past the last one opens a new terminal (optional). A small strip shows where you are.
 - **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code, `less` and `vim`.
+- **Quick Access panel:** add a terminal, open Settings, and manage the open ones: reorder (Y), restart an exited one, close.
 - Steam's on-screen keyboard, floating at the top or bottom, never resizes the terminal. Physical keyboards are translated too.
 - Settings: fonts, size, themes, cursor, scrollback, input timing, where the on-screen hints sit, button layout, quick commands and a Help page that follows your current bindings. English and Spanish UI.
 - Voice-ready environment (audio/session variables) so Claude Code's `/voice` speech-to-text works; Y (Space) is the tap-to-talk button.

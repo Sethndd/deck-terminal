@@ -249,6 +249,7 @@ const ES: Partial<Record<Key, string>> = {
   "term.settingsTab.desc": "Al cambiar de terminal con R2 + L1/R1, Ajustes queda a la izquierda de la primera terminal.",
   "term.reset": "Restablecer ajustes de la terminal",
   "term.resetConfirm": "Todos los ajustes de esta página vuelven a sus valores por defecto. Los botones y los comandos rápidos no cambian.",
+  "ms": "ms",
   "term.top": "Arriba",
   "term.bottom": "Abajo",
   "term.block": "Bloque",

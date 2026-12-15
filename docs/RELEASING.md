@@ -1,0 +1,27 @@
+# Releasing
+
+Deck Terminal is distributed as a ZIP for Decky's **Manual Plugin Install** (the official store is closed to it, see the README).
+Run everything from the repository root; builds and tests run in the node container (commands in `CLAUDE.md`).
+
+## Checklist
+
+1. **Version and notes**
+   - Bump `version` in `package.json` and the "Status" line in `README.md`.
+   - Move the entries under *Unreleased* in `CHANGELOG.md` to a new `## [x.y.z] - date` section.
+   - Update `docs/BACKLOG.md` (remove what shipped).
+2. **Checks (no Deck needed)**
+   - Typecheck: `npx --yes tsc --noEmit -p .` · unit tests: `tests/chords.test.ts`, `tests/redesign.test.ts`, `python3 tests/backend_smoke.py`.
+   - Build: `npx --yes pnpm@latest build`. `scripts/package.sh` warns if `src/` is newer than `dist/`.
+3. **On the Deck** (needs a Game Mode session; do not run `scripts/test-controls.sh` with a live terminal open)
+   - `scripts/install.sh`, reload the Steam UI, walk through the panel, Settings (all tabs), a wheel, tab switching.
+   - If `main.py` changed: `sudo systemctl restart plugin_loader` (closes every terminal).
+4. **Package:** `scripts/package.sh` writes `release/deck-terminal-vX.Y.Z.zip` (one `deck-terminal/` folder with `dist/`,
+   `plugin.json`, `package.json`, `main.py`, licenses and `py_modules`). Check it: `python3 -m zipfile -l release/*.zip`; there must
+   be no `config.json`, `.env` or credentials.
+5. **Publish** (outward-facing: do it deliberately)
+   - `git tag -a vX.Y.Z -m "Deck Terminal X.Y.Z"` and push the tag.
+   - Create a GitHub release for the tag, paste the matching `CHANGELOG.md` section as the notes and attach the ZIP.
+   - Install check: in Decky, Settings, *Manual Plugin Install*, paste the release asset's URL.
+
+## Not done yet (see `docs/BACKLOG.md`)
+- A plugin image (`plugin.json` `image` is empty), confirming the MIT license, making the repository public.

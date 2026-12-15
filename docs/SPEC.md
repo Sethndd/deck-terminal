@@ -1,3 +1,8 @@
+> **Status (2026-12-14): historical brief.** Kept for context; the shipped behaviour is described in `README.md`, `CLAUDE.md`
+> and `docs/STEAM_FACTS.md`. Superseded since it was written: quick commands are named wheels on L2 (not a palette), the
+> mapping editor is the Steam Deck drawing inside Settings > Buttons (tap and hold bindings per button), terminals are tabs
+> reordered from the panel, and the UI has an EN/ES layer. Milestone M1-M6 order below is no longer the plan.
+
 > **To the Claude session receiving this:** this is the complete brief for a new project. Chat with
 > the owner in their preferred language; write everything on disk in English. Start by reading the
 > device state (Decky running, `podman` available, no node on the host), then ask the owner the open

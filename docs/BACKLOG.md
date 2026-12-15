@@ -1,33 +1,33 @@
 # Backlog
 
 Pending features and improvements, most important first. When a feature ships, delete its entry in the same commit
-(history lives in `git log`). Mark an entry *(in progress)* while someone is working on it.
+(history lives in `git log` and `CHANGELOG.md`). Mark an entry *(in progress)* while someone is working on it.
 
-2. **Quick commands rework** *(in progress)*. Done: cohesive default wheels (Claude Code, Shell, Keys), wheels as named units
-   (on/off, reorder, duplicate, delete), Enter behavior as a setting plus a per-entry override, X = the opposite once, and key
-   chords (Ctrl/Alt/Shift + any key) built in the entry editor with toggles and a key dropdown.
-   Keys can now also be typed inside a text entry: `git status{enter}`, `{esc}:wq{enter}`, `{ctrl+z}`, `{alt+b}`, `{f5}`, `{up}`
-   (named keys work alone; a letter/digit needs a modifier; any other braces stay text). Parser and tests in `quickCommands.ts` /
-   `tests/redesign.test.ts`; **not yet tried on the Deck** (editor hint text, the wheel send and the new "insert a key" list
-   under the text field, which appends a `{token}` so no braces are typed with the Steam keyboard; 80 tokens, all unit-tested).
+1. **Quick commands rework** *(in progress)*. Done: cohesive default wheels (Claude Code, Shell, Keys), wheels as named units
+   (on/off, reorder, duplicate, delete), Enter behavior as a setting plus a per-entry override, X = the opposite once, key
+   chords (Ctrl/Alt/Shift + any key) built in the entry editor with toggles and a key dropdown, and keys typed inside a text
+   entry (`git status{enter}`, `{esc}:wq{enter}`, `{ctrl+z}`, `{alt+b}`, `{f5}`, `{up}`; named keys work alone, a letter or digit
+   needs a modifier, any other braces stay text) with an "insert a key" list under the text field (80 tokens, unit-tested in
+   `tests/redesign.test.ts`). The list was seen on the Deck and looks right; **sending `{tokens}` from a real wheel is still
+   unverified on the Deck**. Note: with "Press Enter after text commands" on, `...{enter}` sends two Enters; set that entry's
+   Enter to "never".
    The separate chord entry type and its builder stay: converting stored chords to text would make X (held while releasing the
    wheel) add an Enter to them and change the wheel's centre label ("insert only" instead of "send key"); doing it needs a
-   per-entry "never submit, ignore X" flag. Recording a key from the Steam keyboard was dropped (unverified Ctrl). Note: with "Press Enter after text commands" on, `...{enter}` sends two
-   Enters; set that entry's Enter to "never".
+   per-entry "never submit, ignore X" flag. Recording a key from the Steam keyboard was dropped (unverified Ctrl).
    Left: create/edit entries from the wheel itself with Y and the Steam keyboard (no trip to Settings); optionally save the text
    currently typed in the shell as an entry; wheel import/export; context-aware default wheel (by the terminal title).
-3. **Public release (outside the Decky store).** Packaging (`scripts/package.sh`), README install section and metadata are done. Screenshots are in `docs/screenshots/`. Left: a plugin image, confirm the MIT license, make the repo public and attach the ZIP to a GitHub release. The official store
-   is closed to us: its policy rejects plugins written mostly with generative AI.
-   Status: version is 0.2.0; `release/deck-terminal-v0.2.0.zip` is built by `scripts/package.sh` (checked: valid, one top folder, dist
-   identical to the build, no secrets). Verify that it installs through Decky's Manual Plugin Install on the Deck.
-4. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
-   terminal (status line row, `/voice` toggle with Y), exit hint pill visually, wheel diagonals with a real stick,
-   bars covered on every entry (5 tries), `tput cols; tput lines` vs visible grid.
-6. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes).
-7. Quick commands: richer entry types (multi-line, run in a new terminal); per-slot icons. (Multi-line text now pastes and sends Enter separately, so shells run the pasted lines.)
-8. Settings polish: keyboard-open delay, per-terminal command presets (e.g. "Claude Code" shortcut button). (Reset with confirmation shipped.)
-9. Panel: a terminal whose title is empty shows its whole command (long commands make a tall row, up to 6 lines). Clamp or
+2. **Public release (outside the Decky store).** Packaging (`scripts/package.sh`), README, metadata, screenshots and the
+   0.2.0 ZIP are done (steps: `docs/RELEASING.md`). Left: a plugin image (`plugin.json` has an empty `image`), confirm the MIT
+   license, make the repo public, attach the ZIP to a GitHub release and check that it installs through Decky's Manual Plugin
+   Install on the Deck. The official store is closed to us: its policy rejects plugins written mostly with generative AI.
+3. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
+   terminal (status line row, `/voice` toggle with Y), wheel diagonals with a real stick, bars covered on every entry (5 tries),
+   `tput cols; tput lines` vs visible grid, and the bytes of the new actions beyond Ctrl+A and F5 (checked with `cat -v`).
+4. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes in `docs/STEAM_FACTS.md`).
+5. Quick commands: richer entry types (run in a new terminal); per-slot icons. (Multi-line text already pastes and sends Enter
+   separately, so shells run the pasted lines.)
+6. Settings polish: keyboard-open delay, per-terminal command presets (e.g. a "Claude Code" shortcut button).
+7. Panel: a terminal whose title is empty shows its whole command (long commands make a tall row, up to 6 lines). Clamp or
    shorten it (e.g. first word + id). Also the panel list does not refresh while open (e.g. after a terminal exits).
-10. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).
-14. `scripts/install.sh` warns that `plugin.json` differs and cannot be copied without sudo (pre-existing; needs a decision).
-15. Verify with a real finger: touch drag of the wheel handle (only exercised with synthetic pointer events).
+8. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).
+9. `scripts/install.sh` warns that `plugin.json` differs and cannot be copied without sudo (pre-existing; needs a decision).

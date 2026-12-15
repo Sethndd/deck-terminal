@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/) (0.x: the plugin is still young, minor versions may change behavior).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-14
+
+A frontend redesign: one coherent look across the panel, Settings and the in-terminal overlays, plus quality-of-life features
+found while using the plugin on the Deck.
+
+### Added
+- **Panel:** terminals can be reordered (Y picks one up, D-pad moves it, A drops, B cancels). The order is used by the panel,
+  the tab strip and R2 + L1/R1. An exited terminal gets a restart button.
+- **Wheels:** each wheel is a single row with an on/off switch (X on the gamepad), a drag handle for touch and Y reordering with
+  the D-pad. Wheels that are off sit in their own group. Every wheel has a detail view (slots editor plus name, duplicate and
+  delete) and "Press Enter after text commands" lives in its own section below the list.
+- **Keys inside text entries:** `git status{enter}`, `{esc}:wq{enter}`, `{ctrl+z}`, `{alt+b}`, `{f5}`, `{up}`... plus an
+  "insert a key" list in the entry editor (80 tokens), so no braces need typing with the Steam keyboard.
+- **56 bindable actions** (was about 30): Shift as a held modifier, line editing (Ctrl+A/E/K/U/W/R/Z, Alt+B/F/D, Alt+Enter),
+  Insert, Delete and F1-F12, in a grouped picker.
+- **Overlay positions:** the tab strip and the exit hint can sit in any corner, top/bottom centre, or (the hint) on a side edge.
+  The hint names the button currently bound to Exit.
+- **Settings:** sidebar icons; Terminal tab regrouped into Appearance, Input, Terminals and Layout and advanced; Help in
+  titled sections; the Buttons tab shows the Steam Deck drawing with every button's action around it, editable in place.
+- Confirmation before "Reset terminal settings" and "Reset all buttons".
+- `tests/redesign.test.ts` (action table, guide, overlay positions, wheel and terminal order, key tokens, entry sending),
+  `CHANGELOG.md` and `docs/RELEASING.md`.
+
+### Changed
+- The tab strip and the exit hint are never shown at the same time (switching tabs showed both before).
+- Overlay and wheel text is 14-16 px instead of 11-13 px; the exit hint is translated (EN/ES).
+- Shared design tokens and components (`src/ui/`); fewer re-renders through `useConfigValue`.
+- Quick commands: the sidebar keeps the D-pad focus when the tab opens.
+- Multi-line text entries are pasted and their Enter is sent as a separate step (before, the Enter was part of the paste and the
+  lines were typed but never run).
+- Screenshots in the README are full-screen captures with Steam's bars and Steam Deck button glyphs.
+
+### Removed
+- The full-screen button layout editor and its separate route; its drawing is now the Buttons tab itself.
+
+### Fixed
+- The first-run guide state was only read when the terminal page first mounted.
+- Copyright notice: the gear, plus and restart icons follow Feather Icons (MIT); added to `THIRD_PARTY_LICENSES`.
+
+## [0.1.0] - 2026-12-12
+
+First working version (never published).
+
+- Controller-first full-screen terminal for Game Mode: PTY backend, xterm.js page covering Steam's bars, several terminals that
+  stay alive in the background.
+- Steam's on-screen keyboard bridge (floating, top or bottom) and physical keyboard translation.
+- Every controller button is a binding (tap and optional hold), edited in a button-layout screen.
+- L2 quick-command wheels (D-pad or left stick), R2 + D-pad scrolling that works in full-screen apps (Claude Code, `less`, `vim`),
+  R2 + L1/R1 terminal tabs, exit by holding B with a hint.
+- Settings (fonts, themes, cursor, scrollback, timing), first-run guide and Help, English and Spanish UI.
+- Voice-ready environment for Claude Code's `/voice`; bundled Nerd Font symbols for prompts.

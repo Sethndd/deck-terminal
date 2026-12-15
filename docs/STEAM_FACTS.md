@@ -43,8 +43,9 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   `navRef.current.TakeFocus()` after the move; the wheel list and the panel list do.
 - DialogButton `onClick` runs on A even when a parent handles the same press: bubbling goes child to parent, so a parent cannot
   pre-empt it. To make A mean something else in a mode, branch inside the child's `onClick`.
-- Quick Access always opens on Quick Settings (gear), not on the last tab. To reach the plugin with the pad: Guide+A, Down x4,
-  Right, Down (Deck Terminal entry), A. Each step is a toggle or slider elsewhere: take a screenshot before pressing A.
+- Quick Access opens on Quick Settings (gear) after a Steam UI reload, and otherwise sometimes on the last tab used (the Decky list
+  or this plugin's panel); the Decky list also reorders its entries. To reach the plugin with the pad: Guide+A, Down x4, Right, Down
+  to the Deck Terminal entry, A. Every step is a toggle or slider somewhere else: take a screenshot before each A.
 - Synthetic `PointerEvent`s dispatched with `scripts/cdp.sh` in the default target ("Steam Big Picture Mode", where the page
   lives) reach React handlers; `setPointerCapture` throws for a synthetic pointer id, so guard it.
 - After a Steam UI reload the page lands on the library, not on the route that was open.

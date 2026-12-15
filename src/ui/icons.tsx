@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
 
-/** Small line icons (Feather-style, original paths) that inherit the text color. */
+/**
+ * Small line icons that inherit the text color. The gear, plus and restart icons follow Feather Icons (MIT, Cole Bemis;
+ * see THIRD_PARTY_LICENSES); the others are original.
+ */
 const base = (size: number | string): { width: number | string; height: number | string; viewBox: string; fill: string; stroke: string; strokeWidth: number; strokeLinecap: "round"; strokeLinejoin: "round" } => ({
   width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
 });

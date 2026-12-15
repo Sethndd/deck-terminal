@@ -22,18 +22,24 @@ read it before touching input, scrolling or page stacking.
 - `main.py` — backend: PTY sessions over vendored `py_modules/ptyprocess`, `loop.add_reader`, 512 KB raw ring
   buffer, OSC title, config file (`~/homebrew/settings/deck-terminal/config.json`, deep-merge `append_config`).
   Env gets `XDG_RUNTIME_DIR`/`DBUS_SESSION_BUS_ADDRESS`/`PULSE_SERVER` (needed for Claude Code voice).
-- `src/index.tsx` — plugin entry, QAM panel, routes (`/deck-terminal/terminals/:id`, `/settings`),
+- `src/index.tsx` — plugin entry, QAM panel (Add/Settings card, terminal list: Y + D-pad reorders, a restart button on exited
+  terminals), routes (`/deck-terminal/terminals/:id`, `/settings`),
   `__deckTerminal` debug handle (`add`, `clearAll`, `setConfig`, `sessions`, `trace`, `debug`).
 - `src/terminal/` — `store.ts` (xterm instances kept alive per id), `TerminalPage.tsx` (full-screen page),
   `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx`, `ExitHint.tsx`, `Tutorial.tsx`,
-  `scroll.ts` (buffer-aware scrolling), `tabs.ts` + `TabStrip.tsx` (switch/close terminals, Settings tab).
+  `scroll.ts` (buffer-aware scrolling), `tabs.ts` + `TabStrip.tsx` (switch/close terminals, Settings tab, `getOrderedTerminals()`),
+  `orderLogic.ts` (pure helpers for the user's terminal order, config `terminalOrder`).
 - `src/input/` — `controller.ts` (data-driven: tap/hold bindings, wheel, scroll mode, keyboard chord, raw
   D-pad channel), `keys.ts` (DOM key -> bytes), `buttons.ts` (button ids).
 - `src/actions.ts` (action registry), `src/bindings.ts` (defaults + resolve + glyph tokens),
   `src/quickCommands.ts` (wheels: named sets of 8 slots, on/off + order, default wheels, Enter logic), `src/config.ts` (typed config, `setConfigValue`, `subscribeConfig`),
-  `src/themes.ts`, `src/tutorial.ts`, `src/ui/Glyph.tsx` (Deck glyphs in text via `[L2]` `[UP]` tokens).
+  `src/themes.ts`, `src/tutorial.ts` (the guide, grouped in sections).
+- `src/ui/` — shared UI: `tokens.ts` (colors, sizes, layers), `Text.tsx`, `OverlayCard.tsx` (overlay positions), `Switch.tsx`,
+  `icons.tsx`, `Glyph.tsx` (Deck glyphs in text via `[L2]` `[UP]` tokens).
 - `src/settings/` — Settings window (SidebarNavigation): Terminal, Buttons, Quick commands, Help;
-  `ButtonsSettings.tsx` is one long list with a row per button (A edits it, Menu resets it); the wheel list is in `CommandsSettings.tsx`.
+  `ButtonsSettings.tsx` is the Steam Deck drawing with every button's action around it, editable (A edits, Menu resets), scaled
+  to the pane; `CommandsSettings.tsx` holds the wheel list (one-body rows: switch, touch handle, Y reorder, X on/off) and a
+  detail view per wheel (slots editor, name/duplicate/delete).
 - `src/steam/` — `chrome.ts` (stacking override, injected CSS, class lookup), `keyboard.ts` (keyboard placement).
 - `assets/DeckTerminalSymbols.woff2` — bundled icon fallback font (licenses in `THIRD_PARTY_LICENSES`).
 
