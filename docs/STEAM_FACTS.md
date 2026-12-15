@@ -49,6 +49,11 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   lives) reach React handlers; `setPointerCapture` throws for a synthetic pointer id, so guard it.
 - After a Steam UI reload the page lands on the library, not on the route that was open.
 
+- Ghost terminal page (2026-12-14): after a UI reload the first "hold B to leave" from the library does a history-back to the
+  route of a terminal that was already closed. The page mounts, creates a frontend-only session (the backend has none), stays
+  black and covers the next route (e.g. Settings) because its stacking override is not released. Fix: reload the UI. Avoid
+  leaving from the library with the exit button after closing terminals; open pages from the panel instead.
+
 ## Debug cheatsheet
 - Page state: `scripts/cdp.sh '(()=>{const s=[...__deckTerminal.sessions.values()].pop(); return {x:s.term.buffer.active.cursorX,rows:s.term.rows}})()' SharedJSContext`
 - Recent button events: `__deckTerminal.trace` (ring buffer, SharedJSContext); verbose logs: `__deckTerminal.debug=true` + `scripts/cdp-log.mjs`.

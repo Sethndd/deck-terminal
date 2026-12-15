@@ -282,6 +282,8 @@ export function CommandsSettings() {
   const wheels = useConfigValue((c) => c.wheels);
   const submitDefault = useConfigValue((c) => c.quickCommandsSubmit);
   const [editing, setEditing] = useState<string | null>(null);
+  // The list only grabs the gamepad focus when coming back from a wheel editor; on first entry the focus stays in the sidebar.
+  const [returned, setReturned] = useState(false);
   // While a wheel is being moved (gamepad pick-up or touch drag) the order lives here; it is saved on drop.
   const [draft, setDraft] = useState<WheelDef[] | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
@@ -303,7 +305,7 @@ export function CommandsSettings() {
     setRefocus(null);
   }, [refocus, wheels]);
 
-  if (editing) return <WheelEditor wheelId={editing} onBack={() => setEditing(null)} />;
+  if (editing) return <WheelEditor wheelId={editing} onBack={() => { setEditing(null); setReturned(true); }} />;
 
   const commit = () => {
     if (draft) save(partition(draft));
@@ -382,7 +384,7 @@ export function CommandsSettings() {
       <HintText pad="0 16px 6px" alpha={0.7}>
         <GlyphText text={picked ? t("cmd.reorderActive") : t("cmd.reorderHint")} />
       </HintText>
-      <FocusableAny autoFocus style={{ padding: "0 8px" }}>
+      <FocusableAny autoFocus={returned} style={{ padding: "0 8px" }}>
         {shown.map((w, i) => {
           const on = w.enabled;
           const number = on ? shown.slice(0, i + 1).filter((x) => x.enabled).length : "–";

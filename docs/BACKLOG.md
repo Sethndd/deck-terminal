@@ -33,8 +33,6 @@ Pending features and improvements, most important first. When a feature ships, d
     included), but the footer glyphs are Xbox-style: they follow the last controller that sent input, and the virtual pad made
     them Xbox. Press any real Deck button right before each capture to get Deck glyphs. The terminal and wheel shots use
     the top/bottom margin settings (48 px) so Steam's bars stay visible; reset them afterwards.
-12. Quick commands tab: the content calls `autoFocus`, so after choosing that tab D-pad Down moves inside the list instead of the
-    sidebar (LEFT first). Other tabs do not do this. Also, B on a sub-view returns to the list but leaves the sidebar on the old tab.
 13. The first-run guide reads `tutorialSeen` once when the page mounts, and tab switches reuse the mounted page, so the state is
     stale across tabs (only matters if `tutorialSeen` changes while a page is open).
 14. `scripts/install.sh` warns that `plugin.json` differs and cannot be copied without sudo (pre-existing; needs a decision).
