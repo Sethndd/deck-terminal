@@ -4,13 +4,12 @@ Pending features and improvements, most important first. When a feature ships, d
 (history lives in `git log`). Mark an entry *(in progress)* while someone is working on it.
 
 1. **Redesign the UX** *(in progress)*. Proposals and real-device captures of the old UI: `docs/audit/` (AUDIT.md, mockups/).
-   Shipped: shared tokens/components (`src/ui/`), panel with one card + icons, Settings > Terminal regrouped (reset asks to
-   confirm), wheel list with switch + touch drag + Y reorder, overlays at 14-16 px with the exit hint and tab strip never shown
-   together. Left, in order: (a) categorised action picker with a much longer action list (Modifiers Shift/Ctrl/Alt, line editing
-   Ctrl+A/E/U/W/K/R/Z, Insert/Delete, F1-F12, Alt+Enter, paste/copy/clear) and the unfinished `shift` modifier that is still an
-   uncommitted change in `src/actions.ts` + `src/input/controller.ts` (its label/help bypass `t()`); (b) Buttons editor: hold
-   labels truncate ("Steam keyb...") and secondary text is 12 px; (c) Help grouped by button; (d) icons in the Settings sidebar
-   (`SidebarNavigation` pages accept an `icon`); (e) the wheel list toggle/Options buttons are wider than needed.
+   Shipped: shared tokens/components (`src/ui/`), panel card with icons, Settings > Terminal regrouped (reset asks to confirm),
+   Settings sidebar icons, wheel list (one-unit rows with switch + gear, touch drag, Y reorder), overlays at 14-16 px with
+   configurable positions and never shown together, ~30 more bindable actions (line editing, Insert/Delete, F1-F12, Shift
+   modifier), wider A/B/X/Y column in the buttons editor. Left: Help grouped by button; a full dialog-style action picker
+   (today a grouped dropdown); verify the sent bytes of the new actions on a real shell.
+
 2. **Quick commands rework** *(in progress)*. Done: cohesive default wheels (Claude Code, Shell, Keys), wheels as named units
    (on/off, reorder, duplicate, delete), Enter behavior as a setting plus a per-entry override, X = the opposite once, and key
    chords (Ctrl/Alt/Shift + any key) built in the entry editor with toggles and a key dropdown.
