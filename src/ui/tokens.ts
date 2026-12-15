@@ -23,6 +23,8 @@ export const color = {
   line: "#8a93a6",
   lineDim: "#3a4150",
   keycap: "#e8ebf0",
+  /** Resting background of a Steam button/row, for custom pieces that sit next to real buttons. */
+  control: "#3d4450",
 } as const;
 
 export const opacity = {

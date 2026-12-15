@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, chordName, defaultWheels, newId, newWheel, presetToChord, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
 import { Btn } from "../input/buttons";
+import { GearIcon } from "../ui/icons";
 import { GlyphText } from "../ui/Glyph";
 import { Switch } from "../ui/Switch";
 import { HintText, SectionLabel } from "../ui/Text";
@@ -398,7 +399,7 @@ export function CommandsSettings() {
                 style={{ marginBottom: 4, borderRadius: 8, opacity: on ? 1 : 0.55, outline: moving === w.id ? `2px dashed ${color.accent}` : "none" }}
               >
                 <FocusableAny
-                  style={{ display: "flex", gap: 8, alignItems: "stretch" }}
+                  style={{ display: "flex", gap: 2, alignItems: "stretch", borderRadius: 8, overflow: "hidden" }}
                   flow-children="horizontal"
                   navRef={navRef}
                   onButtonDown={(evt: any) => {
@@ -424,11 +425,11 @@ export function CommandsSettings() {
                     onPointerMove={gripMove}
                     onPointerUp={commit}
                     onPointerCancel={cancel}
-                    style={{ flex: "none", width: 34, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, letterSpacing: -3, opacity: 0.6, touchAction: "none", cursor: "grab" }}
+                    style={{ flex: "none", width: 34, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, letterSpacing: -3, color: "rgba(255,255,255,0.6)", background: color.control, touchAction: "none", cursor: "grab" }}
                   >
                     ⋮⋮
                   </div>
-                  <DialogButton style={{ ...rowStyle(false), flex: 1, minWidth: 0 }} onClick={act(() => setEditing(w.id))}>
+                  <DialogButton style={{ ...rowStyle(false), flex: 1, minWidth: 0, borderRadius: 0 }} onClick={act(() => setEditing(w.id))}>
                     <b style={{ width: 28, color: color.accent }}>{number}</b>
                     <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                       {w.name}
@@ -438,11 +439,15 @@ export function CommandsSettings() {
                       </span>
                     </span>
                   </DialogButton>
-                  <DialogButton style={{ ...rowStyle(false), width: "auto", flex: "none", padding: "4px 14px" }} onClick={act(() => toggle(w.id))}>
+                  <DialogButton style={{ ...rowStyle(false), width: 76, minWidth: 0, flex: "none", padding: 0, justifyContent: "center", borderRadius: 0 }} onClick={act(() => toggle(w.id))}>
                     <Switch on={on} />
                   </DialogButton>
-                  <DialogButton style={{ ...rowStyle(false), width: "auto", flex: "none", padding: "4px 16px" }} onClick={act(() => showModal(<WheelModal wheelId={w.id} />))}>
-                    {t("cmd.wheelOptions")}
+                  <DialogButton
+                    style={{ ...rowStyle(false), width: 64, minWidth: 0, flex: "none", padding: 0, justifyContent: "center", borderRadius: 0 }}
+                    onClick={act(() => showModal(<WheelModal wheelId={w.id} />))}
+                    aria-label={t("cmd.wheelOptions")}
+                  >
+                    <GearIcon size={24} />
                   </DialogButton>
                 </FocusableAny>
               </div>
