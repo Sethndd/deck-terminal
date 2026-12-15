@@ -15,7 +15,7 @@ export function SectionLabel({ children, style }: { children: ReactNode; style?:
   );
 }
 
-/** Heading inside the full-screen layout editor (a column title such as "DIRECTIONAL PAD"). */
+/** Heading of a column in the Buttons layout (e.g. "DIRECTIONAL PAD"). */
 export function ColumnLabel({ children }: { children: ReactNode }) {
-  return <div style={{ fontSize: fontSize.caption, fontWeight: 700, letterSpacing: 1, color: color.line, marginBottom: 6 }}>{children}</div>;
+  return <div style={{ fontSize: fontSize.overlay, fontWeight: 700, letterSpacing: 1, color: color.line, marginBottom: 6 }}>{children}</div>;
 }

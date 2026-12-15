@@ -80,6 +80,8 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
 - Focusable `onButtonDown` drops the 2nd direction of a D-pad chord; the raw channel
   `SteamClient.Input.RegisterForControllerInputMessages` reports every input (ids in `docs/STEAM_FACTS.md`).
 - Left stick = D-pad events (cardinals only). Right stick and rear grips never reach plugins.
+- Steam's window is 1067 x 667 CSS px (1280 x 800 on screen, devicePixelRatio 1.2): measure and lay out in CSS px, not screen px.
+  CSS `zoom` is ignored; scale with `transform` inside a box of the scaled size.
 - Steam's spatial nav only moves along one axis in absolute layouts. The old full-screen button editor needed an explicit
   focus graph for that; it was replaced by a plain list (see `docs/BACKLOG.md` history in `git log`).
 
