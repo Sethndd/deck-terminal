@@ -25,7 +25,7 @@ Pending features and improvements, most important first. When a feature ships, d
    terminal (status line row, `/voice` toggle with Y), exit hint pill visually, wheel diagonals with a real stick,
    bars covered on every entry (5 tries), `tput cols; tput lines` vs visible grid.
 6. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes).
-7. Quick commands: richer entry types (multi-line, run in a new terminal); per-slot icons. Known: multi-line text is sent with `term.paste` plus a trailing \r, which a bracketed paste does not treat as Enter.
+7. Quick commands: richer entry types (multi-line, run in a new terminal); per-slot icons. (Multi-line text now pastes and sends Enter separately, so shells run the pasted lines.)
 8. Settings polish: keyboard-open delay, per-terminal command presets (e.g. "Claude Code" shortcut button). (Reset with confirmation shipped.)
 9. Panel: a terminal whose title is empty shows its whole command (long commands make a tall row, up to 6 lines). Clamp or
    shorten it (e.g. first word + id). Also the panel list does not refresh while open (e.g. after a terminal exits).

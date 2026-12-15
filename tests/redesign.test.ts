@@ -4,7 +4,7 @@ import { ACTIONS, ACTION_BY_ID } from "../src/actions";
 import { DEFAULT_BINDINGS, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
-import { WheelDef, canTurnOffWheel, chordBytes, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
+import { WheelDef, canTurnOffWheel, chordBytes, entryOutput, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
 import { applyOrder, moveId } from "../src/terminal/orderLogic";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
@@ -166,6 +166,18 @@ check("move: out of range returns the same array", moveId(ids3, "a", 3) === ids3
 check("move: same position returns the same array", moveId(ids3, "b", 1) === ids3);
 check("move: unknown id returns the same array", moveId(ids3, "z", 0) === ids3);
 check("move does not mutate the input", ids3.join() === "a,b,c");
+
+// ---- how an entry is sent (multi-line paste) -----------------------------------------------------------------
+const out = (c: Parameters<typeof entryOutput>[0], flip = false, def = true) => json(entryOutput(c, flip, def));
+check("multi-line + Enter: paste, then a separate Enter", out(txt("echo a\necho b")) === json([{ paste: "echo a\necho b" }, { send: "\r" }]), out(txt("echo a\necho b")));
+check("multi-line without Enter: paste only", out(txt("echo a\necho b", false)) === json([{ paste: "echo a\necho b" }]));
+check("multi-line: X flips the Enter once", out(txt("echo a\necho b"), true) === json([{ paste: "echo a\necho b" }]));
+check("single line: raw bytes with Enter", out(txt("ls")) === json([{ send: "ls\r" }]));
+check("single line without Enter", out(txt("ls", false)) === json([{ send: "ls" }]));
+check("tokens + newline are not pasted", out(txt("a\n{tab}")) === json([{ send: "a\n\t\r" }]), out(txt("a\n{tab}")));
+check("key entry sends bytes", out({ kind: "keys", label: "x", keys: "ctrl+c" } as never) === json([{ send: "\x03" }]));
+check("chord entry sends bytes", out({ kind: "chord", label: "x", key: "z", ctrl: true }) === json([{ send: "\x1a" }]));
+check("empty text sends nothing without Enter", out(txt("", false)) === json([]));
 
 console.log(fail ? `${fail} FAILED` : "ALL PASSED");
 process.exit(fail ? 1 : 0);

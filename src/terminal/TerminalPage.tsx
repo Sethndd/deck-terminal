@@ -18,7 +18,7 @@ import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
 import { ExitHint, HINT_CSS } from "./ExitHint";
 import { Wheel } from "./Wheel";
 import { Tutorial } from "./Tutorial";
-import { activeWheels, hasKeyTokens, payloadFor, submits } from "../quickCommands";
+import { activeWheels, entryOutput } from "../quickCommands";
 
 export const ROUTE = TERMINAL_ROUTE;
 
@@ -202,9 +202,10 @@ export function TerminalPage() {
             const entry = aw[w.page % aw.length]?.slots[w.slot];
             if (entry) {
               const def = currentConfig().quickCommandsSubmit;
-              const data = payloadFor(entry, insertOnly, def);
-              if (entry.kind === "text" && entry.text.includes("\n") && !hasKeyTokens(entry.text) && submits(entry, insertOnly, def)) live.current.session.term.paste(entry.text + "\r");
-              else if (data) sendData(data);
+              for (const step of entryOutput(entry, insertOnly, def)) {
+                if ("paste" in step) live.current.session.term.paste(step.paste);
+                else sendData(step.send);
+              }
             }
           }
           setWheel({ ...w, open: false, slot: null });

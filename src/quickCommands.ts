@@ -227,6 +227,22 @@ export const expandKeyTokens = (text: string): string =>
     return chord ? chordBytes(chord) : whole;
   });
 
+/** One step of sending an entry: either text as a (bracketed) paste, or raw bytes. */
+export type EntryOutput = { paste: string } | { send: string };
+
+/**
+ * The steps that send an entry, in order. Multi-line text (without key tokens) is pasted so a shell keeps the lines together
+ * instead of running each one, and its Enter is sent as a separate step: inside a bracketed paste a "\r" is only text, so it
+ * would never run the pasted lines.
+ */
+export function entryOutput(c: QuickCommand, flip: boolean, submitDefault: boolean): EntryOutput[] {
+  if (c.kind === "text" && c.text.includes("\n") && !hasKeyTokens(c.text)) {
+    return [{ paste: c.text }, ...(submits(c, flip, submitDefault) ? [{ send: "\r" }] : [])];
+  }
+  const data = payloadFor(c, flip, submitDefault);
+  return data ? [{ send: data }] : [];
+}
+
 /** What to send for an entry. */
 export function payloadFor(c: QuickCommand, flip: boolean, submitDefault: boolean): string {
   if (c.kind === "keys") return KEY_SEQUENCES[c.keys] ?? "";
