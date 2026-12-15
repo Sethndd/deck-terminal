@@ -5,6 +5,7 @@ Run everything from the repository root; builds and tests run in the node contai
 
 ## Checklist
 
+0. **Branch:** release work happens on `develop`; `main` only receives the release pull request (step 5).
 1. **Version and notes**
    - Bump `version` in `package.json` and the "Status" line in `README.md`.
    - Move the entries under *Unreleased* in `CHANGELOG.md` to a new `## [x.y.z] - date` section.
@@ -19,7 +20,9 @@ Run everything from the repository root; builds and tests run in the node contai
    `plugin.json`, `package.json`, `main.py`, licenses and `py_modules`). Check it: `python3 -m zipfile -l release/*.zip`; there must
    be no `config.json`, `.env` or credentials.
 5. **Publish** (outward-facing: do it deliberately)
-   - `git tag -a vX.Y.Z -m "Deck Terminal X.Y.Z"` and push the tag.
+   - Open a pull request `develop` into `main` and merge it with a **merge commit** (not squash, or the branches diverge).
+   - Tag `main`: `git tag -a vX.Y.Z -m "Deck Terminal X.Y.Z"` and push the tag (or let a draft release create it on publish).
+   - Merge `main` back into `develop` if the merge commit is missing there.
    - Create a GitHub release for the tag, paste the matching `CHANGELOG.md` section as the notes and attach the ZIP.
    - Install check: in Decky, Settings, *Manual Plugin Install*, paste the release asset's URL.
 
