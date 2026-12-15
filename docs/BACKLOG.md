@@ -29,10 +29,10 @@ Pending features and improvements, most important first. When a feature ships, d
 8. Settings polish: keyboard-open delay, per-terminal command presets (e.g. "Claude Code" shortcut button). (Reset with confirmation shipped.)
 9. Backend restart/respawn button for an exited terminal in the panel (A restarts it inside the page today).
 10. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).
-11. **Refresh `docs/screenshots/` for the redesign** (Seth's request): full-screen captures that keep Steam's top bar (Wi-Fi,
-    battery, clock) and the bottom bar with the button glyphs, ideally Steam Deck glyphs instead of Xbox ones. The glyphs follow
-    the last controller that sent input, so a real Deck button must be pressed right before each capture (the virtual pad makes
-    them Xbox). The panel, Settings tabs, wheel list, wheel overlay and tab strip have all changed.
+11. **Redo `docs/screenshots/` with Steam Deck glyphs.** Refreshed 2026-12-14 for the redesign (Steam's top and bottom bars
+    included), but the footer glyphs are Xbox-style: they follow the last controller that sent input, and the virtual pad made
+    them Xbox. Press any real Deck button right before each capture to get Deck glyphs. The terminal and wheel shots use
+    the top/bottom margin settings (48 px) so Steam's bars stay visible; reset them afterwards.
 12. Quick commands tab: the content calls `autoFocus`, so after choosing that tab D-pad Down moves inside the list instead of the
     sidebar (LEFT first). Other tabs do not do this. Also, B on a sub-view returns to the list but leaves the sidebar on the old tab.
 13. The first-run guide reads `tutorialSeen` once when the page mounts, and tab switches reuse the mounted page, so the state is

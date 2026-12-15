@@ -45,8 +45,8 @@ run `claude` in Deck Terminal on the Deck itself.
 | ![A shell running full-screen in Game Mode](docs/screenshots/terminal.png) | ![The quick-command wheel over a terminal](docs/screenshots/wheel.png) |
 | **Settings** | **Button layout editor** |
 | ![Deck Terminal settings](docs/screenshots/settings.png) | ![The button layout editor](docs/screenshots/buttons-editor.png) |
-| **Quick Access panel** | |
-| ![The Deck Terminal panel in Decky's Quick Access menu](docs/screenshots/panel.png) | |
+| **Quick Access panel** | **Quick commands (wheels)** |
+| ![The Deck Terminal panel in Decky's Quick Access menu](docs/screenshots/panel.png) | ![Reorder and switch wheels on or off](docs/screenshots/quick-commands.png) |
 
 ## Features
 
