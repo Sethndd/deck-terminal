@@ -70,6 +70,8 @@ export function TerminalPage() {
     const undoStacking = uncoverStacking(root);
     releaseChromeRef.current = undoStacking;
     setActiveTab(id);
+    // This component instance is reused when switching tabs: re-read whether the first-run guide is still pending.
+    setTutorial(!currentConfig().tutorialSeen);
     const unregisterPage = registerPage({ release: () => releaseChromeRef.current(), exit: leaveToSteam });
     const undoRing = hideFocusRing(doc);
     const place = (pos: "top" | "bottom") => placeKeyboard(doc, pos, currentConfig().insetTop, currentConfig().insetBottom);
