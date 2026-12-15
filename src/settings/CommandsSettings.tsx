@@ -4,7 +4,9 @@ import { currentConfig, setConfigValue } from "../config";
 import { t } from "../i18n";
 import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, chordName, defaultWheels, newId, newWheel, presetToChord, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
-import { useConfig } from "./useConfig";
+import { HintText, SectionLabel } from "../ui/Text";
+import { color } from "../ui/tokens";
+import { useConfig, useConfigValue } from "./useConfig";
 
 // Focusable's typings omit autoFocus and the cancel-button props; they exist at runtime.
 const FocusableAny = Focusable as any;
@@ -207,7 +209,7 @@ const actionBtn = { flex: 1, minWidth: 0, minHeight: 40, padding: "0 8px", white
 
 const modBtn = (on: boolean) => ({
   flex: 1, minWidth: 0, minHeight: 40, padding: "0 8px",
-  background: on ? "#1a9fff" : undefined, color: on ? "#fff" : undefined, fontWeight: on ? 700 : 400,
+  background: on ? color.accent : undefined, color: on ? "#fff" : undefined, fontWeight: on ? 700 : 400,
 });
 
 const rowStyle = (active: boolean) => ({
@@ -217,7 +219,7 @@ const rowStyle = (active: boolean) => ({
 
 /** One wheel: the drawn wheel next to its 8 slots. */
 function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void }) {
-  const wheels = useConfig().wheels;
+  const wheels = useConfigValue((c) => c.wheels);
   const index = wheels.findIndex((w) => w.id === wheelId);
   const wheel = wheels[index];
   const [slot, setSlot] = useState<number | null>(null);
@@ -244,7 +246,7 @@ function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void 
                 onGamepadBlur={() => setSlot((s) => (s === k ? null : s))}
                 onClick={() => showModal(<SlotModal wheelId={wheelId} index={k} />)}
               >
-                <b style={{ width: 28, color: "#1a9fff" }}>{SLOT_NAMES[k]}</b>
+                <b style={{ width: 28, color: color.accent }}>{SLOT_NAMES[k]}</b>
                 <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {c ? (
                     <>
@@ -278,19 +280,19 @@ export function CommandsSettings() {
 
   return (
     <>
-      <div style={{ padding: "8px 16px", opacity: 0.75, fontSize: 13 }}>{t("cmd.intro")}</div>
+      <HintText>{t("cmd.intro")}</HintText>
       <ToggleField
         label={t("cmd.submitDefault")}
         description={t("cmd.submitDefault.desc")}
         checked={cfg.quickCommandsSubmit}
         onChange={(v) => setConfigValue({ quickCommandsSubmit: v })}
       />
-      <div style={{ padding: "12px 16px 4px", fontSize: 12, fontWeight: 700, opacity: 0.6, textTransform: "uppercase" }}>{t("cmd.wheels")}</div>
+      <SectionLabel>{t("cmd.wheels")}</SectionLabel>
       <FocusableAny autoFocus style={{ padding: "0 8px" }}>
         {cfg.wheels.map((w, i) => (
           <Focusable key={w.id} style={{ display: "flex", gap: 8, marginBottom: 4, opacity: w.enabled ? 1 : 0.55 }} flow-children="horizontal">
             <DialogButton style={{ ...rowStyle(false), flex: 1, minWidth: 0 }} onClick={() => setEditing(w.id)}>
-              <b style={{ width: 28, color: "#1a9fff" }}>{i + 1}</b>
+              <b style={{ width: 28, color: color.accent }}>{i + 1}</b>
               <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {w.name}
                 <span style={{ opacity: 0.55, marginLeft: 10, fontSize: 12 }}>

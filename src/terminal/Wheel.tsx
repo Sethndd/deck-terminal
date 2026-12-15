@@ -1,6 +1,7 @@
 import { t } from "../i18n";
 import { currentConfig } from "../config";
 import { QuickCommand, SLOTS, submits } from "../quickCommands";
+import { color, layer } from "../ui/tokens";
 
 const R_IN = 70;
 const R_OUT = 205;
@@ -47,7 +48,7 @@ export function WheelDiagram({
           <g key={i}>
             <path
               d={slicePath(i)}
-              fill={active ? "#1a9fff" : entry ? "rgba(30,36,48,0.92)" : "rgba(30,36,48,0.4)"}
+              fill={active ? color.accent : entry ? "rgba(30,36,48,0.92)" : "rgba(30,36,48,0.4)"}
               stroke={active ? "#fff" : "rgba(255,255,255,0.15)"}
               strokeWidth={active ? 2 : 1}
             />
@@ -81,11 +82,11 @@ export function Wheel(props: WheelProps) {
       style={{
         position: "absolute",
         inset: 0,
-        zIndex: 8500,
+        zIndex: layer.wheel,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "rgba(0,0,0,0.55)",
+        background: color.scrimLight,
         pointerEvents: "none",
       }}
     >

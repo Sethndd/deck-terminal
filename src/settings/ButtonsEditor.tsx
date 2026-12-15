@@ -5,7 +5,9 @@ import { Binding, DEFAULT_BINDINGS, resolveBindings } from "../bindings";
 import { currentConfig, setConfigValue } from "../config";
 import { t, Key } from "../i18n";
 import { Btn } from "../input/buttons";
-import { useConfig } from "./useConfig";
+import { ColumnLabel, HintText } from "../ui/Text";
+import { color } from "../ui/tokens";
+import { useConfigValue } from "./useConfig";
 
 export const BUTTONS_ROUTE = "/deck-terminal/buttons";
 
@@ -55,7 +57,7 @@ function BindingModal({ button, name, closeModal }: { button: number; name: stri
     >
       <DropdownItem label={t("btn.tapAction")} rgOptions={tapOptions} selectedOption={tap} onChange={(o) => setTap(o.data)} />
       {modifier ? (
-        <div style={{ padding: "8px 16px", opacity: 0.7, fontSize: 13 }}>{t("btn.modifierNote")}</div>
+        <HintText alpha={0.7}>{t("btn.modifierNote")}</HintText>
       ) : (
         <DropdownItem label={t("btn.holdAction")} rgOptions={holdOptions} selectedOption={hold} onChange={(o) => setHold(o.data)} />
       )}
@@ -65,9 +67,9 @@ function BindingModal({ button, name, closeModal }: { button: number; name: stri
 
 // ---- layout (CSS px), modeled on Steam's own controller-layout screen ----------------------------------
 const W = 1067;
-const BLUE = "#1a9fff";
-const DIM = "#3a4150";
-const LINE = "#8a93a6";
+const BLUE = color.accent;
+const DIM = color.lineDim;
+const LINE = color.line;
 
 interface Entry {
   id: number;
@@ -131,8 +133,8 @@ function Glyph({ e, active }: { e: Entry; active: boolean }) {
 }
 
 function Row({ e, align, focus, setFocus, width = 280 }: { e: Entry; align: "left" | "right"; focus: number | null; setFocus: (id: number | null) => void; width?: number }) {
-  const cfg = useConfig();
-  const b = resolveBindings(cfg.bindings)[e.id];
+  const bindings = useConfigValue((c) => c.bindings);
+  const b = resolveBindings(bindings)[e.id];
   const custom = !sameBinding(b, DEFAULT_BINDINGS[e.id]);
   const active = focus === e.id;
   const FocusableAny = Focusable as any;
@@ -183,7 +185,7 @@ function Row({ e, align, focus, setFocus, width = 280 }: { e: Entry; align: "lef
 
 const Group = ({ title, children, left, width = 240 }: { title: string; children: any; left: number; width?: number }) => (
   <div style={{ position: "absolute", left, top: 330, width }}>
-    <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: 1, color: "#8a93a6", marginBottom: 6 }}>{title}</div>
+    <ColumnLabel>{title}</ColumnLabel>
     <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>{children}</div>
   </div>
 );
@@ -272,7 +274,7 @@ export function ButtonsEditorPage() {
 export function ButtonsSettings() {
   return (
     <PanelSection title={t("settings.buttons")}>
-      <div style={{ padding: "4px 16px 12px", opacity: 0.75, fontSize: 13 }}>{t("btn.intro")}</div>
+      <HintText pad="4px 16px 12px">{t("btn.intro")}</HintText>
       <PanelSectionRow>
         <ButtonItem layout="below" onClick={() => Navigation.Navigate(BUTTONS_ROUTE)}>
           {t("btn.open")}

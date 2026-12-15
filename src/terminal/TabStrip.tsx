@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { getTerminals } from "../backend";
 import { currentConfig } from "../config";
 import { t } from "../i18n";
+import { OverlayCard } from "../ui/OverlayCard";
+import { color, fontSize } from "../ui/tokens";
 import { SETTINGS_TAB } from "./tabs";
 
 /** Small pill listing the tabs with the current one highlighted; shown briefly after switching. */
@@ -26,11 +28,8 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
   const plus = currentConfig().newTerminalOnRight;
   if (!visible || tabs.length + (plus ? 1 : 0) < 2) return null;
   return (
-    <div
+    <OverlayCard
       style={{
-        position: "absolute",
-        zIndex: 8000,
-        pointerEvents: "none",
         top: 12,
         left: "50%",
         transform: "translateX(-50%)",
@@ -38,9 +37,7 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
         display: "flex",
         gap: 6,
         padding: "6px 8px",
-        borderRadius: 10,
-        background: "rgba(20,24,32,0.88)",
-        fontSize: 13,
+        fontSize: fontSize.small,
       }}
     >
       {tabs.map((x) => (
@@ -49,9 +46,9 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
           style={{
             padding: "3px 10px",
             borderRadius: 6,
-            color: "#fff",
+            color: color.text,
             opacity: x.key === current ? 1 : 0.55,
-            background: x.key === current ? "#1a9fff" : "transparent",
+            background: x.key === current ? color.accent : "transparent",
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
@@ -61,7 +58,7 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
           {x.label}
         </div>
       ))}
-      {plus && <div style={{ padding: "3px 10px", borderRadius: 6, color: "#fff", opacity: 0.55 }}>+</div>}
-    </div>
+      {plus && <div style={{ padding: "3px 10px", borderRadius: 6, color: color.text, opacity: 0.55 }}>+</div>}
+    </OverlayCard>
   );
 }
