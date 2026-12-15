@@ -13,6 +13,15 @@ export function PlusIcon({ size = 22, style }: { size?: number | string; style?:
   );
 }
 
+export function RestartIcon({ size = 22, style }: { size?: number | string; style?: CSSProperties }) {
+  return (
+    <svg {...base(size)} style={{ flex: "none", ...style }}>
+      <path d="M1 4v6h6" />
+      <path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10" />
+    </svg>
+  );
+}
+
 export function GearIcon({ size = 22, style }: { size?: number | string; style?: CSSProperties }) {
   return (
     <svg {...base(size)} style={{ flex: "none", ...style }}>

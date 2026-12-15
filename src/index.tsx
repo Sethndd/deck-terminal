@@ -5,12 +5,12 @@ import { getTerminals, removeTerminal, TermInfo } from "./backend";
 import { startRawInput, stopRawInput } from "./input/raw";
 import { addTerminal, closeTerminal } from "./terminal/tabs";
 import { loadConfig, setConfigValue } from "./config";
-import { dropSession, disposeAllSessions } from "./terminal/store";
+import { dropSession, disposeAllSessions, restartSession } from "./terminal/store";
 import { BUTTONS_ROUTE, ButtonsEditorPage } from "./settings/ButtonsEditor";
 import { SETTINGS_ROUTE, SettingsPage } from "./settings/Settings";
 import { t as tr } from "./i18n";
 import { ROUTE, TerminalPage } from "./terminal/TerminalPage";
-import { GearIcon, PlusIcon } from "./ui/icons";
+import { GearIcon, PlusIcon, RestartIcon } from "./ui/icons";
 import { radius, space } from "./ui/tokens";
 
 // The two actions share one card: each row is a full-width button with an icon, separated by a thin line.
@@ -39,6 +39,10 @@ function Panel() {
     await closeTerminal(id);
     refresh();
   };
+  const restart = async (id: string) => {
+    await restartSession(id).catch((e) => console.error(e));
+    refresh();
+  };
 
   return (
     <PanelSection title={tr("panel.terminals")}>
@@ -61,6 +65,11 @@ function Panel() {
               {t.title || (t.command ? t.command : tr("panel.shell")) + " " + t.id.slice(0, 4)}
               {t.alive ? "" : " " + tr("panel.exited")}
             </DialogButton>
+            {!t.alive && (
+              <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={() => restart(t.id)} aria-label={tr("panel.restart")}>
+                <RestartIcon />
+              </DialogButton>
+            )}
             <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={() => close(t.id)}>
               ✕
             </DialogButton>

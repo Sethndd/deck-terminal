@@ -9,6 +9,7 @@ const EN = {
   "panel.settings": "Settings",
   "panel.shell": "Shell",
   "panel.exited": "(exited)",
+  "panel.restart": "Restart",
   // settings sidebar
   "settings.title": "Deck Terminal",
   "settings.terminal": "Terminal",
@@ -208,6 +209,7 @@ const ES: Partial<Record<Key, string>> = {
   "panel.settings": "Ajustes",
   "panel.shell": "Shell",
   "panel.exited": "(terminada)",
+  "panel.restart": "Reiniciar",
   "settings.title": "Deck Terminal",
   "settings.terminal": "Terminal",
   "settings.buttons": "Botones",

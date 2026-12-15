@@ -1,7 +1,7 @@
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { addEventListener, removeEventListener } from "@decky/api";
-import { resizeTerminal, sendInput, subscribeTerminal, unsubscribeTerminal } from "../backend";
+import { restartTerminal, resizeTerminal, sendInput, subscribeTerminal, unsubscribeTerminal } from "../backend";
 import { currentConfig, effectiveFont, subscribeConfig } from "../config";
 import { THEMES } from "../themes";
 
@@ -157,6 +157,18 @@ export function applyOptions(s: Session): void {
 
 // Settings changes show up in every open terminal immediately.
 subscribeConfig(() => sessions.forEach(applyOptions));
+
+/** Start an exited terminal's process again (same as pressing A inside its page): clears the screen and marks it alive. */
+export async function restartSession(id: string): Promise<void> {
+  const s = sessions.get(id);
+  if (s) {
+    s.term.reset();
+    s.alive = true;
+    s.exitCode = null;
+    s.listeners.forEach((fn) => fn());
+  }
+  await restartTerminal(id);
+}
 
 export function dropSession(id: string): void {
   const s = sessions.get(id);

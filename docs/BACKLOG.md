@@ -28,7 +28,8 @@ Pending features and improvements, most important first. When a feature ships, d
 6. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes).
 7. Quick commands: richer entry types (multi-line, run in a new terminal); per-slot icons. Known: multi-line text is sent with `term.paste` plus a trailing \r, which a bracketed paste does not treat as Enter.
 8. Settings polish: keyboard-open delay, per-terminal command presets (e.g. "Claude Code" shortcut button). (Reset with confirmation shipped.)
-9. Backend restart/respawn button for an exited terminal in the panel (A restarts it inside the page today).
+9. Panel: a terminal whose title is empty shows its whole command (long commands make a tall row, up to 6 lines). Clamp or
+   shorten it (e.g. first word + id). Also the panel list does not refresh while open (e.g. after a terminal exits).
 10. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).
 11. **Redo `docs/screenshots/` with Steam Deck glyphs.** Refreshed 2026-12-14 for the redesign (Steam's top and bottom bars
     included), but the footer glyphs are Xbox-style: they follow the last controller that sent input, and the virtual pad made
