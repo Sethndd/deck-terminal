@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { getTerminals } from "../backend";
 import { currentConfig } from "../config";
 import { t } from "../i18n";
-import { OverlayCard } from "../ui/OverlayCard";
+import { OverlayCard, OverlayPosition, positionStyle } from "../ui/OverlayCard";
 import { color, fontSize } from "../ui/tokens";
 import { SETTINGS_TAB } from "./tabs";
 
 /** Small pill listing the tabs with the current one highlighted; shown briefly after switching. */
-export function TabStrip({ current, visible }: { current: string; visible: boolean }) {
+export function TabStrip({ current, visible, position }: { current: string; visible: boolean; position: OverlayPosition }) {
   const [tabs, setTabs] = useState<Array<{ key: string; label: string }>>([]);
   useEffect(() => {
     if (!visible) return;
@@ -26,13 +26,11 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
   }, [visible, current]);
 
   const plus = currentConfig().newTerminalOnRight;
-  if (!visible || tabs.length + (plus ? 1 : 0) < 2) return null;
+  if (position === "hidden" || !visible || tabs.length + (plus ? 1 : 0) < 2) return null;
   return (
     <OverlayCard
       style={{
-        top: 12,
-        left: "50%",
-        transform: "translateX(-50%)",
+        ...positionStyle(position),
         maxWidth: 680,
         display: "flex",
         gap: 6,

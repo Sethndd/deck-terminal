@@ -12,19 +12,28 @@ const FONTS = [
   { data: `monospace`, label: t("term.font.mono") },
 ];
 
-const HINT_POSITIONS = [
-  { data: "top-right", label: t("hint.topRight") },
+const TOP_BOTTOM = [
   { data: "top-left", label: t("hint.topLeft") },
+  { data: "top-center", label: t("hint.topCenter") },
+  { data: "top-right", label: t("hint.topRight") },
   { data: "bottom-left", label: t("hint.bottomLeft") },
-  { data: "bottom-right", label: t("hint.bottomRight") },
   { data: "bottom-center", label: t("hint.bottomCenter") },
+  { data: "bottom-right", label: t("hint.bottomRight") },
+];
+// The exit hint is a small pill, so it can also sit on the left or right edge; the tab strip is wide and cannot.
+const HINT_POSITIONS = [
+  ...TOP_BOTTOM.slice(0, 3),
+  { data: "middle-left", label: t("hint.middleLeft") },
+  { data: "middle-right", label: t("hint.middleRight") },
+  ...TOP_BOTTOM.slice(3),
   { data: "hidden", label: t("hint.hidden") },
 ];
+const TAB_POSITIONS = [...TOP_BOTTOM, { data: "hidden", label: t("hint.hidden") }];
 
 /** Keys restored by "reset": every one is written explicitly so the backend's deep merge cannot keep old values. */
 const RESET_KEYS = [
   "fontFamily", "fontFamilyCustom", "fontSize", "lineHeight", "theme", "cursorStyle", "cursorBlink", "scrollback",
-  "scrollLines", "defaultCommand", "holdMs", "repeatDelay", "repeatInterval", "keyboardPosition", "hintPosition",
+  "scrollLines", "defaultCommand", "holdMs", "repeatDelay", "repeatInterval", "keyboardPosition", "hintPosition", "tabStripPosition",
   "insetTop", "insetBottom", "debugButtons", "settingsTab", "newTerminalOnRight",
 ] as const;
 
@@ -156,6 +165,14 @@ export function TerminalSettings() {
             rgOptions={HINT_POSITIONS}
             selectedOption={c.hintPosition}
             onChange={(o) => set({ hintPosition: o.data })}
+          />
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <DropdownItem
+            label={t("term.tabPos")}
+            rgOptions={TAB_POSITIONS}
+            selectedOption={c.tabStripPosition}
+            onChange={(o) => set({ tabStripPosition: o.data })}
           />
         </PanelSectionRow>
         {slider(t("term.insetTop"), "insetTop", 0, 80, 1, " px")}

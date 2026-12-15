@@ -1,17 +1,8 @@
-import type { CSSProperties } from "react";
 import { t } from "../i18n";
-import { OverlayCard } from "../ui/OverlayCard";
+import { OverlayCard, OverlayPosition, positionStyle } from "../ui/OverlayCard";
 import { color, fontSize } from "../ui/tokens";
 
-export type HintPosition = "top-right" | "top-left" | "bottom-left" | "bottom-right" | "bottom-center" | "hidden";
-
-const POS: Record<Exclude<HintPosition, "hidden">, CSSProperties> = {
-  "top-right": { top: 12, right: 12 },
-  "top-left": { top: 12, left: 12 },
-  "bottom-left": { bottom: 12, left: 12 },
-  "bottom-right": { bottom: 12, right: 12 },
-  "bottom-center": { bottom: 12, left: "50%", transform: "translateX(-50%)" },
-};
+export type HintPosition = OverlayPosition;
 
 export const HINT_CSS = `
 @keyframes deck-terminal-hold { from { width: 0 } to { width: 100% } }
@@ -32,7 +23,7 @@ export function ExitHint({ position, visible, holding, holdMs, button }: { posit
         fontSize: fontSize.overlay,
         lineHeight: 1.3,
         maxWidth: 380,
-        ...POS[position],
+        ...positionStyle(position),
       }}
     >
       <div style={{ fontWeight: 600 }}>{holding ? t("hint.exitKeep", { button }) : t("hint.exitHold", { button, time: seconds(holdMs) })}</div>

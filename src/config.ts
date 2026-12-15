@@ -24,6 +24,8 @@ export interface Config {
   repeatInterval: number;
   debugButtons: boolean;
   hintPosition: HintPosition;
+  /** Where the tab strip (shown while switching terminals) sits. */
+  tabStripPosition: HintPosition;
   /** Where Steam's keyboard opens by default; updated whenever X + D-pad picks one. */
   keyboardPosition: "top" | "bottom";
   /** How long a button must be held (ms) to trigger its hold action. Global, not per button. */
@@ -61,6 +63,7 @@ export const DEFAULT_CONFIG: Config = {
   repeatInterval: 33,
   debugButtons: false,
   hintPosition: "top-right",
+  tabStripPosition: "top-center",
   keyboardPosition: "top",
   holdMs: 1000,
   bindings: {},

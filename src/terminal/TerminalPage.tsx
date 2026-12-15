@@ -289,7 +289,7 @@ export function TerminalPage() {
           />
         )}
         {tutorial && <Tutorial />}
-        <TabStrip current={id} visible={overlay === "tabs" && !holding && !tutorial} />
+        <TabStrip current={id} visible={overlay === "tabs" && !holding && !tutorial} position={cfg.tabStripPosition} />
         <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
       </FocusableAny>
       <KeyboardBridge
