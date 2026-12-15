@@ -21,3 +21,42 @@ export function GearIcon({ size = 22, style }: { size?: number | string; style?:
     </svg>
   );
 }
+
+export function TerminalIcon({ size = 22, style }: { size?: number | string; style?: CSSProperties }) {
+  return (
+    <svg {...base(size)} style={{ flex: "none", ...style }}>
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="M6 9l3 3-3 3M12 15h5" />
+    </svg>
+  );
+}
+
+export function GamepadIcon({ size = 22, style }: { size?: number | string; style?: CSSProperties }) {
+  return (
+    <svg {...base(size)} style={{ flex: "none", ...style }}>
+      <rect x="2" y="7" width="20" height="10" rx="5" />
+      <path d="M7 10v4M5 12h4" />
+      <circle cx="16" cy="11" r="0.8" />
+      <circle cx="18.5" cy="13" r="0.8" />
+    </svg>
+  );
+}
+
+export function WheelIcon({ size = 22, style }: { size?: number | string; style?: CSSProperties }) {
+  return (
+    <svg {...base(size)} style={{ flex: "none", ...style }}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v6M12 15v6M3 12h6M15 12h6" />
+    </svg>
+  );
+}
+
+export function HelpIcon({ size = 22, style }: { size?: number | string; style?: CSSProperties }) {
+  return (
+    <svg {...base(size)} style={{ flex: "none", ...style }}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
+    </svg>
+  );
+}

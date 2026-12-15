@@ -147,7 +147,7 @@ function Row({ e, align, focus, setFocus, width = 280 }: { e: Entry; align: "lef
   const text = (
     <span style={{ textAlign: align, minWidth: 0, flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
       <span style={{ fontSize: 15, color: active ? "#fff" : "#e6e9ef" }}>{actionLabel(b?.tap)}</span>
-      {hold && <span style={{ fontSize: 12, opacity: 0.7 }}>{align === "left" ? "  ·  " : "  ·  "}{t("btn.hold")}: {actionLabel(hold)}</span>}
+      {hold && <span style={{ fontSize: 13, opacity: 0.8 }}>{align === "left" ? "  ·  " : "  ·  "}{t("btn.hold")}: {actionLabel(hold)}</span>}
       {custom && <span style={{ color: BLUE }}> •</span>}
     </span>
   );
@@ -252,19 +252,19 @@ export function ButtonsEditorPage() {
           <Row e={e} align={side === "left" ? "right" : "left"} {...rowProps} />
         </div>
       ))}
-      <div style={{ position: "absolute", left: 24, top: 150, width: 270, fontSize: 12, opacity: 0.55, textAlign: "right" }}>{t("lay.rear")}</div>
+      <div style={{ position: "absolute", left: 24, top: 150, width: 270, fontSize: 13, opacity: 0.7, textAlign: "right" }}>{t("lay.rear")}</div>
       <Group title={t("lay.dpad")} left={24}>
         {[UP, RIGHT, DOWN, LEFT].map((e) => <Row key={e.id} e={e} align="left" width={250} {...rowProps} />)}
       </Group>
       <Group title={t("lay.lstick")} left={300}>
         <Row e={L3} align="left" width={250} {...rowProps} />
-        <div style={{ fontSize: 12, opacity: 0.55, padding: "4px 8px", maxWidth: 240 }}>{t("lay.stickDpad")}</div>
+        <div style={{ fontSize: 13, opacity: 0.7, padding: "4px 8px", maxWidth: 240 }}>{t("lay.stickDpad")}</div>
       </Group>
       <Group title={t("lay.rstick")} left={560}>
         <Row e={R3} align="left" width={250} {...rowProps} />
       </Group>
-      <Group title="A, B, X, Y" left={800} width={250}>
-        {[Y, B, X, A].map((e) => <Row key={e.id} e={e} align="left" width={250} {...rowProps} />)}
+      <Group title="A, B, X, Y" left={800} width={440}>
+        {[Y, B, X, A].map((e) => <Row key={e.id} e={e} align="left" width={440} {...rowProps} />)}
       </Group>
     </div>
   );
