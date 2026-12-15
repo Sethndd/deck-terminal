@@ -5,7 +5,7 @@ import { t } from "../i18n";
 import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, canTurnOffWheel, chordName, defaultWheels, keyTokenGroups, moveWheel, newId, newWheel, partitionWheels as partition, presetToChord, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
 import { Btn } from "../input/buttons";
-import { GearIcon } from "../ui/icons";
+import { DragHandleIcon, GearIcon } from "../ui/icons";
 import { GlyphText } from "../ui/Glyph";
 import { Switch } from "../ui/Switch";
 import { HintText, SectionLabel } from "../ui/Text";
@@ -147,7 +147,6 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
 function WheelModal({ wheelId, closeModal }: { wheelId: string; closeModal?: () => void }) {
   const start = latest().find((w) => w.id === wheelId);
   const [name, setName] = useState(start?.name ?? "");
-  const [enabled, setEnabled] = useState(start?.enabled ?? true);
 
   const change = (fn: (list: WheelDef[], i: number) => void) => {
     const list = latest();
@@ -155,13 +154,6 @@ function WheelModal({ wheelId, closeModal }: { wheelId: string; closeModal?: () 
     if (i < 0) return;
     fn(list, i);
     save(list);
-  };
-  const move = (delta: number) => {
-    change((list, i) => {
-      const to = i + delta;
-      if (to >= 0 && to < list.length) [list[i], list[to]] = [list[to], list[i]];
-    });
-    closeModal?.();
   };
 
   return (
@@ -173,18 +165,12 @@ function WheelModal({ wheelId, closeModal }: { wheelId: string; closeModal?: () 
       onOK={() =>
         change((list, i) => {
           list[i].name = name.trim() || list[i].name;
-          // At least one wheel always stays on, otherwise L2 would open nothing.
-          const othersOn = list.some((w, j) => j !== i && w.enabled);
-          list[i].enabled = enabled || !othersOn;
         })
       }
       closeModal={closeModal}
     >
       <TextField label={t("cmd.wheelName")} value={name} onChange={(e) => setName(e.target.value)} />
-      <ToggleField label={t("cmd.wheelEnabled")} description={t("cmd.wheelEnabled.desc")} checked={enabled} onChange={setEnabled} />
       <Focusable style={{ display: "flex", gap: 8, padding: "8px 0" }} flow-children="horizontal">
-        <DialogButton style={actionBtn} onClick={() => move(-1)}>◀ {t("cmd.moveUp")}</DialogButton>
-        <DialogButton style={actionBtn} onClick={() => move(1)}>{t("cmd.moveDown")} ▶</DialogButton>
         <DialogButton
           style={actionBtn}
           onClick={() => {
@@ -235,13 +221,21 @@ function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void 
   const index = wheels.findIndex((w) => w.id === wheelId);
   const wheel = wheels[index];
   const [slot, setSlot] = useState<number | null>(null);
+  // The wheel can disappear while this view is open (deleted from its options): go back to the list.
+  useEffect(() => {
+    if (!wheel) onBack();
+  }, [wheel]);
   if (!wheel) return null;
 
   return (
     <FocusableAny autoFocus onCancelButton={onBack} onCancelActionDescription={t("cmd.back")}>
-      <div style={{ padding: "8px 16px" }}>
+      <Focusable style={{ display: "flex", gap: 8, padding: "8px 16px" }} flow-children="horizontal">
         <DialogButton style={{ ...rowStyle(false), width: "auto", display: "inline-flex" }} onClick={onBack}>◀ {t("cmd.back")}</DialogButton>
-      </div>
+        <DialogButton style={{ ...rowStyle(false), width: "auto", display: "inline-flex" }} onClick={() => showModal(<WheelModal wheelId={wheelId} />)}>
+          <GearIcon size={20} />
+          {t("cmd.wheelOptions")}
+        </DialogButton>
+      </Focusable>
       <div style={{ display: "flex", gap: 16, alignItems: "flex-start", padding: "0 8px" }}>
         {/* The wheel as it will look in the terminal: the slot of the focused row lights up. */}
         <div style={{ flex: "none", width: 330 }}>
@@ -402,7 +396,7 @@ export function CommandsSettings() {
                 style={{ marginBottom: 4, borderRadius: 8, opacity: on ? 1 : 0.55, outline: moving === w.id ? `2px dashed ${color.accent}` : "none" }}
               >
                 <FocusableAny
-                  style={{ display: "flex", gap: 2, alignItems: "stretch", borderRadius: 8, overflow: "hidden" }}
+                  style={{ display: "flex", gap: 0, alignItems: "stretch", borderRadius: 8, overflow: "hidden" }}
                   flow-children="horizontal"
                   navRef={navRef}
                   onButtonDown={(evt: any) => {
@@ -423,15 +417,6 @@ export function CommandsSettings() {
                   }}
                   {...(picked ? { onCancelButton: cancel } : {})}
                 >
-                  <div
-                    onPointerDown={(e) => gripDown(e, w.id)}
-                    onPointerMove={gripMove}
-                    onPointerUp={commit}
-                    onPointerCancel={cancel}
-                    style={{ flex: "none", width: 34, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, letterSpacing: -3, color: "rgba(255,255,255,0.6)", background: color.control, touchAction: "none", cursor: "grab" }}
-                  >
-                    ⋮⋮
-                  </div>
                   <DialogButton style={{ ...rowStyle(false), flex: 1, minWidth: 0, borderRadius: 0 }} onClick={act(() => setEditing(w.id))}>
                     <b style={{ width: 28, color: color.accent }}>{number}</b>
                     <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -445,13 +430,16 @@ export function CommandsSettings() {
                   <DialogButton style={{ ...rowStyle(false), width: 76, minWidth: 0, flex: "none", padding: 0, justifyContent: "center", borderRadius: 0 }} onClick={act(() => toggle(w.id))}>
                     <Switch on={on} />
                   </DialogButton>
-                  <DialogButton
-                    style={{ ...rowStyle(false), width: 64, minWidth: 0, flex: "none", padding: 0, justifyContent: "center", borderRadius: 0 }}
-                    onClick={act(() => showModal(<WheelModal wheelId={w.id} />))}
-                    aria-label={t("cmd.wheelOptions")}
+                  {/* Drag handle (touch): the usual three bars at the end of the row. The gamepad reorders with Y. */}
+                  <div
+                    onPointerDown={(e) => gripDown(e, w.id)}
+                    onPointerMove={gripMove}
+                    onPointerUp={commit}
+                    onPointerCancel={cancel}
+                    style={{ flex: "none", width: 56, display: "flex", alignItems: "center", justifyContent: "center", color: "rgba(255,255,255,0.65)", background: color.control, touchAction: "none", cursor: "grab" }}
                   >
-                    <GearIcon size={24} />
-                  </DialogButton>
+                    <DragHandleIcon size={24} />
+                  </div>
                 </FocusableAny>
               </div>
             </Fragment>

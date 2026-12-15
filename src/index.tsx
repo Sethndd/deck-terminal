@@ -18,7 +18,7 @@ import { HintText } from "./ui/Text";
 import { color, radius, space } from "./ui/tokens";
 
 // The two actions share one card: each row is a full-width button with an icon, separated by a thin line.
-const groupStyle = { display: "flex", flexDirection: "column", gap: 2, borderRadius: radius.md, overflow: "hidden", background: "rgba(0,0,0,0.3)" } as const;
+const groupStyle = { display: "flex", flexDirection: "column", gap: 2, marginBottom: space.md, borderRadius: radius.md, overflow: "hidden", background: "rgba(0,0,0,0.3)" } as const;
 const actionStyle = { display: "flex", alignItems: "center", justifyContent: "flex-start", gap: space.md, width: "100%", height: 48, padding: `0 ${space.lg}px`, borderRadius: 0 } as const;
 
 const openSettings = () => {

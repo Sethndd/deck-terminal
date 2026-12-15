@@ -13,6 +13,15 @@ export function PlusIcon({ size = 22, style }: { size?: number | string; style?:
   );
 }
 
+/** The usual "drag to reorder" handle: three horizontal bars. */
+export function DragHandleIcon({ size = 22, style }: { size?: number | string; style?: CSSProperties }) {
+  return (
+    <svg {...base(size)} style={{ flex: "none", ...style }}>
+      <path d="M4 8h16M4 12h16M4 16h16" />
+    </svg>
+  );
+}
+
 export function RestartIcon({ size = 22, style }: { size?: number | string; style?: CSSProperties }) {
   return (
     <svg {...base(size)} style={{ flex: "none", ...style }}>
