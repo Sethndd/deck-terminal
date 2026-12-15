@@ -30,9 +30,5 @@ Pending features and improvements, most important first. When a feature ships, d
 9. Panel: a terminal whose title is empty shows its whole command (long commands make a tall row, up to 6 lines). Clamp or
    shorten it (e.g. first word + id). Also the panel list does not refresh while open (e.g. after a terminal exits).
 10. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).
-11. **Redo `docs/screenshots/` with Steam Deck glyphs.** Refreshed 2026-12-14 for the redesign (Steam's top and bottom bars
-    included), but the footer glyphs are Xbox-style: they follow the last controller that sent input, and the virtual pad made
-    them Xbox. Press any real Deck button right before each capture to get Deck glyphs. The terminal and wheel shots use
-    the top/bottom margin settings (48 px) so Steam's bars stay visible; reset them afterwards.
 14. `scripts/install.sh` warns that `plugin.json` differs and cannot be copied without sudo (pre-existing; needs a decision).
 15. Verify with a real finger: touch drag of the wheel handle (only exercised with synthetic pointer events).
