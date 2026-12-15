@@ -1,4 +1,4 @@
-import { ButtonItem, DropdownItem, PanelSection, PanelSectionRow, SliderField, TextField, ToggleField } from "@decky/ui";
+import { ButtonItem, ConfirmModal, DropdownItem, PanelSection, PanelSectionRow, SliderField, TextField, ToggleField, showModal } from "@decky/ui";
 import { DEFAULT_CONFIG, setConfigValue } from "../config";
 import { t } from "../i18n";
 import { THEMES, ThemeName } from "../themes";
@@ -47,6 +47,18 @@ export function TerminalSettings() {
       />
     </PanelSectionRow>
   );
+
+  const resetAll = () =>
+    showModal(
+      <ConfirmModal
+        strTitle={t("term.reset")}
+        strDescription={t("term.resetConfirm")}
+        strOKButtonText={t("term.reset")}
+        strCancelButtonText={t("cmd.cancel")}
+        bDestructiveWarning
+        onOK={() => set(Object.fromEntries(RESET_KEYS.map((k) => [k, DEFAULT_CONFIG[k]])) as never)}
+      />,
+    );
 
   return (
     <>
@@ -102,21 +114,7 @@ export function TerminalSettings() {
         </PanelSectionRow>
       </PanelSection>
 
-      <PanelSection title={t("term.behavior")}>
-        <PanelSectionRow>
-          <TextField
-            label={t("term.defaultCommand")}
-            description={t("term.defaultCommand.desc")}
-            value={c.defaultCommand}
-            onChange={(e) => set({ defaultCommand: e.target.value })}
-          />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <ToggleField label={t("term.settingsTab")} description={t("term.settingsTab.desc")} checked={c.settingsTab} onChange={(v) => set({ settingsTab: v })} />
-        </PanelSectionRow>
-        <PanelSectionRow>
-          <ToggleField label={t("term.newOnRight")} description={t("term.newOnRight.desc")} checked={c.newTerminalOnRight} onChange={(v) => set({ newTerminalOnRight: v })} />
-        </PanelSectionRow>
+      <PanelSection title={t("term.input")}>
         {slider(t("term.holdTime"), "holdMs", 300, 2500, 100, ` ${t("ms")}`, t("term.holdTime.desc"))}
         {slider(t("term.repeatDelay"), "repeatDelay", 100, 1000, 50, ` ${t("ms")}`)}
         {slider(t("term.repeatInterval"), "repeatInterval", 10, 200, 5, ` ${t("ms")}`)}
@@ -131,6 +129,23 @@ export function TerminalSettings() {
             selectedOption={c.keyboardPosition}
             onChange={(o) => set({ keyboardPosition: o.data })}
           />
+        </PanelSectionRow>
+      </PanelSection>
+
+      <PanelSection title={t("term.terminals")}>
+        <PanelSectionRow>
+          <TextField
+            label={t("term.defaultCommand")}
+            description={t("term.defaultCommand.desc")}
+            value={c.defaultCommand}
+            onChange={(e) => set({ defaultCommand: e.target.value })}
+          />
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <ToggleField label={t("term.settingsTab")} description={t("term.settingsTab.desc")} checked={c.settingsTab} onChange={(v) => set({ settingsTab: v })} />
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <ToggleField label={t("term.newOnRight")} description={t("term.newOnRight.desc")} checked={c.newTerminalOnRight} onChange={(v) => set({ newTerminalOnRight: v })} />
         </PanelSectionRow>
       </PanelSection>
 
@@ -149,7 +164,7 @@ export function TerminalSettings() {
           <ToggleField label={t("term.debug")} description={t("term.debug.desc")} checked={c.debugButtons} onChange={(v) => set({ debugButtons: v })} />
         </PanelSectionRow>
         <PanelSectionRow>
-          <ButtonItem layout="below" onClick={() => set(Object.fromEntries(RESET_KEYS.map((k) => [k, DEFAULT_CONFIG[k]])) as never)}>
+          <ButtonItem layout="below" onClick={resetAll}>
             {t("term.reset")}
           </ButtonItem>
         </PanelSectionRow>
