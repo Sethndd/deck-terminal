@@ -35,6 +35,20 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   `?1049h/l` (and mouse modes) and prepend them to the replay. Dev gotcha: after a UI reload `__deckTerminal.sessions` is empty
   until a page opens a terminal; never navigate by `sessions.keys().pop()` (it created a ghost `undefined` session once).
 
+## Settings UI behaviour (2026-12-14, redesign work)
+- A row-level `Focusable` `onButtonDown` receives Y (`Btn.Y`) and the D-pad; calling `preventDefault` + `stopPropagation` on D-pad
+  Up/Down there keeps the focus on the row (used by the wheel reorder mode). `onCancelButton` replaces B's default for the whole
+  subtree, so pass it only while a mode is active (picked-up wheel); otherwise B no longer leaves the page.
+- A focused node that changes position in its list (re-sorted rows) loses the gamepad focus (the footer drops "A SELECT"). Call
+  `navRef.current.TakeFocus()` after the move; `ButtonsEditor` and the wheel list do.
+- DialogButton `onClick` runs on A even when a parent handles the same press: bubbling goes child to parent, so a parent cannot
+  pre-empt it. To make A mean something else in a mode, branch inside the child's `onClick`.
+- Quick Access always opens on Quick Settings (gear), not on the last tab. To reach the plugin with the pad: Guide+A, Down x4,
+  Right, Down (Deck Terminal entry), A. Each step is a toggle or slider elsewhere: take a screenshot before pressing A.
+- Synthetic `PointerEvent`s dispatched with `scripts/cdp.sh` in the default target ("Steam Big Picture Mode", where the page
+  lives) reach React handlers; `setPointerCapture` throws for a synthetic pointer id, so guard it.
+- After a Steam UI reload the page lands on the library, not on the route that was open.
+
 ## Debug cheatsheet
 - Page state: `scripts/cdp.sh '(()=>{const s=[...__deckTerminal.sessions.values()].pop(); return {x:s.term.buffer.active.cursorX,rows:s.term.rows}})()' SharedJSContext`
 - Recent button events: `__deckTerminal.trace` (ring buffer, SharedJSContext); verbose logs: `__deckTerminal.debug=true` + `scripts/cdp-log.mjs`.
