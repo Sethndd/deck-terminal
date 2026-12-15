@@ -22,6 +22,9 @@ Pending features and improvements, most important first. When a feature ships, d
    currently typed in the shell as an entry; wheel import/export; context-aware default wheel (by the terminal title).
 3. **Public release (outside the Decky store).** Packaging (`scripts/package.sh`), README install section and metadata are done. Screenshots are in `docs/screenshots/`. Left: a plugin image, confirm the MIT license, make the repo public and attach the ZIP to a GitHub release. The official store
    is closed to us: its policy rejects plugins written mostly with generative AI.
+   Status 2026-12-14: README feature list brought up to date; `release/deck-terminal-v0.1.0.zip` rebuilt from the current code and
+   checked (valid, one top folder, dist identical to the build, no secrets). The version is still 0.1.0 although a lot changed:
+   decide the number (e.g. 0.2.0) before tagging. Verify the ZIP installs through Decky's Manual Plugin Install on the Deck.
 4. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), exit hint pill visually, wheel diagonals with a real stick,
    bars covered on every entry (5 tries), `tput cols; tput lines` vs visible grid.
