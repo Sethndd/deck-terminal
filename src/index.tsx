@@ -1,5 +1,5 @@
 import { definePlugin, routerHook } from "@decky/api";
-import { DialogButton, Focusable, ButtonItem, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
+import { DialogButton, Focusable, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { getTerminals, removeTerminal, TermInfo } from "./backend";
 import { startRawInput, stopRawInput } from "./input/raw";
@@ -10,6 +10,17 @@ import { BUTTONS_ROUTE, ButtonsEditorPage } from "./settings/ButtonsEditor";
 import { SETTINGS_ROUTE, SettingsPage } from "./settings/Settings";
 import { t as tr } from "./i18n";
 import { ROUTE, TerminalPage } from "./terminal/TerminalPage";
+import { GearIcon, PlusIcon } from "./ui/icons";
+import { radius, space } from "./ui/tokens";
+
+// The two actions share one card: each row is a full-width button with an icon, separated by a thin line.
+const groupStyle = { display: "flex", flexDirection: "column", gap: 2, borderRadius: radius.md, overflow: "hidden", background: "rgba(0,0,0,0.3)" } as const;
+const actionStyle = { display: "flex", alignItems: "center", justifyContent: "flex-start", gap: space.md, width: "100%", height: 48, padding: `0 ${space.lg}px`, borderRadius: 0 } as const;
+
+const openSettings = () => {
+  Navigation.CloseSideMenus();
+  Navigation.Navigate(SETTINGS_ROUTE);
+};
 
 const open = (id: string) => {
   Navigation.CloseSideMenus();
@@ -32,20 +43,16 @@ function Panel() {
   return (
     <PanelSection title={tr("panel.terminals")}>
       <PanelSectionRow>
-        <ButtonItem layout="below" onClick={add}>
-          {tr("panel.add")}
-        </ButtonItem>
-      </PanelSectionRow>
-      <PanelSectionRow>
-        <ButtonItem
-          layout="below"
-          onClick={() => {
-            Navigation.CloseSideMenus();
-            Navigation.Navigate(SETTINGS_ROUTE);
-          }}
-        >
-          {tr("panel.settings")}
-        </ButtonItem>
+        <Focusable style={groupStyle} flow-children="vertical">
+          <DialogButton style={actionStyle} onClick={add}>
+            <PlusIcon />
+            {tr("panel.add")}
+          </DialogButton>
+          <DialogButton style={actionStyle} onClick={openSettings}>
+            <GearIcon />
+            {tr("panel.settings")}
+          </DialogButton>
+        </Focusable>
       </PanelSectionRow>
       {terms.map((t) => (
         <PanelSectionRow key={t.id}>
