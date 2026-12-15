@@ -3,20 +3,16 @@
 Pending features and improvements, most important first. When a feature ships, delete its entry in the same commit
 (history lives in `git log`). Mark an entry *(in progress)* while someone is working on it.
 
-1. **Redesign the UX** *(mostly shipped)*. Shipped: shared tokens/components (`src/ui/`), panel card with icons, Settings > Terminal
-   regrouped (reset asks to confirm), Settings sidebar icons, wheel list (one-unit rows with switch + gear, touch drag, Y reorder),
-   overlays at 14-16 px with configurable positions and never shown together, ~30 more bindable actions (line editing,
-   Insert/Delete, F1-F12, Shift modifier), Help in titled sections, wider A/B/X/Y column in the buttons editor. Left: a full
-   dialog-style action picker (today a grouped dropdown).
-
 2. **Quick commands rework** *(in progress)*. Done: cohesive default wheels (Claude Code, Shell, Keys), wheels as named units
    (on/off, reorder, duplicate, delete), Enter behavior as a setting plus a per-entry override, X = the opposite once, and key
    chords (Ctrl/Alt/Shift + any key) built in the entry editor with toggles and a key dropdown.
    Keys can now also be typed inside a text entry: `git status{enter}`, `{esc}:wq{enter}`, `{ctrl+z}`, `{alt+b}`, `{f5}`, `{up}`
    (named keys work alone; a letter/digit needs a modifier; any other braces stay text). Parser and tests in `quickCommands.ts` /
-   `tests/redesign.test.ts`; **not yet tried on the Deck** (editor hint text and the wheel send). Still open: the chord builder
-   dialog (3 toggles plus a ~75-item dropdown) could be replaced by this syntax or by recording a key from the Steam keyboard
-   (unverified: does its Ctrl emit a real modifier?). Note: with "Press Enter after text commands" on, `...{enter}` sends two
+   `tests/redesign.test.ts`; **not yet tried on the Deck** (editor hint text, the wheel send and the new "insert a key" list
+   under the text field, which appends a `{token}` so no braces are typed with the Steam keyboard; 80 tokens, all unit-tested).
+   The separate chord entry type and its builder stay: converting stored chords to text would make X (held while releasing the
+   wheel) add an Enter to them and change the wheel's centre label ("insert only" instead of "send key"); doing it needs a
+   per-entry "never submit, ignore X" flag. Recording a key from the Steam keyboard was dropped (unverified Ctrl). Note: with "Press Enter after text commands" on, `...{enter}` sends two
    Enters; set that entry's Enter to "never".
    Left: create/edit entries from the wheel itself with Y and the Steam keyboard (no trip to Settings); optionally save the text
    currently typed in the shell as an entry; wheel import/export; context-aware default wheel (by the terminal title).

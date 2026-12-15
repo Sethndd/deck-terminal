@@ -199,6 +199,24 @@ export function parseKeyToken(inner: string): { key: string; ctrl?: boolean; alt
   return { key, ...(mods.has("ctrl") && { ctrl: true }), ...(mods.has("alt") && { alt: true }), ...(mods.has("shift") && { shift: true }) };
 }
 
+/** Tokens offered by the editor's "insert a key" list: [token, label] pairs in groups (titles are i18n keys). */
+export function keyTokenGroups(): Array<{ title: "group.Keys" | "group.Function" | "cmd.insert.ctrl" | "cmd.insert.alt"; items: Array<[string, string]> }> {
+  const letters = "abcdefghijklmnopqrstuvwxyz".split("");
+  return [
+    {
+      title: "group.Keys",
+      items: [
+        ["{enter}", "Enter"], ["{esc}", "Esc"], ["{tab}", "Tab"], ["{space}", "Space"], ["{backspace}", "Backspace"], ["{delete}", "Delete"],
+        ["{up}", "↑"], ["{down}", "↓"], ["{left}", "←"], ["{right}", "→"], ["{home}", "Home"], ["{end}", "End"],
+        ["{pgup}", "Page Up"], ["{pgdn}", "Page Down"], ["{insert}", "Insert"], ["{escesc}", "Esc Esc"],
+      ],
+    },
+    { title: "group.Function", items: Array.from({ length: 12 }, (_, i): [string, string] => [`{f${i + 1}}`, `F${i + 1}`]) },
+    { title: "cmd.insert.ctrl", items: letters.map((l): [string, string] => [`{ctrl+${l}}`, `Ctrl+${l.toUpperCase()}`]) },
+    { title: "cmd.insert.alt", items: letters.map((l): [string, string] => [`{alt+${l}}`, `Alt+${l.toUpperCase()}`]) },
+  ];
+}
+
 /** Whether a text entry contains at least one key token. */
 export const hasKeyTokens = (text: string): boolean => [...text.matchAll(TOKEN)].some((m) => parseKeyToken(m[1]) !== undefined);
 

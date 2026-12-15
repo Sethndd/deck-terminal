@@ -2,7 +2,7 @@ import { ConfirmModal, DialogButton, DropdownItem, Focusable, TextField, ToggleF
 import { Fragment, useEffect, useRef, useState } from "react";
 import { currentConfig, setConfigValue } from "../config";
 import { t } from "../i18n";
-import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, canTurnOffWheel, chordName, defaultWheels, moveWheel, newId, newWheel, partitionWheels as partition, presetToChord, submits } from "../quickCommands";
+import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, canTurnOffWheel, chordName, defaultWheels, keyTokenGroups, moveWheel, newId, newWheel, partitionWheels as partition, presetToChord, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
 import { Btn } from "../input/buttons";
 import { GearIcon } from "../ui/icons";
@@ -103,6 +103,14 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
       {entry.kind === "text" ? (
         <>
           <TextField label={t("cmd.text")} description={t("cmd.text.desc")} value={entry.text} onChange={(e) => setEntry({ ...entry, text: e.target.value })} />
+          {/* Picking a key appends its {token} to the text: no braces to type with the Steam keyboard. */}
+          <DropdownItem
+            label={t("cmd.insertKey")}
+            strDefaultLabel="…"
+            rgOptions={keyTokenGroups().map((g) => ({ label: t(g.title), options: g.items.map(([token, label]) => ({ data: token, label })) }))}
+            selectedOption={undefined as never}
+            onChange={(o) => setEntry({ ...entry, text: entry.text + o.data })}
+          />
           <DropdownItem
             label={t("cmd.submit")}
             description={t("cmd.submit.desc")}

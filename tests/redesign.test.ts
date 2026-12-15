@@ -4,7 +4,7 @@ import { ACTIONS, ACTION_BY_ID } from "../src/actions";
 import { DEFAULT_BINDINGS, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
-import { WheelDef, canTurnOffWheel, chordBytes, expandKeyTokens, hasKeyTokens, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
+import { WheelDef, canTurnOffWheel, chordBytes, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
 
@@ -129,6 +129,21 @@ check("payload with tokens, no submit", payloadFor(txt("a{tab}", false), false, 
 check("payload with tokens, submit", payloadFor(txt("a{tab}", true), false, false) === "a\t\r");
 check("payload follows the global default", payloadFor(txt("ls"), false, true) === "ls\r" && payloadFor(txt("ls"), false, false) === "ls");
 check("payload X flips the default once", payloadFor(txt("ls"), true, true) === "ls");
+
+// ---- the editor's "insert a key" list ----------------------------------------------------------------------
+const groups = keyTokenGroups();
+check("insert-key groups", groups.length === 4 && json(groups.map((g) => g.title)) === json(["group.Keys", "group.Function", "cmd.insert.ctrl", "cmd.insert.alt"]), json(groups.map((g) => g.title)));
+for (const g of groups) check(`group title ${g.title} translated`, !t(g.title).includes("."), t(g.title));
+const allTokens = groups.flatMap((g) => g.items);
+check("insert-key tokens are unique", new Set(allTokens.map(([tok]) => tok)).size === allTokens.length);
+let badTok = allTokens.filter(([tok]) => !hasKeyTokens(tok) || expandKeyTokens(tok) === tok || expandKeyTokens(tok).length === 0).map(([tok]) => tok);
+check("every offered token is a valid key", badTok.length === 0, json(badTok));
+check("labels are not empty", allTokens.every(([, label]) => label.length > 0));
+const letters = "abcdefghijklmnopqrstuvwxyz".split("");
+check("Ctrl+letter tokens send control characters", letters.every((l) => expandKeyTokens(`{ctrl+${l}}`) === String.fromCharCode(l.charCodeAt(0) - 96)));
+check("Alt+letter tokens send ESC + letter", letters.every((l) => expandKeyTokens(`{alt+${l}}`) === "\x1b" + l));
+check("F1-F12 tokens match the chord builder", Array.from({ length: 12 }, (_, i) => i + 1).every((n) => expandKeyTokens(`{f${n}}`) === chordBytes({ key: `F${n}` })));
+check("token list has 16 + 12 + 26 + 26 entries", allTokens.length === 80, String(allTokens.length));
 
 console.log(fail ? `${fail} FAILED` : "ALL PASSED");
 process.exit(fail ? 1 : 0);
