@@ -149,6 +149,22 @@ export function wheelsFromLegacy(list: QuickCommand[]): WheelDef[] {
 /** The wheels L1/R1 flip between, in order. */
 export const activeWheels = (wheels: WheelDef[]): WheelDef[] => wheels.filter((w) => w.enabled);
 
+/** Wheels that are on first (in L1/R1 order), then the ones that are off; stable inside each block. */
+export const partitionWheels = (list: WheelDef[]): WheelDef[] => [...list.filter((w) => w.enabled), ...list.filter((w) => !w.enabled)];
+
+/** At least one wheel always stays on, otherwise L2 would open nothing: turning the last one off is not allowed. */
+export const canTurnOffWheel = (list: WheelDef[], id: string): boolean => list.some((w) => w.id !== id && w.enabled);
+
+/** A copy of `list` with wheel `id` moved to index `to`; unchanged when the move is invalid or crosses the on/off boundary. */
+export function moveWheel(list: WheelDef[], id: string, to: number): WheelDef[] {
+  const out = [...list];
+  const from = out.findIndex((w) => w.id === id);
+  if (from < 0 || to < 0 || to >= out.length || to === from || out[from].enabled !== out[to].enabled) return list;
+  const [w] = out.splice(from, 1);
+  out.splice(to, 0, w);
+  return out;
+}
+
 /**
  * Whether an entry is followed by Enter. Text entries use their own `submit` or else the global default;
  * `flip` (X held while releasing the wheel) does the opposite once.

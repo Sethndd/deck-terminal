@@ -1,0 +1,103 @@
+// Logic checks for the redesign work: action table, guide sections, overlay positions, wheel ordering.
+// Run: podman run --rm -v "$PWD":/src:Z -w /src docker.io/library/node:lts npx --yes tsx tests/redesign.test.ts
+import { ACTIONS, ACTION_BY_ID } from "../src/actions";
+import { DEFAULT_BINDINGS, resolveBindings } from "../src/bindings";
+import { Btn } from "../src/input/buttons";
+import { t, Key } from "../src/i18n";
+import { WheelDef, canTurnOffWheel, chordBytes, moveWheel, newWheel, partitionWheels } from "../src/quickCommands";
+import { tutorialLines, tutorialSections } from "../src/tutorial";
+import { positionStyle } from "../src/ui/OverlayCard";
+
+let fail = 0;
+const check = (name: string, cond: boolean, detail = "") => {
+  if (!cond) fail++;
+  console.log(cond ? "ok  " : "FAIL", name, cond ? "" : detail);
+};
+const json = (v: unknown) => JSON.stringify(v);
+
+// ---- action table --------------------------------------------------------------------------------------
+const ids = ACTIONS.map((a) => a.id);
+check("action ids are unique", new Set(ids).size === ids.length, json(ids.filter((id, i) => ids.indexOf(id) !== i)));
+
+const KNOWN_GROUPS = ["Basic", "Editing", "Keys", "Function", "Navigation", "Scroll", "Tools", "Special"];
+for (const a of ACTIONS) check(`group of ${a.id} is known`, KNOWN_GROUPS.includes(a.group), a.group);
+for (const g of KNOWN_GROUPS) {
+  const label = t(`group.${g}` as Key);
+  check(`group label ${g}`, typeof label === "string" && label.length > 0 && !label.includes("{"), label);
+}
+for (const a of ACTIONS) {
+  check(`label of ${a.id}`, typeof a.label === "string" && a.label.length > 0);
+  if (a.seq !== undefined) check(`${a.id} sends bytes`, a.seq.length > 0);
+  if (a.mode === "modifier") check(`${a.id} (modifier) has no byte sequence`, a.seq === undefined);
+}
+
+const BYTES: Record<string, string> = {
+  ctrl_a: "\x01", ctrl_e: "\x05", ctrl_k: "\x0b", ctrl_u: "\x15", ctrl_w: "\x17", ctrl_r: "\x12", ctrl_z: "\x1a",
+  alt_b: "\x1bb", alt_f: "\x1bf", alt_d: "\x1bd", alt_enter: "\x1b\r", insert: "\x1b[2~", delete: "\x1b[3~",
+  f1: "\x1bOP", f2: "\x1bOQ", f3: "\x1bOR", f4: "\x1bOS", f5: "\x1b[15~", f6: "\x1b[17~", f7: "\x1b[18~", f8: "\x1b[19~",
+  f9: "\x1b[20~", f10: "\x1b[21~", f11: "\x1b[23~", f12: "\x1b[24~",
+};
+for (const [id, want] of Object.entries(BYTES)) check(`bytes of ${id}`, ACTION_BY_ID[id]?.seq === want, json(ACTION_BY_ID[id]?.seq) + " want " + json(want));
+
+// The action table and the wheel chord builder must agree on the same keys.
+const SAME: Array<[string, { key: string; ctrl?: boolean; alt?: boolean }]> = [
+  ["ctrl_a", { key: "a", ctrl: true }], ["ctrl_z", { key: "z", ctrl: true }], ["alt_b", { key: "b", alt: true }],
+  ["f1", { key: "F1" }], ["f5", { key: "F5" }], ["f12", { key: "F12" }], ["delete", { key: "Delete" }], ["insert", { key: "Insert" }],
+];
+for (const [id, chord] of SAME) check(`action ${id} = chord builder`, ACTION_BY_ID[id]?.seq === chordBytes(chord), json(chordBytes(chord)));
+
+// ---- guide sections --------------------------------------------------------------------------------------
+const defaults = resolveBindings({});
+const titles = tutorialSections(defaults).map((s) => s.title);
+check("guide sections in order", json(titles) === json(["help.sec.wheel", "help.sec.keyboard", "help.sec.terminals", "help.sec.more"]), json(titles));
+check("flat guide = sections flattened", json(tutorialLines(defaults)) === json(tutorialSections(defaults).flatMap((s) => s.lines)));
+for (const s of tutorialSections(defaults)) check(`section title ${s.title} translated`, !t(s.title).includes("."), t(s.title));
+
+const remapped = resolveBindings({ [Btn.B]: { tap: "escape", hold: "none" }, [Btn.Y]: { tap: "space", hold: "exit" } });
+const terminals = tutorialSections(remapped).find((s) => s.title === "help.sec.terminals");
+check("guide follows a remapped exit button", !!terminals?.lines.some((l) => l.includes("[Y]")) && !terminals?.lines.some((l) => l.includes("[B]: leave") || l.startsWith("Hold [B]")), json(terminals));
+
+const noWheel = resolveBindings({ [Btn.L2]: { tap: "none", hold: "none" } });
+check("no wheel section without a wheel button", !tutorialSections(noWheel).some((s) => s.title === "help.sec.wheel"));
+check("default bindings still have an exit hold", Object.values(DEFAULT_BINDINGS).some((b) => b.hold === "exit"));
+
+// ---- overlay positions -----------------------------------------------------------------------------------
+const corner = (p: "top-left" | "top-right" | "bottom-left" | "bottom-right", want: Record<string, number>) => {
+  const s = positionStyle(p) as Record<string, unknown>;
+  check(`position ${p}`, Object.entries(want).every(([k, v]) => s[k] === v) && s.transform === undefined, json(s));
+};
+corner("top-left", { top: 12, left: 12 });
+corner("top-right", { top: 12, right: 12 });
+corner("bottom-left", { bottom: 12, left: 12 });
+corner("bottom-right", { bottom: 12, right: 12 });
+const tc = positionStyle("top-center") as Record<string, unknown>;
+check("position top-center", tc.top === 12 && tc.left === "50%" && tc.transform === "translateX(-50%)", json(tc));
+const bc = positionStyle("bottom-center") as Record<string, unknown>;
+check("position bottom-center", bc.bottom === 12 && bc.left === "50%" && bc.transform === "translateX(-50%)", json(bc));
+const ml = positionStyle("middle-left") as Record<string, unknown>;
+check("position middle-left", ml.top === "50%" && ml.left === 12 && ml.transform === "translateY(-50%)", json(ml));
+const mr = positionStyle("middle-right") as Record<string, unknown>;
+check("position middle-right", mr.top === "50%" && mr.right === 12 && mr.transform === "translateY(-50%)", json(mr));
+
+// ---- wheel ordering --------------------------------------------------------------------------------------
+const w = (name: string, enabled: boolean): WheelDef => ({ ...newWheel(name), id: name, enabled });
+const names = (l: WheelDef[]) => l.map((x) => x.id).join(",");
+check("partition keeps on-wheels first, stable", names(partitionWheels([w("A", true), w("B", false), w("C", true), w("D", false)])) === "A,C,B,D");
+check("partition of all-on is unchanged", names(partitionWheels([w("A", true), w("B", true)])) === "A,B");
+
+const allOn = [w("A", true), w("B", true), w("C", true)];
+check("can turn off one of several", canTurnOffWheel(allOn, "B"));
+check("cannot turn off the last one", !canTurnOffWheel([w("A", true), w("B", false)], "A"));
+check("can turn off when another is on", canTurnOffWheel([w("A", true), w("B", true), w("C", false)], "A"));
+
+check("move down inside the on block", names(moveWheel(allOn, "A", 1)) === "B,A,C");
+check("move up inside the on block", names(moveWheel(allOn, "C", 0)) === "C,A,B");
+const mixed = [w("A", true), w("B", true), w("C", false)];
+check("cannot cross the on/off boundary", moveWheel(mixed, "B", 2) === mixed);
+check("out of range is ignored", moveWheel(allOn, "A", 3) === allOn && moveWheel(allOn, "A", -1) === allOn);
+check("same position is ignored", moveWheel(allOn, "B", 1) === allOn);
+check("unknown id is ignored", moveWheel(allOn, "Z", 0) === allOn);
+check("move does not mutate the input", names(allOn) === "A,B,C" && (moveWheel(allOn, "A", 2), names(allOn)) === "A,B,C");
+
+console.log(fail ? `${fail} FAILED` : "ALL PASSED");
+process.exit(fail ? 1 : 0);

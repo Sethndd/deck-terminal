@@ -2,7 +2,7 @@ import { ConfirmModal, DialogButton, DropdownItem, Focusable, TextField, ToggleF
 import { Fragment, useEffect, useRef, useState } from "react";
 import { currentConfig, setConfigValue } from "../config";
 import { t } from "../i18n";
-import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, chordName, defaultWheels, newId, newWheel, presetToChord, submits } from "../quickCommands";
+import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, canTurnOffWheel, chordName, defaultWheels, moveWheel, newId, newWheel, partitionWheels as partition, presetToChord, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
 import { Btn } from "../input/buttons";
 import { GearIcon } from "../ui/icons";
@@ -270,9 +270,6 @@ function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void 
   );
 }
 
-/** Wheels that are on first (in L1/R1 order), then the ones that are off; stable inside each block. */
-const partition = (list: WheelDef[]): WheelDef[] => [...list.filter((w) => w.enabled), ...list.filter((w) => !w.enabled)];
-
 const stop = (evt: any) => {
   evt.preventDefault?.();
   evt.stopPropagation?.();
@@ -320,19 +317,15 @@ export function CommandsSettings() {
   };
   /** Move a wheel to position `to`, never across the on/off boundary. */
   const moveTo = (id: string, to: number) => {
-    const list = [...(draft ?? wheels)];
-    const from = list.findIndex((w) => w.id === id);
-    if (from < 0 || to < 0 || to >= list.length || to === from || list[from].enabled !== list[to].enabled) return;
-    const [w] = list.splice(from, 1);
-    list.splice(to, 0, w);
-    setDraft(list);
+    const current = draft ?? wheels;
+    const next = moveWheel(current, id, to);
+    if (next !== current) setDraft(next);
   };
   const toggle = (id: string) => {
     const list = latest();
     const w = list.find((x) => x.id === id);
     if (!w) return;
-    // At least one wheel always stays on, otherwise L2 would open nothing.
-    if (w.enabled && !list.some((x) => x.id !== id && x.enabled)) return;
+    if (w.enabled && !canTurnOffWheel(list, id)) return;
     w.enabled = !w.enabled;
     save(partition(list));
     setRefocus(id);
