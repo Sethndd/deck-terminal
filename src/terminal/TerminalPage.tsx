@@ -9,7 +9,7 @@ import symbolsFont from "../../assets/DeckTerminalSymbols.woff2";
 import { ensureOpen, getSession, nudge, refit } from "./store";
 import { scrollSession, scrollSessionTo } from "./scroll";
 import { TabStrip } from "./TabStrip";
-import { clearActiveTab, goTab, registerPage, setActiveTab, TERMINAL_ROUTE } from "./tabs";
+import { clearActiveTab, goTab, listTabs, registerPage, setActiveTab, TERMINAL_ROUTE } from "./tabs";
 import { Btn } from "../input/buttons";
 import { buttonName, buttonWithHold, resolveBindings } from "../bindings";
 import { placeKeyboard } from "../steam/keyboard";
@@ -29,7 +29,8 @@ export function TerminalPage() {
   const navRef = useRef<any>(null);
   const [, bump] = useState(0);
   const kbApi = useRef<KeyboardApi | null>(null);
-  const [hintVisible, setHintVisible] = useState(true);
+  // Only one of the two top overlays is shown at a time: the tab strip (while switching) or the exit hint (B).
+  const [overlay, setOverlay] = useState<"tabs" | "exit" | null>(null);
   const [holding, setHolding] = useState(false);
   const [wheel, setWheelState] = useState({ open: false, slot: null as number | null, page: 0, insertOnly: false });
   const wheelRef = useRef(wheel);
@@ -42,10 +43,10 @@ export function TerminalPage() {
   tutorialRef.current = tutorial;
   const hintTimer = useRef<number>();
   const pageWin = (): Window => rootRef.current?.ownerDocument.defaultView ?? window;
-  const showHint = (ms: number) => {
-    setHintVisible(true);
+  const showOverlay = (which: "tabs" | "exit", ms: number) => {
+    setOverlay(which);
     pageWin().clearTimeout(hintTimer.current);
-    hintTimer.current = pageWin().setTimeout(() => setHintVisible(false), ms);
+    hintTimer.current = pageWin().setTimeout(() => setOverlay(null), ms);
   };
   const cfg = currentConfig();
   const session = getSession(id);
@@ -79,7 +80,12 @@ export function TerminalPage() {
     // Bundled icon fallback (Nerd Fonts symbols subset). Re-fit once it is ready so cell sizes are measured with it.
     const undoFont = injectStyle(doc, "deck-terminal-font", `@font-face { font-family: 'Deck Terminal Symbols'; src: url(${symbolsFont}) format('woff2'); }`);
     doc.fonts?.load("14px 'Deck Terminal Symbols'").then(() => refit(session)).catch(() => {});
-    showHint(5000);
+    // On entering a terminal (or switching tabs) show the tab strip when there is more than one tab,
+    // otherwise the exit hint.
+    let mounted = true;
+    listTabs()
+      .then((tabs) => mounted && showOverlay(tabs.length + (currentConfig().newTerminalOnRight ? 1 : 0) >= 2 ? "tabs" : "exit", 5000))
+      .catch(() => mounted && showOverlay("exit", 5000));
     area.appendChild(session.host);
     ensureOpen(session);
 
@@ -127,6 +133,7 @@ export function TerminalPage() {
     win.addEventListener("blur", onBlur);
 
     return () => {
+      mounted = false;
       rawReg?.unregister?.();
       unregisterPage();
       clearActiveTab(id);
@@ -204,7 +211,7 @@ export function TerminalPage() {
       scroll: (n) => scrollSession(live.current.session, n),
       scrollTo: (w) => scrollSessionTo(live.current.session, w),
       onHold: setHolding,
-      onTap: () => showHint(3500),
+      onTap: () => showOverlay("exit", 3500),
     });
   }
 
@@ -282,8 +289,8 @@ export function TerminalPage() {
           />
         )}
         {tutorial && <Tutorial />}
-        <TabStrip current={id} visible={hintVisible && !tutorial} />
-        <ExitHint position={cfg.hintPosition} visible={hintVisible && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
+        <TabStrip current={id} visible={overlay === "tabs" && !holding && !tutorial} />
+        <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
       </FocusableAny>
       <KeyboardBridge
         apiRef={kbApi}
