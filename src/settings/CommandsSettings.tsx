@@ -2,7 +2,7 @@ import { ConfirmModal, DialogButton, DropdownItem, Focusable, TextField, ToggleF
 import { useState } from "react";
 import { currentConfig, setConfigValue } from "../config";
 import { t } from "../i18n";
-import { KEY_SEQUENCES, KeyName, QuickCommand, SLOTS, WheelDef, defaultWheels, newId, newWheel, submits } from "../quickCommands";
+import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, chordName, defaultWheels, newId, newWheel, presetToChord, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
 import { useConfig } from "./useConfig";
 
@@ -11,7 +11,7 @@ const FocusableAny = Focusable as any;
 
 const SLOT_NAMES = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const SLOT_OPTIONS = SLOT_NAMES.map((n, i) => ({ data: i, label: n }));
-const KEY_OPTIONS = (Object.keys(KEY_SEQUENCES) as KeyName[]).map((k) => ({ data: k, label: k }));
+const KEY_OPTIONS = CHORD_KEYS.map(([k, label]) => ({ data: k, label }));
 
 type SubmitMode = "default" | "always" | "never";
 const submitMode = (c: QuickCommand): SubmitMode => (c.kind === "text" && c.submit !== undefined ? (c.submit ? "always" : "never") : "default");
@@ -22,6 +22,7 @@ const save = (list: WheelDef[]) => setConfigValue({ wheels: list });
 
 function summary(c: QuickCommand): string {
   if (c.kind === "keys") return `⌨ ${c.keys}`;
+  if (c.kind === "chord") return `⌨ ${chordName(c)}`;
   const enter = submits(c, false, currentConfig().quickCommandsSubmit) ? "⏎" : "";
   return c.text === c.label ? enter : `${c.text}  ${enter}`.trim();
 }
@@ -29,8 +30,18 @@ function summary(c: QuickCommand): string {
 /** Edit, create (empty slot), move or clear one entry of a wheel. */
 function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: number; closeModal?: () => void }) {
   const existing = latest().find((w) => w.id === wheelId)?.slots[index] ?? null;
-  const [entry, setEntry] = useState<QuickCommand>(existing ?? { kind: "text", label: t("cmd.new"), text: "" });
+  // Preset keys open as chords, so every key entry is edited the same way (it is saved as a chord).
+  const initial: QuickCommand = existing?.kind === "keys" ? { kind: "chord", label: existing.label, ...presetToChord(existing.keys) } : existing ?? { kind: "text", label: t("cmd.new"), text: "" };
+  const [entry, setEntry] = useState<QuickCommand>(initial);
   const [pos, setPos] = useState(index);
+
+  /** Change the chord; the label follows it as long as it was not typed by hand. */
+  const setChord = (patch: { key?: string; ctrl?: boolean; alt?: boolean; shift?: boolean }) => {
+    if (entry.kind !== "chord") return;
+    const next = { ...entry, ...patch };
+    const auto = entry.label === chordName(entry) || entry.label === t("cmd.new") || entry.label === "";
+    setEntry({ ...next, label: auto ? chordName(next) : entry.label });
+  };
 
   const withWheel = (fn: (slots: Array<QuickCommand | null>) => void) => {
     const list = latest();
@@ -45,7 +56,7 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
       strTitle={existing ? t("cmd.edit") : t("cmd.create")}
       strOKButtonText={t("cmd.save")}
       strCancelButtonText={t("cmd.cancel")}
-      strMiddleButtonText={existing ? t("cmd.delete") : undefined}
+      strMiddleButtonText={t("cmd.delete")}
       bDestructiveWarning={false}
       onOK={() =>
         withWheel((slots) => {
@@ -54,12 +65,17 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
           if (pos !== index) slots[index] = other;
         })
       }
-      onMiddleButton={() => {
-        withWheel((slots) => {
-          slots[index] = null;
-        });
-        closeModal?.();
-      }}
+      // The middle button only exists for an entry that is already there (it clears the slot).
+      onMiddleButton={
+        existing
+          ? () => {
+              withWheel((slots) => {
+                slots[index] = null;
+              });
+              closeModal?.();
+            }
+          : undefined
+      }
       closeModal={closeModal}
     >
       <TextField label={t("cmd.label")} value={entry.label} onChange={(e) => setEntry({ ...entry, label: e.target.value })} />
@@ -69,8 +85,14 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
           { data: "text", label: t("cmd.kind.text") },
           { data: "keys", label: t("cmd.kind.keys") },
         ]}
-        selectedOption={entry.kind}
-        onChange={(o) => setEntry(o.data === "keys" ? { kind: "keys", label: entry.label, keys: "ctrl+c" } : { kind: "text", label: entry.label, text: "" })}
+        selectedOption={entry.kind === "text" ? "text" : "keys"}
+        onChange={(o) => {
+          if (o.data === "text") setEntry({ kind: "text", label: entry.label, text: "" });
+          else if (entry.kind === "text") {
+            const chord = { key: "z", ctrl: true };
+            setEntry({ kind: "chord", label: entry.label === t("cmd.new") ? chordName(chord) : entry.label, ...chord });
+          }
+        }}
       />
       {entry.kind === "text" ? (
         <>
@@ -90,9 +112,18 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
             }}
           />
         </>
-      ) : (
-        <DropdownItem label={t("cmd.key")} rgOptions={KEY_OPTIONS} selectedOption={entry.keys} onChange={(o) => setEntry({ ...entry, keys: o.data })} />
-      )}
+      ) : entry.kind === "chord" ? (
+        <>
+          <Focusable style={{ display: "flex", gap: 8, padding: "8px 0" }} flow-children="horizontal">
+            {(["ctrl", "alt", "shift"] as const).map((m) => (
+              <DialogButton key={m} style={modBtn(!!entry[m])} onClick={() => setChord({ [m]: !entry[m] })}>
+                {m === "ctrl" ? "Ctrl" : m === "alt" ? "Alt" : "Shift"}
+              </DialogButton>
+            ))}
+          </Focusable>
+          <DropdownItem label={t("cmd.key")} rgOptions={KEY_OPTIONS} selectedOption={entry.key} onChange={(o) => setChord({ key: o.data })} />
+        </>
+      ) : null}
       <DropdownItem label={t("cmd.slot")} rgOptions={SLOT_OPTIONS} selectedOption={pos} onChange={(o) => setPos(o.data)} />
     </ConfirmModal>
   );
@@ -173,6 +204,11 @@ function WheelModal({ wheelId, closeModal }: { wheelId: string; closeModal?: () 
 }
 
 const actionBtn = { flex: 1, minWidth: 0, minHeight: 40, padding: "0 8px", whiteSpace: "nowrap" as const };
+
+const modBtn = (on: boolean) => ({
+  flex: 1, minWidth: 0, minHeight: 40, padding: "0 8px",
+  background: on ? "#1a9fff" : undefined, color: on ? "#fff" : undefined, fontWeight: on ? 700 : 400,
+});
 
 const rowStyle = (active: boolean) => ({
   display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 38, padding: "4px 12px",

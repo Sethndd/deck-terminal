@@ -46,6 +46,7 @@ read it before touching input, scrolling or page stacking.
   Backend (`main.py`) change: needs `sudo systemctl restart plugin_loader` (ask the user).
 - Tests: `scripts/test-controls.sh` (17 checks, needs Game Mode + vpad; it calls `clearAll()`: do NOT run it while a real session is open), `python3 tests/backend_smoke.py`
   (host, fake `decky`), `scripts/test-kbexit.mjs`, `scripts/test-bstress.sh`.
+  Chord bytes (host, in the node container): `podman run --rm -v ~/src/deck-terminal:/src:Z -w /src docker.io/library/node:lts npx --yes tsx tests/chords.test.ts`.
 - Logs: `journalctl -u plugin_loader`.
 
 ## Working loop in Game Mode

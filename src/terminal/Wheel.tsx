@@ -64,7 +64,7 @@ export function WheelDiagram({
         {sel ? short(sel.label, 16) : (name ? short(name, 16) : t("wheel.choose"))}
       </text>
       <text x={C} y={C + 8} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.7)">
-        {sel ? (sel.kind === "keys" ? t("wheel.sendKey") : submits(sel, insertOnly, currentConfig().quickCommandsSubmit) ? t("wheel.run") : t("wheel.insertOnly")) : (centerHint ?? t("wheel.hint"))}
+        {sel ? (sel.kind !== "text" ? t("wheel.sendKey") : submits(sel, insertOnly, currentConfig().quickCommandsSubmit) ? t("wheel.run") : t("wheel.insertOnly")) : (centerHint ?? t("wheel.hint"))}
       </text>
       {pages > 1 && (
         <text x={C} y={C + 26} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.6)">

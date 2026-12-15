@@ -3,12 +3,16 @@
  * A wheel is a named set of 8 slots; wheels can be turned on/off and reordered, and L1/R1 flip between the
  * wheels that are on, in order.
  */
+import { KeyLike, translateKey } from "./input/keys";
 import { t } from "./i18n";
 
 export type QuickCommand =
   /** `submit`: press Enter after the text. Undefined = follow the global `quickCommandsSubmit` setting. */
   | { kind: "text"; label: string; text: string; submit?: boolean }
-  | { kind: "keys"; label: string; keys: KeyName };
+  /** A fixed preset (the original key list). Kept so existing entries keep working; the editor converts them to chords. */
+  | { kind: "keys"; label: string; keys: KeyName }
+  /** Any key with optional Ctrl/Alt/Shift. `key` is a DOM key name ("z", "Enter", "ArrowUp", "F5") or "EscEsc". */
+  | { kind: "chord"; label: string; key: string; ctrl?: boolean; alt?: boolean; shift?: boolean };
 
 export type KeyName =
   | "shift+tab" | "ctrl+c" | "ctrl+d" | "ctrl+l" | "esc" | "esc esc"
@@ -28,6 +32,53 @@ export const KEY_SEQUENCES: Record<KeyName, string> = {
   tab: "\t",
   enter: "\r",
 };
+
+/** Base keys offered by the chord editor, as [DOM key name, label]. */
+export const CHORD_KEYS: Array<[string, string]> = [
+  ..."abcdefghijklmnopqrstuvwxyz".split("").map((c): [string, string] => [c, c.toUpperCase()]),
+  ..."0123456789".split("").map((c): [string, string] => [c, c]),
+  ...Array.from({ length: 12 }, (_, i): [string, string] => [`F${i + 1}`, `F${i + 1}`]),
+  ["Enter", "Enter"], ["Escape", "Esc"], ["EscEsc", "Esc Esc"], ["Tab", "Tab"], ["Backspace", "Backspace"],
+  ["Delete", "Delete"], ["Insert", "Insert"], [" ", "Space"],
+  ["ArrowUp", "↑"], ["ArrowDown", "↓"], ["ArrowLeft", "←"], ["ArrowRight", "→"],
+  ["Home", "Home"], ["End", "End"], ["PageUp", "PgUp"], ["PageDown", "PgDn"],
+  ..."[]\\/-=;',.`".split("").map((c): [string, string] => [c, c]),
+];
+
+/** "Ctrl+Z", "Alt+B", "Esc Esc"... */
+export function chordName(c: { key: string; ctrl?: boolean; alt?: boolean; shift?: boolean }): string {
+  const base = CHORD_KEYS.find(([k]) => k === c.key)?.[1] ?? c.key;
+  return [c.ctrl && "Ctrl", c.alt && "Alt", c.shift && "Shift", base].filter(Boolean).join("+");
+}
+
+/** The bytes a chord sends. Arrows use the normal (not application) cursor form. */
+export function chordBytes(c: { key: string; ctrl?: boolean; alt?: boolean; shift?: boolean }): string {
+  if (c.key === "EscEsc") return "\x1b\x1b";
+  const isLetter = c.key.length === 1 && c.key.toLowerCase() !== c.key.toUpperCase();
+  const ev: KeyLike = {
+    key: c.shift && isLetter && !c.ctrl ? c.key.toUpperCase() : c.key,
+    ctrlKey: !!c.ctrl, altKey: !!c.alt, shiftKey: !!c.shift, metaKey: false,
+  };
+  return translateKey(ev, false) ?? "";
+}
+
+/** The chord equivalent of a preset key, so the editor can show every key entry the same way. */
+export function presetToChord(k: KeyName): { key: string; ctrl?: boolean; alt?: boolean; shift?: boolean } {
+  switch (k) {
+    case "shift+tab": return { key: "Tab", shift: true };
+    case "ctrl+c": return { key: "c", ctrl: true };
+    case "ctrl+d": return { key: "d", ctrl: true };
+    case "ctrl+l": return { key: "l", ctrl: true };
+    case "esc": return { key: "Escape" };
+    case "esc esc": return { key: "EscEsc" };
+    case "home": return { key: "Home" };
+    case "end": return { key: "End" };
+    case "pgup": return { key: "PageUp" };
+    case "pgdn": return { key: "PageDown" };
+    case "tab": return { key: "Tab" };
+    case "enter": return { key: "Enter" };
+  }
+}
 
 /** Slots per wheel, in order: N, NE, E, SE, S, SW, W, NW. */
 export const SLOTS = 8;
@@ -109,5 +160,6 @@ export function submits(c: QuickCommand, flip: boolean, submitDefault: boolean):
 /** What to send for an entry. */
 export function payloadFor(c: QuickCommand, flip: boolean, submitDefault: boolean): string {
   if (c.kind === "keys") return KEY_SEQUENCES[c.keys] ?? "";
+  if (c.kind === "chord") return chordBytes(c);
   return c.text + (submits(c, flip, submitDefault) ? "\r" : "");
 }

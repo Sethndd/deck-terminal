@@ -1,0 +1,23 @@
+// Byte-level checks for wheel key chords. Run: podman run --rm -v "$PWD":/src:Z -w /src docker.io/library/node:lts npx --yes tsx tests/chords.test.ts
+import { chordBytes, chordName, presetToChord, KEY_SEQUENCES, KeyName } from "../src/quickCommands";
+const esc = (s: string) => JSON.stringify(s);
+let fail = 0;
+const eq = (name: string, got: string, want: string) => { const ok = got === want; if (!ok) fail++; console.log(ok ? "ok  " : "FAIL", name, esc(got), ok ? "" : "want " + esc(want)); };
+eq("Ctrl+Z", chordBytes({ key: "z", ctrl: true }), "\x1a");
+eq("Ctrl+A", chordBytes({ key: "a", ctrl: true }), "\x01");
+eq("Alt+B", chordBytes({ key: "b", alt: true }), "\x1bb");
+eq("Shift+Tab", chordBytes({ key: "Tab", shift: true }), "\x1b[Z");
+eq("F5", chordBytes({ key: "F5" }), "\x1b[15~");
+eq("F1", chordBytes({ key: "F1" }), "\x1bOP");
+eq("Ctrl+Shift+Up", chordBytes({ key: "ArrowUp", ctrl: true, shift: true }), "\x1b[1;6A");
+eq("Up", chordBytes({ key: "ArrowUp" }), "\x1b[A");
+eq("Esc Esc", chordBytes({ key: "EscEsc" }), "\x1b\x1b");
+eq("Shift+a", chordBytes({ key: "a", shift: true }), "A");
+eq("Ctrl+Space", chordBytes({ key: " ", ctrl: true }), "\x00");
+eq("Delete", chordBytes({ key: "Delete" }), "\x1b[3~");
+eq("Ctrl+[", chordBytes({ key: "[", ctrl: true }), "\x1b");
+eq("name Ctrl+Z", chordName({ key: "z", ctrl: true }), "Ctrl+Z");
+eq("name Ctrl+Alt+Shift+Up", chordName({ key: "ArrowUp", ctrl: true, alt: true, shift: true }), "Ctrl+Alt+Shift+↑");
+for (const k of Object.keys(KEY_SEQUENCES) as KeyName[]) eq("preset " + k, chordBytes(presetToChord(k)), KEY_SEQUENCES[k]);
+console.log(fail ? `${fail} FAILED` : "ALL PASSED");
+process.exit(fail ? 1 : 0);

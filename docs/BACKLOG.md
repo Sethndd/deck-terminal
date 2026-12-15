@@ -5,7 +5,11 @@ Pending features and improvements, most important first. When a feature ships, d
 
 1. **Redesign the UX** *(important, scope to define)*. Review the whole flow (panel, tabs, wheel, settings) as one coherent experience.
 2. **Quick commands rework** *(in progress)*. Done: cohesive default wheels (Claude Code, Shell, Keys), wheels as named units
-   (on/off, reorder, duplicate, delete), Enter behavior as a setting plus a per-entry override, X = the opposite once.
+   (on/off, reorder, duplicate, delete), Enter behavior as a setting plus a per-entry override, X = the opposite once, and key
+   chords (Ctrl/Alt/Shift + any key) built in the entry editor with toggles and a key dropdown.
+   **Needs more work:** the chord builder is functional but clunky (3 toggles plus a ~75-item dropdown). Research a better way
+   to define shortcuts, for example recording the next key from the Steam keyboard (unverified: does its Ctrl emit a real
+   modifier?), or typing a syntax such as `{ctrl+z}` inside text entries.
    Left: create/edit entries from the wheel itself with Y and the Steam keyboard (no trip to Settings); optionally save the text
    currently typed in the shell as an entry; wheel import/export; context-aware default wheel (by the terminal title).
 3. **Public release (outside the Decky store).** Packaging (`scripts/package.sh`), README install section and metadata are done. Screenshots are in `docs/screenshots/`. Left: a plugin image, confirm the MIT license, make the repo public and attach the ZIP to a GitHub release. The official store

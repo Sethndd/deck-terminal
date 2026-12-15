@@ -1,5 +1,8 @@
 /** Translate DOM KeyboardEvents into the byte sequences a terminal expects (xterm-style). */
 
+/** The parts of a KeyboardEvent the translation needs (so wheel entries can reuse it without a DOM event). */
+export type KeyLike = Pick<KeyboardEvent, "key" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey">;
+
 const CSI_TILDE: Record<string, number> = { Insert: 2, Delete: 3, PageUp: 5, PageDown: 6 };
 const FKEYS: Record<string, string> = {
   F1: "P", F2: "Q", F3: "R", F4: "S",
@@ -8,7 +11,7 @@ const FKEY_TILDE: Record<string, number> = {
   F5: 15, F6: 17, F7: 18, F8: 19, F9: 20, F10: 21, F11: 23, F12: 24,
 };
 
-function modParam(e: KeyboardEvent): number {
+function modParam(e: KeyLike): number {
   return 1 + (e.shiftKey ? 1 : 0) + (e.altKey ? 2 : 0) + (e.ctrlKey ? 4 : 0) + (e.metaKey ? 8 : 0);
 }
 
@@ -28,7 +31,7 @@ function ctrlChar(ch: string): string | null {
 }
 
 /** Returns the sequence to send, or null if the event should not be handled as terminal input. */
-export function translateKey(e: KeyboardEvent, appCursor: boolean): string | null {
+export function translateKey(e: KeyLike, appCursor: boolean): string | null {
   const { key } = e;
   const mod = modParam(e);
   const hasMod = mod > 1;
