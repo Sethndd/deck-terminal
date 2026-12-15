@@ -1,26 +1,32 @@
 import { Bindings, glyphToken } from "./bindings";
-import { t } from "./i18n";
+import { Key, t } from "./i18n";
 
-/** Lines of the quick guide, built from the user's current bindings (so they stay true after remapping). */
-export function tutorialLines(b: Bindings): string[] {
+export interface GuideSection {
+  title: Key;
+  lines: string[];
+}
+
+/** The quick guide grouped by topic, built from the user's current bindings (so it stays true after remapping). */
+export function tutorialSections(b: Bindings): GuideSection[] {
   const entries = Object.entries(b).map(([id, v]) => ({ id: Number(id), ...v }));
   const byTap = (a: string) => entries.find((e) => e.tap === a);
   const byHold = (a: string) => entries.find((e) => e.hold === a);
-  const lines: string[] = [];
+  const sections: GuideSection[] = [];
+  const add = (title: Key, lines: string[]) => lines.length && sections.push({ title, lines });
+
   const wheel = byTap("wheel");
-  if (wheel) {
-    lines.push(t("tut.wheel", { btn: glyphToken(wheel.id) }));
-    lines.push(t("tut.wheelKeys"));
-  }
+  add("help.sec.wheel", wheel ? [t("tut.wheel", { btn: glyphToken(wheel.id) }), t("tut.wheelKeys")] : []);
   const kb = byHold("keyboard");
-  if (kb) lines.push(t("tut.keyboard", { btn: glyphToken(kb.id) }));
+  add("help.sec.keyboard", kb ? [t("tut.keyboard", { btn: glyphToken(kb.id) })] : []);
   const scroll = byTap("scroll_mode");
-  if (scroll) {
-    lines.push(t("tut.scroll", { btn: glyphToken(scroll.id) }));
-    lines.push(t("tut.tabs", { btn: glyphToken(scroll.id) }));
-  }
   const exit = byHold("exit");
-  if (exit) lines.push(t("tut.exit", { btn: glyphToken(exit.id) }));
-  lines.push(t("tut.settings"));
-  return lines;
+  add("help.sec.terminals", [
+    ...(scroll ? [t("tut.scroll", { btn: glyphToken(scroll.id) }), t("tut.tabs", { btn: glyphToken(scroll.id) })] : []),
+    ...(exit ? [t("tut.exit", { btn: glyphToken(exit.id) })] : []),
+  ]);
+  add("help.sec.more", [t("tut.settings")]);
+  return sections;
 }
+
+/** Flat list of the same lines (the first-run card shows them without headings). */
+export const tutorialLines = (b: Bindings): string[] => tutorialSections(b).flatMap((s) => s.lines);

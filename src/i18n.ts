@@ -112,6 +112,10 @@ const EN = {
   "tut.start": "Press [A] to start",
   "help.replay": "Show the quick guide again",
   "help.intro": "Your current controls:",
+  "help.sec.wheel": "Quick commands",
+  "help.sec.keyboard": "Keyboard",
+  "help.sec.terminals": "Scroll and terminals",
+  "help.sec.more": "More",
   // action names, layout editor, wheel, fonts
   "act.none": "Nothing (swallow)",
   "act.steam": "Steam default",
@@ -297,6 +301,10 @@ const ES: Partial<Record<Key, string>> = {
   "tut.start": "Pulsa [A] para empezar",
   "help.replay": "Ver la guía rápida otra vez",
   "help.intro": "Tus controles actuales:",
+  "help.sec.wheel": "Comandos rápidos",
+  "help.sec.keyboard": "Teclado",
+  "help.sec.terminals": "Scroll y terminales",
+  "help.sec.more": "Más",
   // action names, layout editor, wheel, fonts
   "act.none": "Nada (ignorar)",
   "act.steam": "Predeterminado de Steam",

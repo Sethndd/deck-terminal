@@ -2,9 +2,10 @@ import { ButtonItem, PanelSection, PanelSectionRow } from "@decky/ui";
 import { resolveBindings } from "../bindings";
 import { setConfigValue } from "../config";
 import { t } from "../i18n";
-import { tutorialLines } from "../tutorial";
+import { tutorialSections } from "../tutorial";
 import { GlyphText } from "../ui/Glyph";
-import { HintText } from "../ui/Text";
+import { HintText, SectionLabel } from "../ui/Text";
+import { fontSize } from "../ui/tokens";
 import { useConfigValue } from "./useConfig";
 
 export function HelpSettings() {
@@ -12,9 +13,14 @@ export function HelpSettings() {
   return (
     <PanelSection title={t("settings.help")}>
       <HintText pad="4px 16px 8px" alpha={0.8}>{t("help.intro")}</HintText>
-      {tutorialLines(resolveBindings(bindings)).map((l, i) => (
-        <div key={i} style={{ padding: "4px 16px", fontSize: 14, lineHeight: 1.4 }}>
-          • <GlyphText text={l} />
+      {tutorialSections(resolveBindings(bindings)).map((sec) => (
+        <div key={sec.title}>
+          <SectionLabel>{t(sec.title)}</SectionLabel>
+          {sec.lines.map((l, i) => (
+            <div key={i} style={{ padding: "4px 16px", fontSize: fontSize.base, lineHeight: 1.4 }}>
+              <GlyphText text={l} />
+            </div>
+          ))}
         </div>
       ))}
       <PanelSectionRow>
