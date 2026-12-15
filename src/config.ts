@@ -40,6 +40,8 @@ export interface Config {
   bindings: Bindings;
   /** The L2 quick-command wheels: named, reorderable and individually switchable (see quickCommands.ts). */
   wheels: WheelDef[];
+  /** Order of the terminals in the panel, the tab strip and R2 + L1/R1 (ids; new terminals go last). */
+  terminalOrder: string[];
   /** Default for text wheel entries: press Enter after them (an entry's own `submit` overrides it). */
   quickCommandsSubmit: boolean;
 }
@@ -72,6 +74,7 @@ export const DEFAULT_CONFIG: Config = {
   tutorialSeen: false,
   wheels: defaultWheels(),
   quickCommandsSubmit: true,
+  terminalOrder: [],
 };
 
 let cached: Config = { ...DEFAULT_CONFIG };

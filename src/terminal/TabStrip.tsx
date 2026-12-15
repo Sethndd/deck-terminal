@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { getTerminals } from "../backend";
 import { currentConfig } from "../config";
 import { t } from "../i18n";
 import { OverlayCard, OverlayPosition, positionStyle } from "../ui/OverlayCard";
 import { color, fontSize } from "../ui/tokens";
-import { SETTINGS_TAB } from "./tabs";
+import { getOrderedTerminals, SETTINGS_TAB } from "./tabs";
 
 /** Small pill listing the tabs with the current one highlighted; shown briefly after switching. */
 export function TabStrip({ current, visible, position }: { current: string; visible: boolean; position: OverlayPosition }) {
@@ -12,7 +11,7 @@ export function TabStrip({ current, visible, position }: { current: string; visi
   useEffect(() => {
     if (!visible) return;
     let live = true;
-    getTerminals()
+    getOrderedTerminals()
       .then((list) => {
         if (!live) return;
         const items = list.map((x, i) => ({ key: x.id, label: x.title || `${t("panel.shell")} ${i + 1}` }));

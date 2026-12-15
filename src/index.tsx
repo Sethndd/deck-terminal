@@ -1,17 +1,21 @@
 import { definePlugin, routerHook } from "@decky/api";
 import { DialogButton, Focusable, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getTerminals, removeTerminal, TermInfo } from "./backend";
+import { Btn } from "./input/buttons";
 import { startRawInput, stopRawInput } from "./input/raw";
-import { addTerminal, closeTerminal } from "./terminal/tabs";
+import { addTerminal, closeTerminal, getOrderedTerminals } from "./terminal/tabs";
+import { moveId } from "./terminal/orderLogic";
 import { loadConfig, setConfigValue } from "./config";
 import { dropSession, disposeAllSessions, restartSession } from "./terminal/store";
 import { BUTTONS_ROUTE, ButtonsEditorPage } from "./settings/ButtonsEditor";
 import { SETTINGS_ROUTE, SettingsPage } from "./settings/Settings";
 import { t as tr } from "./i18n";
 import { ROUTE, TerminalPage } from "./terminal/TerminalPage";
+import { GlyphText } from "./ui/Glyph";
 import { GearIcon, PlusIcon, RestartIcon } from "./ui/icons";
-import { radius, space } from "./ui/tokens";
+import { HintText } from "./ui/Text";
+import { color, radius, space } from "./ui/tokens";
 
 // The two actions share one card: each row is a full-width button with an icon, separated by a thin line.
 const groupStyle = { display: "flex", flexDirection: "column", gap: 2, borderRadius: radius.md, overflow: "hidden", background: "rgba(0,0,0,0.3)" } as const;
@@ -22,6 +26,9 @@ const openSettings = () => {
   Navigation.Navigate(SETTINGS_ROUTE);
 };
 
+// Focusable's typings omit navRef and the cancel-button props; they exist at runtime.
+const FocusableAny = Focusable as any;
+
 const open = (id: string) => {
   Navigation.CloseSideMenus();
   Navigation.Navigate(ROUTE.replace(":id", id));
@@ -29,7 +36,30 @@ const open = (id: string) => {
 
 function Panel() {
   const [terms, setTerms] = useState<TermInfo[]>([]);
-  const refresh = () => getTerminals().then(setTerms).catch((e) => console.error(e));
+  const refresh = () => getOrderedTerminals().then(setTerms).catch((e) => console.error(e));
+  // Reorder (Y picks a terminal up, D-pad moves it, A drops, B cancels); each step is saved in `terminalOrder`.
+  const [picked, setPicked] = useState<string | null>(null);
+  const snapshot = useRef<string[]>([]);
+  const navRefs = useRef(new Map<string, { current: any }>());
+  useEffect(() => {
+    if (picked) navRefs.current.get(picked)?.current?.TakeFocus?.();
+  }, [picked, terms]);
+  const arrange = (ids: string[]) => {
+    const byId = new Map(terms.map((x) => [x.id, x] as const));
+    setTerms(ids.map((i) => byId.get(i)).filter((x): x is TermInfo => !!x));
+    setConfigValue({ terminalOrder: ids });
+  };
+  const moveTo = (id: string, to: number) => {
+    const ids = terms.map((x) => x.id);
+    const next = moveId(ids, id, to);
+    if (next !== ids) arrange(next);
+  };
+  const stop = (evt: any) => {
+    evt.preventDefault?.();
+    evt.stopPropagation?.();
+  };
+  /** While a terminal is picked up, a press on any of its buttons drops it instead of acting. */
+  const act = (fn: () => void) => () => (picked ? setPicked(null) : fn());
   useEffect(() => {
     refresh();
   }, []);
@@ -58,24 +88,54 @@ function Panel() {
           </DialogButton>
         </Focusable>
       </PanelSectionRow>
-      {terms.map((t) => (
+      {terms.map((t, index) => {
+        let navRef = navRefs.current.get(t.id);
+        if (!navRef) navRefs.current.set(t.id, (navRef = { current: null }));
+        return (
         <PanelSectionRow key={t.id}>
-          <Focusable style={{ display: "flex", gap: 12, padding: "10px 16px", margin: "0 -16px" }} flow-children="horizontal">
-            <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={() => open(t.id)}>
+          <FocusableAny
+            style={{ display: "flex", gap: 12, padding: "10px 16px", margin: "0 -16px", outline: picked === t.id ? `2px dashed ${color.accent}` : "none" }}
+            flow-children="horizontal"
+            navRef={navRef}
+            onButtonDown={(evt: any) => {
+              const b = evt.detail?.button;
+              if (b === Btn.Y) {
+                stop(evt);
+                if (picked) setPicked(null);
+                else if (terms.length > 1) {
+                  snapshot.current = terms.map((x) => x.id);
+                  setPicked(t.id);
+                }
+              } else if (picked === t.id) {
+                if (b === Btn.UP || b === Btn.DOWN) {
+                  stop(evt);
+                  moveTo(t.id, index + (b === Btn.UP ? -1 : 1));
+                } else if (b === Btn.LEFT || b === Btn.RIGHT) stop(evt);
+              }
+            }}
+            {...(picked ? { onCancelButton: () => { arrange(snapshot.current); setPicked(null); } } : {})}
+          >
+            <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={act(() => open(t.id))}>
               {t.title || (t.command ? t.command : tr("panel.shell")) + " " + t.id.slice(0, 4)}
               {t.alive ? "" : " " + tr("panel.exited")}
             </DialogButton>
             {!t.alive && (
-              <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={() => restart(t.id)} aria-label={tr("panel.restart")}>
+              <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={act(() => restart(t.id))} aria-label={tr("panel.restart")}>
                 <RestartIcon />
               </DialogButton>
             )}
-            <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={() => close(t.id)}>
+            <DialogButton style={{ width: 48, minWidth: 48, padding: 0 }} onClick={act(() => close(t.id))}>
               ✕
             </DialogButton>
-          </Focusable>
+          </FocusableAny>
         </PanelSectionRow>
-      ))}
+        );
+      })}
+      {terms.length > 1 && (
+        <HintText pad="4px 0 0" alpha={0.7}>
+          <GlyphText text={picked ? tr("cmd.reorderActive") : tr("panel.reorderHint")} />
+        </HintText>
+      )}
     </PanelSection>
   );
 }

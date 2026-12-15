@@ -24,7 +24,6 @@ Pending features and improvements, most important first. When a feature ships, d
 4. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), exit hint pill visually, wheel diagonals with a real stick,
    bars covered on every entry (5 tries), `tput cols; tput lines` vs visible grid.
-5. Terminal reordering in the panel (switching itself is done, see `docs/STEAM_FACTS.md`).
 6. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes).
 7. Quick commands: richer entry types (multi-line, run in a new terminal); per-slot icons. Known: multi-line text is sent with `term.paste` plus a trailing \r, which a bracketed paste does not treat as Enter.
 8. Settings polish: keyboard-open delay, per-terminal command presets (e.g. "Claude Code" shortcut button). (Reset with confirmation shipped.)

@@ -19,7 +19,7 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   "Top" in the alternate buffer is a 300-line wheel burst (heuristic).
 
 - Tabs (2026-12-14): `src/terminal/tabs.ts`. R2 held + L1/R1 = previous/next tab (also bindable as actions `tab_prev`/`tab_next`).
-  Order = optional Settings tab (config `settingsTab`, default on) then terminals in backend creation order; no wrap-around. R1 on the last tab opens a new terminal
+  Order = optional Settings tab (config `settingsTab`, default on) then the terminals in the user's order (config `terminalOrder`, arranged in the panel with Y + D-pad; terminals not listed, e.g. new ones, go last in backend creation order; see `getOrderedTerminals` in tabs.ts); no wrap-around. R1 on the last tab opens a new terminal
   (config `newTerminalOnRight`, default on, "+" in the strip; `addTerminal()` in tabs.ts is shared with the panel button).
   On the Settings page the chord comes from the raw channel (`useSettingsTab.ts`, R2 29, L1 30, R1 31). Leaving the terminal page
   for Settings releases the stacking override first. `closeTerminal(id)` (panel ✕, `__deckTerminal.close`) moves to the previous

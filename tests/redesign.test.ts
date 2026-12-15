@@ -5,6 +5,7 @@ import { DEFAULT_BINDINGS, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
 import { WheelDef, canTurnOffWheel, chordBytes, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
+import { applyOrder, moveId } from "../src/terminal/orderLogic";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
 
@@ -144,6 +145,27 @@ check("Ctrl+letter tokens send control characters", letters.every((l) => expandK
 check("Alt+letter tokens send ESC + letter", letters.every((l) => expandKeyTokens(`{alt+${l}}`) === "\x1b" + l));
 check("F1-F12 tokens match the chord builder", Array.from({ length: 12 }, (_, i) => i + 1).every((n) => expandKeyTokens(`{f${n}}`) === chordBytes({ key: `F${n}` })));
 check("token list has 16 + 12 + 26 + 26 entries", allTokens.length === 80, String(allTokens.length));
+
+// ---- terminal order (panel reorder) ---------------------------------------------------------------------------
+const tm = (...ids: string[]) => ids.map((id) => ({ id }));
+const idsOf = (l: Array<{ id: string }>) => l.map((x) => x.id).join(",");
+check("order: empty order keeps the backend order", idsOf(applyOrder(tm("a", "b", "c"), [])) === "a,b,c");
+check("order: listed ids first, in the saved order", idsOf(applyOrder(tm("a", "b", "c"), ["c", "a"])) === "c,a,b");
+check("order: full reversal", idsOf(applyOrder(tm("a", "b", "c"), ["c", "b", "a"])) === "c,b,a");
+check("order: stale ids are ignored", idsOf(applyOrder(tm("a", "b"), ["x", "b", "y", "a"])) === "b,a");
+check("order: a newer terminal goes last", idsOf(applyOrder(tm("a", "b", "n"), ["b", "a"])) === "b,a,n");
+check("order: several new ones keep their relative order", idsOf(applyOrder(tm("n1", "a", "n2"), ["a"])) === "a,n1,n2");
+check("order: does not mutate its input", (() => { const src = tm("a", "b", "c"); applyOrder(src, ["c"]); return idsOf(src) === "a,b,c"; })());
+check("order: no terminals", applyOrder([], ["a"]).length === 0);
+
+const ids3 = ["a", "b", "c"];
+check("move down", moveId(ids3, "a", 1).join() === "b,a,c");
+check("move up", moveId(ids3, "c", 0).join() === "c,a,b");
+check("move to the end", moveId(ids3, "a", 2).join() === "b,c,a");
+check("move: out of range returns the same array", moveId(ids3, "a", 3) === ids3 && moveId(ids3, "a", -1) === ids3);
+check("move: same position returns the same array", moveId(ids3, "b", 1) === ids3);
+check("move: unknown id returns the same array", moveId(ids3, "z", 0) === ids3);
+check("move does not mutate the input", ids3.join() === "a,b,c");
 
 console.log(fail ? `${fail} FAILED` : "ALL PASSED");
 process.exit(fail ? 1 : 0);

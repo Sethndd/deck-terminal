@@ -1,6 +1,7 @@
 import { Navigation } from "@decky/ui";
-import { createTerminal, getTerminals, removeTerminal } from "../backend";
+import { createTerminal, getTerminals, removeTerminal, TermInfo } from "../backend";
 import { currentConfig } from "../config";
+import { applyOrder } from "./orderLogic";
 import { dropSession } from "./store";
 
 /**
@@ -37,8 +38,11 @@ export const registerPage = (h: PageHandle): (() => void) => {
 
 const terminalPath = (id: string) => TERMINAL_ROUTE.replace(":id", id);
 
+/** The terminals in the order the user arranged them (panel reorder), then any newer ones. */
+export const getOrderedTerminals = async (): Promise<TermInfo[]> => applyOrder(await getTerminals(), currentConfig().terminalOrder ?? []);
+
 export async function listTabs(): Promise<string[]> {
-  const ids = (await getTerminals()).map((t) => t.id);
+  const ids = (await getOrderedTerminals()).map((t) => t.id);
   return currentConfig().settingsTab ? [SETTINGS_TAB, ...ids] : ids;
 }
 
@@ -89,7 +93,7 @@ export async function goTab(delta: number): Promise<void> {
  */
 export async function closeTerminal(id: string): Promise<void> {
   if (active === id) {
-    const ids = (await getTerminals()).map((t) => t.id);
+    const ids = (await getOrderedTerminals()).map((t) => t.id);
     const i = ids.indexOf(id);
     const target = ids[i - 1] ?? ids[i + 1];
     if (target) Navigation.Navigate(terminalPath(target));

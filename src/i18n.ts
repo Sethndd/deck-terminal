@@ -10,6 +10,7 @@ const EN = {
   "panel.shell": "Shell",
   "panel.exited": "(exited)",
   "panel.restart": "Restart",
+  "panel.reorderHint": "[Y] Reorder the terminals",
   // settings sidebar
   "settings.title": "Deck Terminal",
   "settings.terminal": "Terminal",
@@ -210,6 +211,7 @@ const ES: Partial<Record<Key, string>> = {
   "panel.shell": "Shell",
   "panel.exited": "(terminada)",
   "panel.restart": "Reiniciar",
+  "panel.reorderHint": "[Y] Reordenar las terminales",
   "settings.title": "Deck Terminal",
   "settings.terminal": "Terminal",
   "settings.buttons": "Botones",
