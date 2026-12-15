@@ -1,12 +1,15 @@
 import { ConfirmModal, DialogButton, DropdownItem, Focusable, TextField, ToggleField, showModal } from "@decky/ui";
-import { useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { currentConfig, setConfigValue } from "../config";
 import { t } from "../i18n";
 import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, chordName, defaultWheels, newId, newWheel, presetToChord, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
+import { Btn } from "../input/buttons";
+import { GlyphText } from "../ui/Glyph";
+import { Switch } from "../ui/Switch";
 import { HintText, SectionLabel } from "../ui/Text";
 import { color } from "../ui/tokens";
-import { useConfig, useConfigValue } from "./useConfig";
+import { useConfigValue } from "./useConfig";
 
 // Focusable's typings omit autoFocus and the cancel-button props; they exist at runtime.
 const FocusableAny = Focusable as any;
@@ -266,17 +269,104 @@ function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void 
   );
 }
 
+/** Wheels that are on first (in L1/R1 order), then the ones that are off; stable inside each block. */
+const partition = (list: WheelDef[]): WheelDef[] => [...list.filter((w) => w.enabled), ...list.filter((w) => !w.enabled)];
+
+const stop = (evt: any) => {
+  evt.preventDefault?.();
+  evt.stopPropagation?.();
+};
+
 export function CommandsSettings() {
-  const cfg = useConfig();
+  const wheels = useConfigValue((c) => c.wheels);
+  const submitDefault = useConfigValue((c) => c.quickCommandsSubmit);
   const [editing, setEditing] = useState<string | null>(null);
+  // While a wheel is being moved (gamepad pick-up or touch drag) the order lives here; it is saved on drop.
+  const [draft, setDraft] = useState<WheelDef[] | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  // Row that moved because it was switched on/off: it gets the gamepad focus back once it is in its new place.
+  const [refocus, setRefocus] = useState<string | null>(null);
+  const rowEls = useRef(new Map<string, HTMLElement>());
+  const navRefs = useRef(new Map<string, { current: any }>());
+  const shown = draft ?? wheels;
+  const moving = picked ?? dragging;
+
+  // After a wheel moves, keep the gamepad focus on it.
+  useEffect(() => {
+    if (picked) navRefs.current.get(picked)?.current?.TakeFocus?.();
+  }, [picked, draft]);
+  useEffect(() => {
+    if (!refocus) return;
+    navRefs.current.get(refocus)?.current?.TakeFocus?.();
+    setRefocus(null);
+  }, [refocus, wheels]);
 
   if (editing) return <WheelEditor wheelId={editing} onBack={() => setEditing(null)} />;
 
+  const commit = () => {
+    if (draft) save(partition(draft));
+    setDraft(null);
+    setPicked(null);
+    setDragging(null);
+  };
+  const cancel = () => {
+    setDraft(null);
+    setPicked(null);
+    setDragging(null);
+  };
+  /** Move a wheel to position `to`, never across the on/off boundary. */
+  const moveTo = (id: string, to: number) => {
+    const list = [...(draft ?? wheels)];
+    const from = list.findIndex((w) => w.id === id);
+    if (from < 0 || to < 0 || to >= list.length || to === from || list[from].enabled !== list[to].enabled) return;
+    const [w] = list.splice(from, 1);
+    list.splice(to, 0, w);
+    setDraft(list);
+  };
+  const toggle = (id: string) => {
+    const list = latest();
+    const w = list.find((x) => x.id === id);
+    if (!w) return;
+    // At least one wheel always stays on, otherwise L2 would open nothing.
+    if (w.enabled && !list.some((x) => x.id !== id && x.enabled)) return;
+    w.enabled = !w.enabled;
+    save(partition(list));
+    setRefocus(id);
+  };
   const add = () => {
     const w = newWheel(t("cmd.wheelNew"));
     save([...latest(), w]);
     setEditing(w.id);
   };
+
+  // Touch: dragging the handle moves the row to wherever the finger is.
+  const gripDown = (e: any, id: string) => {
+    setDraft(wheels.map((w) => ({ ...w })));
+    setDragging(id);
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId); // keeps the moves coming when the finger leaves the handle
+    } catch {
+      /* not capturable (e.g. a synthetic event): the drag still works while the pointer stays over the list */
+    }
+  };
+  const gripMove = (e: any) => {
+    if (!dragging) return;
+    const ids = shown.map((w) => w.id);
+    let to = ids.length - 1;
+    for (let i = 0; i < ids.length; i++) {
+      const r = rowEls.current.get(ids[i])?.getBoundingClientRect();
+      if (r && e.clientY < r.top + r.height / 2) {
+        to = i;
+        break;
+      }
+    }
+    moveTo(dragging, to);
+  };
+
+  const firstOff = shown.findIndex((w) => !w.enabled);
+  // A press while a wheel is picked up drops it instead of acting on the button.
+  const act = (fn: () => void) => () => (picked ? commit() : fn());
 
   return (
     <>
@@ -284,32 +374,85 @@ export function CommandsSettings() {
       <ToggleField
         label={t("cmd.submitDefault")}
         description={t("cmd.submitDefault.desc")}
-        checked={cfg.quickCommandsSubmit}
+        checked={submitDefault}
         onChange={(v) => setConfigValue({ quickCommandsSubmit: v })}
       />
       <SectionLabel>{t("cmd.wheels")}</SectionLabel>
+      <HintText pad="0 16px 6px" alpha={0.7}>
+        <GlyphText text={picked ? t("cmd.reorderActive") : t("cmd.reorderHint")} />
+      </HintText>
       <FocusableAny autoFocus style={{ padding: "0 8px" }}>
-        {cfg.wheels.map((w, i) => (
-          <Focusable key={w.id} style={{ display: "flex", gap: 8, marginBottom: 4, opacity: w.enabled ? 1 : 0.55 }} flow-children="horizontal">
-            <DialogButton style={{ ...rowStyle(false), flex: 1, minWidth: 0 }} onClick={() => setEditing(w.id)}>
-              <b style={{ width: 28, color: color.accent }}>{i + 1}</b>
-              <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {w.name}
-                <span style={{ opacity: 0.55, marginLeft: 10, fontSize: 12 }}>
-                  {t("cmd.entries", { n: String(w.slots.filter(Boolean).length) })}
-                  {w.enabled ? "" : ` · ${t("cmd.wheelOff")}`}
-                </span>
-              </span>
-            </DialogButton>
-            <DialogButton style={{ ...rowStyle(false), width: "auto", flex: "none", padding: "4px 16px" }} onClick={() => showModal(<WheelModal wheelId={w.id} />)}>
-              {t("cmd.wheelOptions")}
-            </DialogButton>
-          </Focusable>
-        ))}
-        <DialogButton style={{ ...rowStyle(false), marginTop: 8 }} onClick={add}>{t("cmd.wheelAdd")}</DialogButton>
+        {shown.map((w, i) => {
+          const on = w.enabled;
+          const number = on ? shown.slice(0, i + 1).filter((x) => x.enabled).length : "–";
+          let navRef = navRefs.current.get(w.id);
+          if (!navRef) navRefs.current.set(w.id, (navRef = { current: null }));
+          return (
+            <Fragment key={w.id}>
+              {i === firstOff && <SectionLabel style={{ padding: "10px 8px 6px" }}>{t("cmd.wheelsOff")}</SectionLabel>}
+              <div
+                ref={(el) => {
+                  if (el) rowEls.current.set(w.id, el);
+                  else rowEls.current.delete(w.id);
+                }}
+                style={{ marginBottom: 4, borderRadius: 8, opacity: on ? 1 : 0.55, outline: moving === w.id ? `2px dashed ${color.accent}` : "none" }}
+              >
+                <FocusableAny
+                  style={{ display: "flex", gap: 8, alignItems: "stretch" }}
+                  flow-children="horizontal"
+                  navRef={navRef}
+                  onButtonDown={(evt: any) => {
+                    const b = evt.detail?.button;
+                    if (b === Btn.Y) {
+                      stop(evt);
+                      if (picked) commit();
+                      else {
+                        setDraft(wheels.map((x) => ({ ...x })));
+                        setPicked(w.id);
+                      }
+                    } else if (picked === w.id) {
+                      if (b === Btn.UP || b === Btn.DOWN) {
+                        stop(evt);
+                        moveTo(w.id, i + (b === Btn.UP ? -1 : 1));
+                      } else if (b === Btn.LEFT || b === Btn.RIGHT) stop(evt);
+                    }
+                  }}
+                  {...(picked ? { onCancelButton: cancel } : {})}
+                >
+                  <div
+                    onPointerDown={(e) => gripDown(e, w.id)}
+                    onPointerMove={gripMove}
+                    onPointerUp={commit}
+                    onPointerCancel={cancel}
+                    style={{ flex: "none", width: 34, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22, letterSpacing: -3, opacity: 0.6, touchAction: "none", cursor: "grab" }}
+                  >
+                    ⋮⋮
+                  </div>
+                  <DialogButton style={{ ...rowStyle(false), flex: 1, minWidth: 0 }} onClick={act(() => setEditing(w.id))}>
+                    <b style={{ width: 28, color: color.accent }}>{number}</b>
+                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {w.name}
+                      <span style={{ opacity: 0.55, marginLeft: 10, fontSize: 12 }}>
+                        {t("cmd.entries", { n: String(w.slots.filter(Boolean).length) })}
+                        {moving === w.id ? ` · ${t("cmd.moving")}` : ""}
+                      </span>
+                    </span>
+                  </DialogButton>
+                  <DialogButton style={{ ...rowStyle(false), width: "auto", flex: "none", padding: "4px 14px" }} onClick={act(() => toggle(w.id))}>
+                    <Switch on={on} />
+                  </DialogButton>
+                  <DialogButton style={{ ...rowStyle(false), width: "auto", flex: "none", padding: "4px 16px" }} onClick={act(() => showModal(<WheelModal wheelId={w.id} />))}>
+                    {t("cmd.wheelOptions")}
+                  </DialogButton>
+                </FocusableAny>
+              </div>
+            </Fragment>
+          );
+        })}
+        <DialogButton style={{ ...rowStyle(false), marginTop: 8 }} onClick={act(add)}>{t("cmd.wheelAdd")}</DialogButton>
         <DialogButton
           style={{ ...rowStyle(false), marginTop: 4 }}
-          onClick={() =>
+          onClick={act(() =>
             showModal(
               <ConfirmModal
                 strTitle={t("cmd.reset")}
@@ -319,8 +462,8 @@ export function CommandsSettings() {
                 bDestructiveWarning
                 onOK={() => save(defaultWheels())}
               />,
-            )
-          }
+            ),
+          )}
         >
           {t("cmd.reset")}
         </DialogButton>
