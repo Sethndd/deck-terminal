@@ -23,7 +23,7 @@ function writeBinding(button: number, b: Binding) {
 
 const resetBinding = (button: number) => writeBinding(button, DEFAULT_BINDINGS[button] ?? { tap: "none", hold: "none" });
 
-const GROUPS = ["Basic", "Keys", "Navigation", "Scroll", "Tools", "Special"] as const;
+const GROUPS = ["Basic", "Editing", "Keys", "Function", "Navigation", "Scroll", "Tools", "Special"] as const;
 const tapOptions = GROUPS.map((g) => ({
   label: t(`group.${g}` as Key),
   options: ACTIONS.filter((a) => a.group === g).map((a) => ({ data: a.id, label: a.label })),
@@ -31,7 +31,7 @@ const tapOptions = GROUPS.map((g) => ({
 const holdOptions = [
   { data: "none", label: t("btn.none") },
   ...GROUPS.map((g) => ({
-    label: g,
+    label: t(`group.${g}` as Key),
     options: ACTIONS.filter((a) => a.group === g && a.mode === "press" && a.id !== "steam" && a.id !== "none").map((a) => ({ data: a.id, label: a.label })),
   })).filter((g) => g.options.length),
 ];

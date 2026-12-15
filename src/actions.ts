@@ -7,7 +7,7 @@ export type ActionId = string;
 export interface ActionDef {
   id: ActionId;
   label: string;
-  group: "Basic" | "Keys" | "Navigation" | "Scroll" | "Tools" | "Special";
+  group: "Basic" | "Keys" | "Editing" | "Function" | "Navigation" | "Scroll" | "Tools" | "Special";
   /** press: runs when triggered. modifier: active while the button is held (wheel, scroll mode). */
   mode: "press" | "modifier";
   /** Auto-repeat while the button is held (when the binding has no hold action). */
@@ -34,6 +34,32 @@ export const ACTIONS: ActionDef[] = [
   key("ctrl_d", "Ctrl+D", "\x04"),
   key("ctrl_l", "Ctrl+L", "\x0c"),
   key("esc_esc", "Esc Esc", "\x1b\x1b"),
+  // Line editing (readline / most shells and TUIs)
+  key("ctrl_a", "Ctrl+A (line start)", "\x01", "Editing"),
+  key("ctrl_e", "Ctrl+E (line end)", "\x05", "Editing"),
+  key("ctrl_k", "Ctrl+K (cut to end)", "\x0b", "Editing"),
+  key("ctrl_u", "Ctrl+U (cut to start)", "\x15", "Editing"),
+  key("ctrl_w", "Ctrl+W (cut word)", "\x17", "Editing"),
+  key("ctrl_r", "Ctrl+R (history search)", "\x12", "Editing"),
+  key("ctrl_z", "Ctrl+Z (suspend)", "\x1a", "Editing"),
+  key("alt_b", "Alt+B (word left)", "\x1bb", "Editing"),
+  key("alt_f", "Alt+F (word right)", "\x1bf", "Editing"),
+  key("alt_d", "Alt+D (delete word)", "\x1bd", "Editing"),
+  key("alt_enter", "Alt+Enter (newline)", "\x1b\r", "Editing"),
+  key("insert", "Insert", "\x1b[2~"),
+  key("delete", "Delete", "\x1b[3~", "Keys", true),
+  key("f1", "F1", "\x1bOP", "Function"),
+  key("f2", "F2", "\x1bOQ", "Function"),
+  key("f3", "F3", "\x1bOR", "Function"),
+  key("f4", "F4", "\x1bOS", "Function"),
+  key("f5", "F5", "\x1b[15~", "Function"),
+  key("f6", "F6", "\x1b[17~", "Function"),
+  key("f7", "F7", "\x1b[18~", "Function"),
+  key("f8", "F8", "\x1b[19~", "Function"),
+  key("f9", "F9", "\x1b[20~", "Function"),
+  key("f10", "F10", "\x1b[21~", "Function"),
+  key("f11", "F11", "\x1b[23~", "Function"),
+  key("f12", "F12", "\x1b[24~", "Function"),
   key("home", "Home", "\x1b[H"),
   key("end", "End", "\x1b[F"),
   key("pgup", "Page Up", "\x1b[5~"),
