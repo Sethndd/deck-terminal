@@ -4,7 +4,7 @@ A controller-first, full-screen terminal for the Steam Deck's **Game Mode**, bui
 [Decky Loader](https://decky.xyz) plugin. Its main use case is running command-line tools such as
 [Claude Code](https://claude.com/claude-code) from the couch, without a keyboard or touchscreen.
 
-> Status: early (v0.1.0). Developed and tested on a Steam Deck; not yet published in the Decky store.
+> Status: early (v0.2.0). Developed and tested on a Steam Deck; not yet published in the Decky store.
 
 ## Why this exists
 
