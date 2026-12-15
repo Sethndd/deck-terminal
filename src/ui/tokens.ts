@@ -37,6 +37,9 @@ export const fontSize = {
   small: 13,
   body: 14,
   base: 15,
+  /** Floating overlays are read at arm's length on a 7-inch screen: no smaller than this. */
+  overlay: 16,
+  overlayNote: 14,
   title: 22,
 } as const;
 

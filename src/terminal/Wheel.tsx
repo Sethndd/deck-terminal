@@ -53,7 +53,7 @@ export function WheelDiagram({
               strokeWidth={active ? 2 : 1}
             />
             {entry && (
-              <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize={15} fontWeight={active ? 700 : 500} fill="#fff">
+              <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize={16} fontWeight={active ? 700 : 500} fill="#fff">
                 {short(entry.label)}
               </text>
             )}
@@ -61,14 +61,14 @@ export function WheelDiagram({
         );
       })}
       <circle cx={C} cy={C} r={R_IN - 6} fill="rgba(14,18,26,0.95)" stroke="rgba(255,255,255,0.2)" />
-      <text x={C} y={C - 12} textAnchor="middle" fontSize={14} fill="#fff" fontWeight={700}>
+      <text x={C} y={C - 14} textAnchor="middle" fontSize={16} fill="#fff" fontWeight={700}>
         {sel ? short(sel.label, 16) : (name ? short(name, 16) : t("wheel.choose"))}
       </text>
-      <text x={C} y={C + 8} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.7)">
+      <text x={C} y={C + 6} textAnchor="middle" fontSize={14} fill="rgba(255,255,255,0.7)">
         {sel ? (sel.kind !== "text" ? t("wheel.sendKey") : submits(sel, insertOnly, currentConfig().quickCommandsSubmit) ? t("wheel.run") : t("wheel.insertOnly")) : (centerHint ?? t("wheel.hint"))}
       </text>
       {pages > 1 && (
-        <text x={C} y={C + 26} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.6)">
+        <text x={C} y={C + 26} textAnchor="middle" fontSize={13} fill="rgba(255,255,255,0.6)">
           L1 ◂ {page + 1}/{pages} ▸ R1
         </text>
       )}
@@ -91,7 +91,7 @@ export function Wheel(props: WheelProps) {
       }}
     >
       <WheelDiagram {...props} />
-      <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, textAlign: "center", color: "rgba(255,255,255,0.75)", fontSize: 13 }}>
+      <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, textAlign: "center", color: "rgba(255,255,255,0.8)", fontSize: 15 }}>
         {t(currentConfig().quickCommandsSubmit ? "wheel.footerRun" : "wheel.footerInsert")}
       </div>
     </div>

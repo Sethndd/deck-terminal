@@ -33,18 +33,18 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
         top: 12,
         left: "50%",
         transform: "translateX(-50%)",
-        maxWidth: 560,
+        maxWidth: 680,
         display: "flex",
         gap: 6,
         padding: "6px 8px",
-        fontSize: fontSize.small,
+        fontSize: fontSize.overlay,
       }}
     >
       {tabs.map((x) => (
         <div
           key={x.key}
           style={{
-            padding: "3px 10px",
+            padding: "4px 12px",
             borderRadius: 6,
             color: color.text,
             opacity: x.key === current ? 1 : 0.55,
@@ -52,13 +52,13 @@ export function TabStrip({ current, visible }: { current: string; visible: boole
             whiteSpace: "nowrap",
             overflow: "hidden",
             textOverflow: "ellipsis",
-            maxWidth: 150,
+            maxWidth: 190,
           }}
         >
           {x.label}
         </div>
       ))}
-      {plus && <div style={{ padding: "3px 10px", borderRadius: 6, color: color.text, opacity: 0.55 }}>+</div>}
+      {plus && <div style={{ padding: "4px 12px", borderRadius: 6, color: color.text, opacity: 0.55 }}>+</div>}
     </OverlayCard>
   );
 }
