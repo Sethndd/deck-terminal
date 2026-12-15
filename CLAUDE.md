@@ -30,7 +30,7 @@ read it before touching input, scrolling or page stacking.
 - `src/input/` — `controller.ts` (data-driven: tap/hold bindings, wheel, scroll mode, keyboard chord, raw
   D-pad channel), `keys.ts` (DOM key -> bytes), `buttons.ts` (button ids).
 - `src/actions.ts` (action registry), `src/bindings.ts` (defaults + resolve + glyph tokens),
-  `src/quickCommands.ts` (wheel entries), `src/config.ts` (typed config, `setConfigValue`, `subscribeConfig`),
+  `src/quickCommands.ts` (wheels: named sets of 8 slots, on/off + order, default wheels, Enter logic), `src/config.ts` (typed config, `setConfigValue`, `subscribeConfig`),
   `src/themes.ts`, `src/tutorial.ts`, `src/ui/Glyph.tsx` (Deck glyphs in text via `[L2]` `[UP]` tokens).
 - `src/settings/` — Settings window (SidebarNavigation): Terminal, Buttons, Quick commands, Help;
   `ButtonsEditor.tsx` is the full-screen Steam-style layout editor.
@@ -55,8 +55,10 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
 - Hands: `nohup setsid python3 scripts/vpad.py serve &` once, then `scripts/vpad.py tap A`, `hold B 1.3`,
   `seq "down X;wait 0.3;tap UP;up X"`, `trig L2 1`, `stick L 1 0`. Steam sees it as an Xbox 360 pad and it wakes the
   screensaver. The socket is `$XDG_RUNTIME_DIR/vpad.sock`. Keep the daemon off between sessions
-  (`pkill -f "vpad.py serve"`, only the one you started; a stale socket can be deleted).
+  (only the one you started; a stale socket can be deleted).
   Steam's own virtual pad (`28de:11ff`, held by `steam`) is not ours: leave it.
+- Open Quick Access with the pad: `scripts/vpad.py seq "down MODE;wait 0.4;tap A;wait 0.3;up MODE"` (Guide+A), then D-pad to the plug tab. Never send A while a terminal page with a live session is focused; switch to the Settings tab first.
+- Stop the pad with `pkill -f "[v]pad.py serve"` (the bracket keeps pkill from matching its own shell command).
 - Open a terminal without touching the UI: `scripts/cdp.sh @scripts/open-terminal.js SharedJSContext`.
 - NEVER call the Decky API `connect()` from CDP: it hijacks the plugin's event routing (terminals stop updating).
 - zsh gotcha: do not name shell variables `LINES`/`COLUMNS`.
@@ -85,7 +87,7 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
 - Controls are bindings (`bindings` in config; tap + optional hold per button; hold time global `holdMs`).
   Defaults: A Enter; B tap Esc / hold exit; X tap Backspace / hold keyboard (X held + D-pad Up/Down = top/bottom,
   remembered in `keyboardPosition`); Y Space (single, Claude Code voice is tap mode); L1 Tab; R1 Backspace (repeat);
-  L2 hold = quick-command wheel (D-pad/left stick picks, release runs, X insert-only, L1/R1 pages, B cancels);
+  L2 hold = quick-command wheel (D-pad/left stick picks, release sends, X does the opposite of the Enter setting once, L1/R1 flip wheels, B cancels; wheels live in config `wheels`, Enter default in `quickCommandsSubmit`);
   R2 hold + D-pad = scroll (Left/Right = top/bottom); View Ctrl+C; Menu Shift+Tab; D-pad arrows.
 - The keyboard floats over the terminal and never resizes it.
 - Font: user-installed `MesloLGS NF` first, DejaVu Sans Mono, then the bundled symbols subset.

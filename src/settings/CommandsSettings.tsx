@@ -1,49 +1,63 @@
-import { ButtonItem, ConfirmModal, DialogButton, DropdownItem, Focusable, TextField, ToggleField, showModal } from "@decky/ui";
+import { ConfirmModal, DialogButton, DropdownItem, Focusable, TextField, ToggleField, showModal } from "@decky/ui";
 import { useState } from "react";
 import { currentConfig, setConfigValue } from "../config";
 import { t } from "../i18n";
-import { DEFAULT_QUICK_COMMANDS, KEY_SEQUENCES, KeyName, QuickCommand, SLOTS, pageSlots } from "../quickCommands";
+import { KEY_SEQUENCES, KeyName, QuickCommand, SLOTS, WheelDef, defaultWheels, newId, newWheel, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
 import { useConfig } from "./useConfig";
 
+// Focusable's typings omit autoFocus and the cancel-button props; they exist at runtime.
+const FocusableAny = Focusable as any;
+
 const SLOT_NAMES = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+const SLOT_OPTIONS = SLOT_NAMES.map((n, i) => ({ data: i, label: n }));
 const KEY_OPTIONS = (Object.keys(KEY_SEQUENCES) as KeyName[]).map((k) => ({ data: k, label: k }));
 
-const save = (list: QuickCommand[]) => setConfigValue({ quickCommands: list });
-const latest = () => [...currentConfig().quickCommands];
+type SubmitMode = "default" | "always" | "never";
+const submitMode = (c: QuickCommand): SubmitMode => (c.kind === "text" && c.submit !== undefined ? (c.submit ? "always" : "never") : "default");
+
+/** A copy of the stored wheels that can be edited and then saved. */
+const latest = (): WheelDef[] => currentConfig().wheels.map((w) => ({ ...w, slots: [...w.slots] }));
+const save = (list: WheelDef[]) => setConfigValue({ wheels: list });
 
 function summary(c: QuickCommand): string {
-  return c.kind === "keys" ? `⌨ ${c.keys}` : `${c.text}${c.submit ? "  ⏎" : ""}`;
+  if (c.kind === "keys") return `⌨ ${c.keys}`;
+  const enter = submits(c, false, currentConfig().quickCommandsSubmit) ? "⏎" : "";
+  return c.text === c.label ? enter : `${c.text}  ${enter}`.trim();
 }
 
-function EntryModal({ index, closeModal }: { index: number; closeModal?: () => void }) {
-  const [entry, setEntry] = useState<QuickCommand>(latest()[index]);
+/** Edit, create (empty slot), move or clear one entry of a wheel. */
+function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: number; closeModal?: () => void }) {
+  const existing = latest().find((w) => w.id === wheelId)?.slots[index] ?? null;
+  const [entry, setEntry] = useState<QuickCommand>(existing ?? { kind: "text", label: t("cmd.new"), text: "" });
+  const [pos, setPos] = useState(index);
 
-  const move = (delta: number) => {
+  const withWheel = (fn: (slots: Array<QuickCommand | null>) => void) => {
     const list = latest();
-    const to = index + delta;
-    if (to < 0 || to >= list.length) return;
-    [list[index], list[to]] = [list[to], list[index]];
+    const w = list.find((x) => x.id === wheelId);
+    if (!w) return;
+    fn(w.slots);
     save(list);
-    closeModal?.();
   };
 
   return (
     <ConfirmModal
-      strTitle={t("cmd.edit")}
+      strTitle={existing ? t("cmd.edit") : t("cmd.create")}
       strOKButtonText={t("cmd.save")}
       strCancelButtonText={t("cmd.cancel")}
-      strMiddleButtonText={t("cmd.delete")}
+      strMiddleButtonText={existing ? t("cmd.delete") : undefined}
       bDestructiveWarning={false}
-      onOK={() => {
-        const list = latest();
-        list[index] = entry;
-        save(list);
-      }}
+      onOK={() =>
+        withWheel((slots) => {
+          const other = slots[pos] ?? null; // moving onto another slot swaps the two
+          slots[pos] = entry;
+          if (pos !== index) slots[index] = other;
+        })
+      }
       onMiddleButton={() => {
-        const list = latest();
-        list.splice(index, 1);
-        save(list);
+        withWheel((slots) => {
+          slots[index] = null;
+        });
         closeModal?.();
       }}
       closeModal={closeModal}
@@ -56,86 +70,223 @@ function EntryModal({ index, closeModal }: { index: number; closeModal?: () => v
           { data: "keys", label: t("cmd.kind.keys") },
         ]}
         selectedOption={entry.kind}
-        onChange={(o) =>
-          setEntry(o.data === "keys" ? { kind: "keys", label: entry.label, keys: "ctrl+c" } : { kind: "text", label: entry.label, text: "", submit: true })
-        }
+        onChange={(o) => setEntry(o.data === "keys" ? { kind: "keys", label: entry.label, keys: "ctrl+c" } : { kind: "text", label: entry.label, text: "" })}
       />
       {entry.kind === "text" ? (
         <>
           <TextField label={t("cmd.text")} value={entry.text} onChange={(e) => setEntry({ ...entry, text: e.target.value })} />
-          <ToggleField label={t("cmd.submit")} checked={!!entry.submit} onChange={(v) => setEntry({ ...entry, submit: v })} />
+          <DropdownItem
+            label={t("cmd.submit")}
+            description={t("cmd.submit.desc")}
+            rgOptions={[
+              { data: "default", label: t("cmd.submit.follow") },
+              { data: "always", label: t("cmd.submit.always") },
+              { data: "never", label: t("cmd.submit.never") },
+            ]}
+            selectedOption={submitMode(entry)}
+            onChange={(o) => {
+              const { submit: _drop, ...rest } = entry;
+              setEntry(o.data === "default" ? rest : { ...rest, submit: o.data === "always" });
+            }}
+          />
         </>
       ) : (
         <DropdownItem label={t("cmd.key")} rgOptions={KEY_OPTIONS} selectedOption={entry.keys} onChange={(o) => setEntry({ ...entry, keys: o.data })} />
       )}
-      <ButtonItem layout="below" onClick={() => move(-1)}>
-        {t("cmd.moveUp")}
-      </ButtonItem>
-      <ButtonItem layout="below" onClick={() => move(1)}>
-        {t("cmd.moveDown")}
-      </ButtonItem>
+      <DropdownItem label={t("cmd.slot")} rgOptions={SLOT_OPTIONS} selectedOption={pos} onChange={(o) => setPos(o.data)} />
     </ConfirmModal>
   );
 }
 
-export function CommandsSettings() {
-  const list = useConfig().quickCommands;
-  const pages = Math.max(1, Math.ceil(list.length / SLOTS));
-  const [page, setPage] = useState(0);
-  const [slot, setSlot] = useState<number | null>(null);
-  const current = Math.min(page, pages - 1);
-  const slots = pageSlots(list, current);
+/** Name, on/off, order and housekeeping of one wheel. */
+function WheelModal({ wheelId, closeModal }: { wheelId: string; closeModal?: () => void }) {
+  const start = latest().find((w) => w.id === wheelId);
+  const [name, setName] = useState(start?.name ?? "");
+  const [enabled, setEnabled] = useState(start?.enabled ?? true);
 
-  const edit = (i: number) => showModal(<EntryModal index={i} />);
-  const add = () => {
-    const next = latest();
-    next.push({ kind: "text", label: t("cmd.new"), text: "", submit: true });
-    save(next);
-    setPage(Math.floor((next.length - 1) / SLOTS));
-    edit(next.length - 1);
+  const change = (fn: (list: WheelDef[], i: number) => void) => {
+    const list = latest();
+    const i = list.findIndex((w) => w.id === wheelId);
+    if (i < 0) return;
+    fn(list, i);
+    save(list);
   };
-  const flip = (d: number) => setPage((current + d + pages) % pages);
-  const rowStyle = (active: boolean) => ({
-    display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 38, padding: "4px 12px",
-    textAlign: "left" as const, justifyContent: "flex-start", outline: active ? "2px solid #1a9fff" : "none",
-  });
+  const move = (delta: number) => {
+    change((list, i) => {
+      const to = i + delta;
+      if (to >= 0 && to < list.length) [list[i], list[to]] = [list[to], list[i]];
+    });
+    closeModal?.();
+  };
 
   return (
-    <>
-      <div style={{ padding: "8px 16px", opacity: 0.75, fontSize: 13 }}>{t("cmd.intro")}</div>
+    <ConfirmModal
+      strTitle={start?.name ?? t("cmd.wheels")}
+      strOKButtonText={t("cmd.save")}
+      strCancelButtonText={t("cmd.cancel")}
+      bDestructiveWarning={false}
+      onOK={() =>
+        change((list, i) => {
+          list[i].name = name.trim() || list[i].name;
+          // At least one wheel always stays on, otherwise L2 would open nothing.
+          const othersOn = list.some((w, j) => j !== i && w.enabled);
+          list[i].enabled = enabled || !othersOn;
+        })
+      }
+      closeModal={closeModal}
+    >
+      <TextField label={t("cmd.wheelName")} value={name} onChange={(e) => setName(e.target.value)} />
+      <ToggleField label={t("cmd.wheelEnabled")} description={t("cmd.wheelEnabled.desc")} checked={enabled} onChange={setEnabled} />
+      <Focusable style={{ display: "flex", gap: 8, padding: "8px 0" }} flow-children="horizontal">
+        <DialogButton style={actionBtn} onClick={() => move(-1)}>◀ {t("cmd.moveUp")}</DialogButton>
+        <DialogButton style={actionBtn} onClick={() => move(1)}>{t("cmd.moveDown")} ▶</DialogButton>
+        <DialogButton
+          style={actionBtn}
+          onClick={() => {
+            change((list, i) => list.splice(i + 1, 0, { ...list[i], id: newId(), name: `${list[i].name} ${t("cmd.copy")}`, slots: [...list[i].slots] }));
+            closeModal?.();
+          }}
+        >
+          {t("cmd.wheelDuplicate")}
+        </DialogButton>
+        <DialogButton
+          style={actionBtn}
+          onClick={() => {
+            showModal(
+              <ConfirmModal
+                strTitle={t("cmd.wheelDelete")}
+                strDescription={t("cmd.wheelDeleteConfirm")}
+                strOKButtonText={t("cmd.delete")}
+                strCancelButtonText={t("cmd.cancel")}
+                bDestructiveWarning
+                onOK={() => change((list, i) => list.splice(i, 1))}
+              />,
+            );
+            closeModal?.();
+          }}
+        >
+          {t("cmd.wheelDelete")}
+        </DialogButton>
+      </Focusable>
+    </ConfirmModal>
+  );
+}
+
+const actionBtn = { flex: 1, minWidth: 0, minHeight: 40, padding: "0 8px", whiteSpace: "nowrap" as const };
+
+const rowStyle = (active: boolean) => ({
+  display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 38, padding: "4px 12px",
+  textAlign: "left" as const, justifyContent: "flex-start", outline: active ? "2px solid #1a9fff" : "none",
+});
+
+/** One wheel: the drawn wheel next to its 8 slots. */
+function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void }) {
+  const wheels = useConfig().wheels;
+  const index = wheels.findIndex((w) => w.id === wheelId);
+  const wheel = wheels[index];
+  const [slot, setSlot] = useState<number | null>(null);
+  if (!wheel) return null;
+
+  return (
+    <FocusableAny autoFocus onCancelButton={onBack} onCancelActionDescription={t("cmd.back")}>
+      <div style={{ padding: "8px 16px" }}>
+        <DialogButton style={{ ...rowStyle(false), width: "auto", display: "inline-flex" }} onClick={onBack}>◀ {t("cmd.back")}</DialogButton>
+      </div>
       <div style={{ display: "flex", gap: 16, alignItems: "flex-start", padding: "0 8px" }}>
-        {/* The wheel as it will look in the terminal: the slot of the focused entry lights up. */}
+        {/* The wheel as it will look in the terminal: the slot of the focused row lights up. */}
         <div style={{ flex: "none", width: 330 }}>
-          <WheelDiagram slots={slots} selected={slot} page={current} pages={pages} insertOnly={false} size={330} centerHint={t("cmd.page") + " " + (current + 1)} />
+          <WheelDiagram slots={wheel.slots} name={wheel.name} selected={slot} page={index} pages={wheels.length} insertOnly={false} size={330} centerHint="" />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <Focusable style={{ display: "flex", gap: 8, marginBottom: 8, width: "100%" }} flow-children="horizontal">
-            <DialogButton style={{ flex: 1, minWidth: 0, padding: "0 8px" }} onClick={() => flip(-1)}>◀</DialogButton>
-            <DialogButton style={{ flex: 3, minWidth: 0, padding: "0 8px", whiteSpace: "nowrap" }} onClick={() => flip(1)}>{t("cmd.page")} {current + 1} / {pages}</DialogButton>
-            <DialogButton style={{ flex: 1, minWidth: 0, padding: "0 8px" }} onClick={() => flip(1)}>▶</DialogButton>
-          </Focusable>
-          {slots.map((c, k) => {
-            const i = current * SLOTS + k;
-            return c ? (
+          {Array.from({ length: SLOTS }, (_, k) => {
+            const c = wheel.slots[k];
+            return (
               <DialogButton
                 key={k}
                 style={rowStyle(slot === k)}
                 onGamepadFocus={() => setSlot(k)}
                 onGamepadBlur={() => setSlot((s) => (s === k ? null : s))}
-                onClick={() => edit(i)}
+                onClick={() => showModal(<SlotModal wheelId={wheelId} index={k} />)}
               >
                 <b style={{ width: 28, color: "#1a9fff" }}>{SLOT_NAMES[k]}</b>
                 <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {c.label}
-                  <span style={{ opacity: 0.55, marginLeft: 10, fontSize: 12 }}>{summary(c)}</span>
+                  {c ? (
+                    <>
+                      {c.label}
+                      <span style={{ opacity: 0.55, marginLeft: 10, fontSize: 12 }}>{summary(c)}</span>
+                    </>
+                  ) : (
+                    <span style={{ opacity: 0.4 }}>{t("cmd.empty")}</span>
+                  )}
                 </span>
               </DialogButton>
-            ) : null;
+            );
           })}
-          <DialogButton style={{ ...rowStyle(false), marginTop: 8 }} onClick={add}>{t("cmd.add")}</DialogButton>
-          <DialogButton style={{ ...rowStyle(false), marginTop: 4 }} onClick={() => save(DEFAULT_QUICK_COMMANDS)}>{t("cmd.reset")}</DialogButton>
         </div>
       </div>
+    </FocusableAny>
+  );
+}
+
+export function CommandsSettings() {
+  const cfg = useConfig();
+  const [editing, setEditing] = useState<string | null>(null);
+
+  if (editing) return <WheelEditor wheelId={editing} onBack={() => setEditing(null)} />;
+
+  const add = () => {
+    const w = newWheel(t("cmd.wheelNew"));
+    save([...latest(), w]);
+    setEditing(w.id);
+  };
+
+  return (
+    <>
+      <div style={{ padding: "8px 16px", opacity: 0.75, fontSize: 13 }}>{t("cmd.intro")}</div>
+      <ToggleField
+        label={t("cmd.submitDefault")}
+        description={t("cmd.submitDefault.desc")}
+        checked={cfg.quickCommandsSubmit}
+        onChange={(v) => setConfigValue({ quickCommandsSubmit: v })}
+      />
+      <div style={{ padding: "12px 16px 4px", fontSize: 12, fontWeight: 700, opacity: 0.6, textTransform: "uppercase" }}>{t("cmd.wheels")}</div>
+      <FocusableAny autoFocus style={{ padding: "0 8px" }}>
+        {cfg.wheels.map((w, i) => (
+          <Focusable key={w.id} style={{ display: "flex", gap: 8, marginBottom: 4, opacity: w.enabled ? 1 : 0.55 }} flow-children="horizontal">
+            <DialogButton style={{ ...rowStyle(false), flex: 1, minWidth: 0 }} onClick={() => setEditing(w.id)}>
+              <b style={{ width: 28, color: "#1a9fff" }}>{i + 1}</b>
+              <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                {w.name}
+                <span style={{ opacity: 0.55, marginLeft: 10, fontSize: 12 }}>
+                  {t("cmd.entries", { n: String(w.slots.filter(Boolean).length) })}
+                  {w.enabled ? "" : ` · ${t("cmd.wheelOff")}`}
+                </span>
+              </span>
+            </DialogButton>
+            <DialogButton style={{ ...rowStyle(false), width: "auto", flex: "none", padding: "4px 16px" }} onClick={() => showModal(<WheelModal wheelId={w.id} />)}>
+              {t("cmd.wheelOptions")}
+            </DialogButton>
+          </Focusable>
+        ))}
+        <DialogButton style={{ ...rowStyle(false), marginTop: 8 }} onClick={add}>{t("cmd.wheelAdd")}</DialogButton>
+        <DialogButton
+          style={{ ...rowStyle(false), marginTop: 4 }}
+          onClick={() =>
+            showModal(
+              <ConfirmModal
+                strTitle={t("cmd.reset")}
+                strDescription={t("cmd.resetConfirm")}
+                strOKButtonText={t("cmd.reset")}
+                strCancelButtonText={t("cmd.cancel")}
+                bDestructiveWarning
+                onOK={() => save(defaultWheels())}
+              />,
+            )
+          }
+        >
+          {t("cmd.reset")}
+        </DialogButton>
+      </FocusableAny>
     </>
   );
 }

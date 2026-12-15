@@ -18,7 +18,7 @@ import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
 import { ExitHint, HINT_CSS } from "./ExitHint";
 import { Wheel } from "./Wheel";
 import { Tutorial } from "./Tutorial";
-import { pageCount, pageSlots, payloadFor } from "../quickCommands";
+import { activeWheels, payloadFor, submits } from "../quickCommands";
 
 export const ROUTE = TERMINAL_ROUTE;
 
@@ -183,16 +183,18 @@ export function TerminalPage() {
         open: () => setWheel({ open: true, slot: null, page: 0, insertOnly: false }),
         select: (slot, insertOnly) => setWheel({ ...wheelRef.current, slot, insertOnly }),
         page: (delta) => {
-          const pages = pageCount(currentConfig().quickCommands);
+          const pages = Math.max(1, activeWheels(currentConfig().wheels).length);
           setWheel({ ...wheelRef.current, page: (wheelRef.current.page + delta + pages) % pages, slot: null });
         },
         close: (commit, insertOnly) => {
           const w = wheelRef.current;
           if (commit && w.slot !== null) {
-            const entry = pageSlots(currentConfig().quickCommands, w.page)[w.slot];
+            const aw = activeWheels(currentConfig().wheels);
+            const entry = aw[w.page % aw.length]?.slots[w.slot];
             if (entry) {
-              const data = payloadFor(entry, insertOnly);
-              if (entry.kind === "text" && entry.text.includes("\n") && !insertOnly) live.current.session.term.paste(entry.text + "\r");
+              const def = currentConfig().quickCommandsSubmit;
+              const data = payloadFor(entry, insertOnly, def);
+              if (entry.kind === "text" && entry.text.includes("\n") && submits(entry, insertOnly, def)) live.current.session.term.paste(entry.text + "\r");
               else if (data) sendData(data);
             }
           }
@@ -269,12 +271,13 @@ export function TerminalPage() {
         onButtonUp={(e: any) => handle(e, false)}
       >
         <div ref={areaRef} style={{ position: "absolute", inset: 0 }} />
-        {wheel.open && (
+        {wheel.open && activeWheels(cfg.wheels).length > 0 && (
           <Wheel
-            slots={pageSlots(cfg.quickCommands, wheel.page)}
+            slots={activeWheels(cfg.wheels)[wheel.page % activeWheels(cfg.wheels).length].slots}
+            name={activeWheels(cfg.wheels)[wheel.page % activeWheels(cfg.wheels).length].name}
             selected={wheel.slot}
             page={wheel.page}
-            pages={pageCount(cfg.quickCommands)}
+            pages={activeWheels(cfg.wheels).length}
             insertOnly={wheel.insertOnly}
           />
         )}

@@ -16,7 +16,7 @@ the controller only**. The intended split is roughly:
 - **~10% of the time: keystrokes Claude cannot do for you.** Confirm or cancel a prompt (A, B, Ctrl+C on View),
   cycle modes (Shift+Tab on Menu), move through menus (D-pad), scroll back through the chat (R2 + D-pad), or
   type something short with Steam's keyboard (hold X).
-- **Quick commands fill the gaps.** The L2 wheel holds 8 slots per page for the things you would otherwise
+- **Quick commands fill the gaps.** The L2 wheels hold 8 slots each for the things you would otherwise
   type: slash commands, `claude --resume`, `/clear`, a favorite shell one-liner. Pick with the D-pad or stick,
   release to run it (or press X to insert it without running).
 
@@ -53,7 +53,7 @@ run `claude` in Deck Terminal on the Deck itself.
 - Full-screen terminal on top of Steam's UI, powered by [xterm.js](https://xtermjs.org). Several terminals can stay
   open; leaving and re-entering keeps scrollback.
 - Every controller button is a configurable binding (tap and optional hold), edited in a Steam-style layout screen.
-- **Quick-command wheel** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it.
+- **Quick-command wheels** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it. Wheels are named, can be turned on or off, reordered and duplicated (L1/R1 flip between the ones that are on), and the default for pressing Enter after a text command is a setting. Ships with three: Claude Code, Shell and Keys.
 - **Switch terminals like desktops** (R2 + L1/R1): Settings (optional) on the far left, then your terminals in creation order. Pressing R1 past the last one opens a new terminal (optional). A small strip shows where you are.
 - **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code, `less` and `vim`.
 - Steam's on-screen keyboard, floating at the top or bottom, never resizes the terminal. Physical keyboards are translated too.
@@ -69,7 +69,7 @@ run `claude` in Deck Terminal on the Deck itself.
 | X | Tap: Backspace. Hold: open the Steam keyboard (X + D-pad Up/Down picks top/bottom) |
 | Y | Space |
 | L1 / R1 | Tab / Backspace |
-| L2 (hold) | Quick-command wheel (D-pad or left stick picks, release runs, X inserts without running, L1/R1 change page, B cancels) |
+| L2 (hold) | Quick-command wheel (D-pad or left stick picks, release runs, X does the opposite of the Enter setting once (insert without running by default), L1/R1 change wheel, B cancels) |
 | R2 (hold) + D-pad | Up/Down scroll, Left/Right jump to top/bottom |
 | R2 (hold) + L1 / R1 | Previous / next terminal (Settings is the first tab, optional) |
 | D-pad | Arrow keys |

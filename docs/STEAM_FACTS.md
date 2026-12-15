@@ -42,3 +42,6 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   the 1.8 s hide fallback in `TerminalPage.tsx`.
 - Failure-driven history worth remembering: styles injected in the wrong document (blank terminal), hidden TextField
   stealing gamepad focus, Steam consuming the B that closes the keyboard, `animation: none` stalling Steam's page unmount.
+- Decky UI typings: `Focusable` supports `autoFocus`, `onCancelButton` and `onCancelActionDescription` at runtime but its typings omit them (cast to `any`); `DialogButton` has no `autoFocus`. After a view swap inside Settings, focus falls back to the sidebar unless the new view's container has `autoFocus`. B on a Settings sub-view leaves Settings unless the view handles `onCancelButton`.
+- Steam's footer glyphs (A/B/MENU) follow the last controller that sent input: the virtual Xbox 360 pad switches them to Xbox style until a real Deck button is pressed.
+- The plugin panel in Quick Access does not refresh its terminal list while it is open; leave and re-enter it.

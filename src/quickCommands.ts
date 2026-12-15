@@ -1,6 +1,12 @@
-/** Quick-command wheel entries. Stored in config.json as `quickCommands` (typed in src/config.ts). */
+/**
+ * Quick-command wheels. Stored in config.json as `wheels` (typed in src/config.ts).
+ * A wheel is a named set of 8 slots; wheels can be turned on/off and reordered, and L1/R1 flip between the
+ * wheels that are on, in order.
+ */
+import { t } from "./i18n";
 
 export type QuickCommand =
+  /** `submit`: press Enter after the text. Undefined = follow the global `quickCommandsSubmit` setting. */
   | { kind: "text"; label: string; text: string; submit?: boolean }
   | { kind: "keys"; label: string; keys: KeyName };
 
@@ -23,49 +29,85 @@ export const KEY_SEQUENCES: Record<KeyName, string> = {
   enter: "\r",
 };
 
-const text = (label: string, t: string = label, submit = true): QuickCommand => ({ kind: "text", label, text: t, submit });
-const keys = (label: string, k: KeyName): QuickCommand => ({ kind: "keys", label, keys: k });
-
-/** 8 entries per wheel page, in slot order: N, NE, E, SE, S, SW, W, NW. */
-export const DEFAULT_QUICK_COMMANDS: QuickCommand[] = [
-  // Page 1: most used
-  keys("Ctrl+C", "ctrl+c"),
-  keys("Shift+Tab", "shift+tab"),
-  keys("Esc Esc", "esc esc"),
-  text("claude"),
-  text("/clear"),
-  text("/compact"),
-  text("claude --continue"),
-  text("/resume"),
-  // Page 2
-  text("claude --resume"),
-  text("/model"),
-  text("/help"),
-  keys("Ctrl+D", "ctrl+d"),
-  keys("Ctrl+L", "ctrl+l"),
-  keys("Home", "home"),
-  keys("End", "end"),
-  keys("Tab", "tab"),
-  // Page 3
-  keys("PgUp", "pgup"),
-  keys("PgDn", "pgdn"),
-  text("ls -la"),
-  text("cd ~"),
-  text("git status"),
-  text("git diff"),
-];
-
+/** Slots per wheel, in order: N, NE, E, SE, S, SW, W, NW. */
 export const SLOTS = 8;
 
-export const pageCount = (entries: QuickCommand[]): number => Math.max(1, Math.ceil(entries.length / SLOTS));
-
-/** Entries of one page, always SLOTS long (holes are null). */
-export function pageSlots(entries: QuickCommand[], page: number): Array<QuickCommand | null> {
-  return Array.from({ length: SLOTS }, (_, i) => entries[page * SLOTS + i] ?? null);
+export interface WheelDef {
+  id: string;
+  name: string;
+  /** Turned-off wheels stay saved but are skipped by the L2 wheel. */
+  enabled: boolean;
+  /** Always SLOTS long; null = empty slot. */
+  slots: Array<QuickCommand | null>;
 }
 
-/** What to send for an entry. `insertOnly` leaves out the final Enter. */
-export function payloadFor(c: QuickCommand, insertOnly: boolean): string {
+const text = (label: string, t: string = label): QuickCommand => ({ kind: "text", label, text: t });
+const keys = (label: string, k: KeyName): QuickCommand => ({ kind: "keys", label, keys: k });
+
+/** Pads or trims a list of entries to exactly SLOTS. */
+export const toSlots = (entries: Array<QuickCommand | null>): Array<QuickCommand | null> =>
+  Array.from({ length: SLOTS }, (_, i) => entries[i] ?? null);
+
+export const newId = (): string => Math.random().toString(36).slice(2, 10);
+
+export const newWheel = (name: string, entries: Array<QuickCommand | null> = []): WheelDef => ({
+  id: newId(), name, enabled: true, slots: toSlots(entries),
+});
+
+/**
+ * One theme per wheel. The cardinals (N, E, S, W) hold the most used entries. Keys that are bound to buttons by
+ * default (Ctrl+C, Shift+Tab, Tab) are left out. Slash commands were checked against the Claude Code commands
+ * reference.
+ */
+export function defaultWheels(): WheelDef[] {
+  return [
+    {
+      id: "claude", name: t("wheel.name.claude"), enabled: true,
+      slots: toSlots([
+        text("/clear"), text("/rewind"), text("/compact"), text("/context"),
+        text("/resume"), text("/usage"), text("/model"), text("/help"),
+      ]),
+    },
+    {
+      id: "shell", name: t("wheel.name.shell"), enabled: true,
+      slots: toSlots([
+        text("claude"), text("claude --continue"), text("claude --resume"), text("git status"),
+        text("git diff"), text("git log --oneline -10"), text("ls -la"), text("cd ~"),
+      ]),
+    },
+    {
+      id: "keys", name: t("wheel.name.keys"), enabled: true,
+      // The last slot is free for your own entry.
+      slots: toSlots([
+        keys("PgUp", "pgup"), keys("Esc Esc", "esc esc"), keys("End", "end"), keys("Ctrl+D", "ctrl+d"),
+        keys("PgDn", "pgdn"), keys("Ctrl+L", "ctrl+l"), keys("Home", "home"),
+      ]),
+    },
+  ];
+}
+
+/** Converts the old flat `quickCommands` list (8 entries per page) into wheels. */
+export function wheelsFromLegacy(list: QuickCommand[]): WheelDef[] {
+  const out: WheelDef[] = [];
+  for (let i = 0; i < list.length; i += SLOTS) {
+    out.push(newWheel(`${t("cmd.wheelNew")} ${out.length + 1}`, list.slice(i, i + SLOTS)));
+  }
+  return out.length ? out : defaultWheels();
+}
+
+/** The wheels L1/R1 flip between, in order. */
+export const activeWheels = (wheels: WheelDef[]): WheelDef[] => wheels.filter((w) => w.enabled);
+
+/**
+ * Whether an entry is followed by Enter. Text entries use their own `submit` or else the global default;
+ * `flip` (X held while releasing the wheel) does the opposite once.
+ */
+export function submits(c: QuickCommand, flip: boolean, submitDefault: boolean): boolean {
+  return c.kind === "text" && ((c.submit ?? submitDefault) !== flip);
+}
+
+/** What to send for an entry. */
+export function payloadFor(c: QuickCommand, flip: boolean, submitDefault: boolean): string {
   if (c.kind === "keys") return KEY_SEQUENCES[c.keys] ?? "";
-  return c.text + (c.submit && !insertOnly ? "\r" : "");
+  return c.text + (submits(c, flip, submitDefault) ? "\r" : "");
 }

@@ -2,7 +2,7 @@ import { appendConfig, getConfigRaw } from "./backend";
 import type { HintPosition } from "./terminal/ExitHint";
 import type { Bindings } from "./bindings";
 import type { ThemeName } from "./themes";
-import { DEFAULT_QUICK_COMMANDS, QuickCommand } from "./quickCommands";
+import { QuickCommand, WheelDef, defaultWheels, wheelsFromLegacy } from "./quickCommands";
 
 export interface Config {
   /** Command run by new terminals. Empty = login shell. */
@@ -36,8 +36,10 @@ export interface Config {
   tutorialSeen: boolean;
   /** Per-button overrides of the default bindings (see bindings.ts). */
   bindings: Bindings;
-  /** Entries of the L2 wheel, 8 per page (slot order N, NE, E, SE, S, SW, W, NW). */
-  quickCommands: QuickCommand[];
+  /** The L2 quick-command wheels: named, reorderable and individually switchable (see quickCommands.ts). */
+  wheels: WheelDef[];
+  /** Default for text wheel entries: press Enter after them (an entry's own `submit` overrides it). */
+  quickCommandsSubmit: boolean;
 }
 
 export const DEFAULT_CONFIG: Config = {
@@ -65,7 +67,8 @@ export const DEFAULT_CONFIG: Config = {
   settingsTab: true,
   newTerminalOnRight: true,
   tutorialSeen: false,
-  quickCommands: DEFAULT_QUICK_COMMANDS,
+  wheels: defaultWheels(),
+  quickCommandsSubmit: true,
 };
 
 let cached: Config = { ...DEFAULT_CONFIG };
@@ -84,6 +87,9 @@ export async function loadConfig(): Promise<Config> {
   try {
     const stored = (await getConfigRaw()) as Partial<Config> & { bHoldMs?: number };
     cached = { ...DEFAULT_CONFIG, ...stored };
+    // Older configs kept one flat list of entries (8 per page); it is now a list of wheels.
+    const legacy = (stored as { quickCommands?: QuickCommand[] }).quickCommands;
+    if (!stored.wheels && Array.isArray(legacy) && legacy.length) cached.wheels = wheelsFromLegacy(legacy);
     // Older configs stored per-button hold times; the hold time is global now.
     if (stored.holdMs === undefined && stored.bHoldMs !== undefined) cached.holdMs = stored.bHoldMs;
     notify();

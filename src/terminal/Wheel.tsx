@@ -1,5 +1,6 @@
 import { t } from "../i18n";
-import { QuickCommand, SLOTS } from "../quickCommands";
+import { currentConfig } from "../config";
+import { QuickCommand, SLOTS, submits } from "../quickCommands";
 
 const R_IN = 70;
 const R_OUT = 205;
@@ -21,6 +22,8 @@ const short = (s: string, n = 13) => (s.length > n ? s.slice(0, n - 1) + "…" :
 
 export interface WheelProps {
   slots: Array<QuickCommand | null>;
+  /** Name of the wheel, shown in the center while nothing is selected. */
+  name?: string;
   selected: number | null;
   page: number;
   pages: number;
@@ -29,7 +32,7 @@ export interface WheelProps {
 
 /** The wheel drawing alone (used by the terminal overlay and by the commands editor). */
 export function WheelDiagram({
-  slots, selected, page, pages, insertOnly, size = SIZE, centerHint,
+  slots, name, selected, page, pages, insertOnly, size = SIZE, centerHint,
 }: WheelProps & { size?: number; centerHint?: string }) {
   const sel = selected !== null ? slots[selected] : null;
   return (
@@ -58,10 +61,10 @@ export function WheelDiagram({
       })}
       <circle cx={C} cy={C} r={R_IN - 6} fill="rgba(14,18,26,0.95)" stroke="rgba(255,255,255,0.2)" />
       <text x={C} y={C - 12} textAnchor="middle" fontSize={14} fill="#fff" fontWeight={700}>
-        {sel ? short(sel.label, 16) : t("wheel.choose")}
+        {sel ? short(sel.label, 16) : (name ? short(name, 16) : t("wheel.choose"))}
       </text>
       <text x={C} y={C + 8} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.7)">
-        {sel ? (insertOnly ? t("wheel.insertOnly") : sel.kind === "keys" ? t("wheel.sendKey") : t("wheel.run")) : (centerHint ?? t("wheel.hint"))}
+        {sel ? (sel.kind === "keys" ? t("wheel.sendKey") : submits(sel, insertOnly, currentConfig().quickCommandsSubmit) ? t("wheel.run") : t("wheel.insertOnly")) : (centerHint ?? t("wheel.hint"))}
       </text>
       {pages > 1 && (
         <text x={C} y={C + 26} textAnchor="middle" fontSize={11} fill="rgba(255,255,255,0.6)">
@@ -88,7 +91,7 @@ export function Wheel(props: WheelProps) {
     >
       <WheelDiagram {...props} />
       <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, textAlign: "center", color: "rgba(255,255,255,0.75)", fontSize: 13 }}>
-        Release L2: run · X: insert without Enter · B: cancel
+        {t(currentConfig().quickCommandsSubmit ? "wheel.footerRun" : "wheel.footerInsert")}
       </div>
     </div>
   );
