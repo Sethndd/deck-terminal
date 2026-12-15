@@ -10,8 +10,9 @@ read it before touching input, scrolling or page stacking.
   `src/i18n.ts` (EN source + ES).
 - Host is SteamOS (read-only root, replaced on every system update). Do not modify `/usr` or `/etc`. Restarting
   `plugin_loader` needs sudo and kills all running terminals: ask the user to run it.
-- Git: commit locally at each verified milestone, never force-push, never rewrite pushed history. Push only when
-  the maintainer asks. Remote `origin` = `Sethndd/deck-terminal`.
+- Git: work on `develop` (never commit to `main`; it changes only through the release pull request, see
+  `docs/RELEASING.md`). Commit locally at each verified milestone, never force-push, never rewrite pushed history. Push only
+  when the maintainer asks. Remote `origin` = `Sethndd/deck-terminal`.
 - Never use hashed Steam class names directly: resolve through `classMap` / `resolveClasses()`.
 - Do not copy code from the original Decky Terminal plugin; it was inspiration only.
 - Never commit secrets; `.gitignore` excludes `node_modules/`, `dist/`, `*.map`.
