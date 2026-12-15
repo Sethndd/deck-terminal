@@ -362,12 +362,6 @@ export function CommandsSettings() {
   return (
     <>
       <HintText>{t("cmd.intro")}</HintText>
-      <ToggleField
-        label={t("cmd.submitDefault")}
-        description={t("cmd.submitDefault.desc")}
-        checked={submitDefault}
-        onChange={(v) => setConfigValue({ quickCommandsSubmit: v })}
-      />
       <SectionLabel>{t("cmd.wheels")}</SectionLabel>
       <HintText pad="0 16px 6px" alpha={0.7}>
         <GlyphText text={picked ? t("cmd.reorderActive") : t("cmd.reorderHint")} />
@@ -448,8 +442,17 @@ export function CommandsSettings() {
           );
         })}
         <DialogButton style={{ ...rowStyle(false), marginTop: 8 }} onClick={act(add)}>{t("cmd.wheelAdd")}</DialogButton>
+      </FocusableAny>
+      <SectionLabel>{t("cmd.textEntries")}</SectionLabel>
+      <ToggleField
+        label={t("cmd.submitDefault")}
+        description={t("cmd.submitDefault.desc")}
+        checked={submitDefault}
+        onChange={(v) => setConfigValue({ quickCommandsSubmit: v })}
+      />
+      <div style={{ padding: "0 8px" }}>
         <DialogButton
-          style={{ ...rowStyle(false), marginTop: 4 }}
+          style={{ ...rowStyle(false), marginTop: 12 }}
           onClick={act(() =>
             showModal(
               <ConfirmModal
@@ -465,7 +468,7 @@ export function CommandsSettings() {
         >
           {t("cmd.reset")}
         </DialogButton>
-      </FocusableAny>
+      </div>
     </>
   );
 }

@@ -22,7 +22,7 @@ read it before touching input, scrolling or page stacking.
 - `main.py` — backend: PTY sessions over vendored `py_modules/ptyprocess`, `loop.add_reader`, 512 KB raw ring
   buffer, OSC title, config file (`~/homebrew/settings/deck-terminal/config.json`, deep-merge `append_config`).
   Env gets `XDG_RUNTIME_DIR`/`DBUS_SESSION_BUS_ADDRESS`/`PULSE_SERVER` (needed for Claude Code voice).
-- `src/index.tsx` — plugin entry, QAM panel, routes (`/deck-terminal/terminals/:id`, `/settings`, `/buttons`),
+- `src/index.tsx` — plugin entry, QAM panel, routes (`/deck-terminal/terminals/:id`, `/settings`),
   `__deckTerminal` debug handle (`add`, `clearAll`, `setConfig`, `sessions`, `trace`, `debug`).
 - `src/terminal/` — `store.ts` (xterm instances kept alive per id), `TerminalPage.tsx` (full-screen page),
   `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx`, `ExitHint.tsx`, `Tutorial.tsx`,
@@ -33,7 +33,7 @@ read it before touching input, scrolling or page stacking.
   `src/quickCommands.ts` (wheels: named sets of 8 slots, on/off + order, default wheels, Enter logic), `src/config.ts` (typed config, `setConfigValue`, `subscribeConfig`),
   `src/themes.ts`, `src/tutorial.ts`, `src/ui/Glyph.tsx` (Deck glyphs in text via `[L2]` `[UP]` tokens).
 - `src/settings/` — Settings window (SidebarNavigation): Terminal, Buttons, Quick commands, Help;
-  `ButtonsEditor.tsx` is the full-screen Steam-style layout editor.
+  `ButtonsSettings.tsx` is one long list with a row per button (A edits it, Menu resets it); the wheel list is in `CommandsSettings.tsx`.
 - `src/steam/` — `chrome.ts` (stacking override, injected CSS, class lookup), `keyboard.ts` (keyboard placement).
 - `assets/DeckTerminalSymbols.woff2` — bundled icon fallback font (licenses in `THIRD_PARTY_LICENSES`).
 
@@ -80,8 +80,8 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
 - Focusable `onButtonDown` drops the 2nd direction of a D-pad chord; the raw channel
   `SteamClient.Input.RegisterForControllerInputMessages` reports every input (ids in `docs/STEAM_FACTS.md`).
 - Left stick = D-pad events (cardinals only). Right stick and rear grips never reach plugins.
-- Steam's own layout screens use fixed coordinates for exact leader lines; Steam's spatial nav only moves along
-  one axis in absolute layouts, so `ButtonsEditor` routes D-pad moves through an explicit focus graph.
+- Steam's spatial nav only moves along one axis in absolute layouts. The old full-screen button editor needed an explicit
+  focus graph for that; it was replaced by a plain list (see `docs/BACKLOG.md` history in `git log`).
 
 ## Decisions
 - Name Deck Terminal, id `deck-terminal`, MIT license (confirm before a public release).

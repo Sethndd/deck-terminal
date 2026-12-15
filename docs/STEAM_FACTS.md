@@ -40,7 +40,7 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   Up/Down there keeps the focus on the row (used by the wheel reorder mode). `onCancelButton` replaces B's default for the whole
   subtree, so pass it only while a mode is active (picked-up wheel); otherwise B no longer leaves the page.
 - A focused node that changes position in its list (re-sorted rows) loses the gamepad focus (the footer drops "A SELECT"). Call
-  `navRef.current.TakeFocus()` after the move; `ButtonsEditor` and the wheel list do.
+  `navRef.current.TakeFocus()` after the move; the wheel list and the panel list do.
 - DialogButton `onClick` runs on A even when a parent handles the same press: bubbling goes child to parent, so a parent cannot
   pre-empt it. To make A mean something else in a mode, branch inside the child's `onClick`.
 - Quick Access always opens on Quick Settings (gear), not on the last tab. To reach the plugin with the pad: Guide+A, Down x4,

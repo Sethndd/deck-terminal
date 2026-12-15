@@ -52,7 +52,7 @@ run `claude` in Deck Terminal on the Deck itself.
 
 - Full-screen terminal on top of Steam's UI, powered by [xterm.js](https://xtermjs.org). Several terminals can stay
   open; leaving and re-entering keeps scrollback.
-- Every controller button is a configurable binding (tap and optional hold), edited in a Steam-style layout screen, with
+- Every controller button is a configurable binding (tap and optional hold), edited from one long list in Settings, with
   56 bindable actions: Enter/Esc/Tab, arrows, Shift as a held modifier, line editing (Ctrl+A/E/K/U/W/R/Z, Alt+B/F/D),
   Insert/Delete, F1-F12, scroll, tab switching and more.
 - **Quick-command wheels** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it. Wheels are named, can be turned on or off, reordered and duplicated (L1/R1 flip between the ones that are on), and the default for pressing Enter after a text command is a setting. Reorder them from the list with the D-pad (Y) or by dragging on the touchscreen. A text entry can hold keys in braces, such as `git status{enter}` or `{ctrl+z}`. Ships with three: Claude Code, Shell and Keys.

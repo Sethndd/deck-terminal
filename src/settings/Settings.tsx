@@ -1,6 +1,6 @@
 import { SidebarNavigation } from "@decky/ui";
 import { t } from "../i18n";
-import { ButtonsSettings } from "./ButtonsEditor";
+import { ButtonsSettings } from "./ButtonsSettings";
 import { CommandsSettings } from "./CommandsSettings";
 import { HelpSettings } from "./HelpSettings";
 import { TerminalSettings } from "./TerminalSettings";
