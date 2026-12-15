@@ -47,6 +47,8 @@ export const ACTIONS: ActionDef[] = [
   { id: "scroll_down", label: t("act.scroll_down"), group: "Scroll", mode: "press", repeat: true },
   { id: "scroll_top", label: t("act.scroll_top"), group: "Scroll", mode: "press" },
   { id: "scroll_bottom", label: t("act.scroll_bottom"), group: "Scroll", mode: "press" },
+  { id: "shift", label: "Shift", group: "Keys", mode: "modifier",
+    help: "While held, other buttons send their key with Shift (D-pad = Shift+arrows, Tab = Shift+Tab, ...)." },
   { id: "scroll_mode", label: t("act.scroll_mode"), group: "Scroll", mode: "modifier",
     help: "While held: D-pad Up/Down scroll, Left/Right jump to top/bottom, L1/R1 switch terminal (also scrolls full-screen apps like Claude Code)." },
   { id: "wheel", label: t("act.wheel"), group: "Tools", mode: "modifier",

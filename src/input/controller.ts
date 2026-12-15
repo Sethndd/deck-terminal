@@ -3,6 +3,7 @@ import { ACTION_BY_ID } from "../actions";
 import { resolveBindings } from "../bindings";
 import { currentConfig } from "../config";
 import { Btn } from "./buttons";
+import { translateKey } from "./keys";
 import { isRawHeld } from "./raw";
 
 /**
@@ -86,9 +87,24 @@ export function createController(h: ControllerHooks) {
   };
 
   // ---- actions ----------------------------------------------------------------------------------------
+  // Actions that have a DOM key name, so a held "shift" modifier can re-encode them with Shift (xterm style).
+  const SHIFTABLE: Record<string, string> = {
+    up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight",
+    tab: "Tab", home: "Home", end: "End", pgup: "PageUp", pgdn: "PageDown",
+    enter: "Enter", backspace: "Backspace", escape: "Escape", space: " ",
+  };
+  const shiftHeld = () => [...modifiers.values()].includes("shift");
+
   const perform = (id: string) => {
     const def = ACTION_BY_ID[id];
     if (!def) return;
+    if (SHIFTABLE[id] && shiftHeld()) {
+      const bytes = translateKey(
+        { key: SHIFTABLE[id], shiftKey: true, altKey: false, ctrlKey: false, metaKey: false },
+        h.term().modes.applicationCursorKeysMode,
+      );
+      if (bytes) return h.send(bytes);
+    }
     if (def.seq) return h.send(def.seq);
     switch (id) {
       case "up": return h.send(arrow("A"));
