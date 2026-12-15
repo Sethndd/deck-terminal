@@ -102,7 +102,7 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
       />
       {entry.kind === "text" ? (
         <>
-          <TextField label={t("cmd.text")} value={entry.text} onChange={(e) => setEntry({ ...entry, text: e.target.value })} />
+          <TextField label={t("cmd.text")} description={t("cmd.text.desc")} value={entry.text} onChange={(e) => setEntry({ ...entry, text: e.target.value })} />
           <DropdownItem
             label={t("cmd.submit")}
             description={t("cmd.submit.desc")}

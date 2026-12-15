@@ -18,7 +18,7 @@ import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
 import { ExitHint, HINT_CSS } from "./ExitHint";
 import { Wheel } from "./Wheel";
 import { Tutorial } from "./Tutorial";
-import { activeWheels, payloadFor, submits } from "../quickCommands";
+import { activeWheels, hasKeyTokens, payloadFor, submits } from "../quickCommands";
 
 export const ROUTE = TERMINAL_ROUTE;
 
@@ -203,7 +203,7 @@ export function TerminalPage() {
             if (entry) {
               const def = currentConfig().quickCommandsSubmit;
               const data = payloadFor(entry, insertOnly, def);
-              if (entry.kind === "text" && entry.text.includes("\n") && submits(entry, insertOnly, def)) live.current.session.term.paste(entry.text + "\r");
+              if (entry.kind === "text" && entry.text.includes("\n") && !hasKeyTokens(entry.text) && submits(entry, insertOnly, def)) live.current.session.term.paste(entry.text + "\r");
               else if (data) sendData(data);
             }
           }

@@ -4,7 +4,7 @@ import { ACTIONS, ACTION_BY_ID } from "../src/actions";
 import { DEFAULT_BINDINGS, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
-import { WheelDef, canTurnOffWheel, chordBytes, moveWheel, newWheel, partitionWheels } from "../src/quickCommands";
+import { WheelDef, canTurnOffWheel, chordBytes, expandKeyTokens, hasKeyTokens, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
 
@@ -98,6 +98,37 @@ check("out of range is ignored", moveWheel(allOn, "A", 3) === allOn && moveWheel
 check("same position is ignored", moveWheel(allOn, "B", 1) === allOn);
 check("unknown id is ignored", moveWheel(allOn, "Z", 0) === allOn);
 check("move does not mutate the input", names(allOn) === "A,B,C" && (moveWheel(allOn, "A", 2), names(allOn)) === "A,B,C");
+
+// ---- keys inside text entries ------------------------------------------------------------------------------
+const P = (s: string) => json(parseKeyToken(s));
+check("token enter", P("enter") === json({ key: "Enter" }), P("enter"));
+check("token ctrl+z", P("ctrl+z") === json({ key: "z", ctrl: true }), P("ctrl+z"));
+check("token is case-insensitive", P("Ctrl+Alt+Shift+Up") === json({ key: "ArrowUp", ctrl: true, alt: true, shift: true }), P("Ctrl+Alt+Shift+Up"));
+check("token f5", P("f5") === json({ key: "F5" }), P("f5"));
+check("token f12", P("F12") === json({ key: "F12" }));
+check("token ctrl+1 (digit with modifier)", P("ctrl+1") === json({ key: "1", ctrl: true }));
+for (const bad of ["f13", "f0", "1", "a", "foo", "ctrl+foo", "meta+a", ".Names", "", "ctrl+", "print $1", "ctrl+ctrl+"]) check(`not a token: ${JSON.stringify(bad)}`, parseKeyToken(bad) === undefined, P(bad));
+
+const X = (s: string) => expandKeyTokens(s);
+check("expand command + enter", X("git status{enter}") === "git status\r");
+check("expand ctrl+z", X("{ctrl+z}") === "\x1a");
+check("expand esc then vim command", X("{esc}:wq{enter}") === "\x1b:wq\r");
+check("expand repeated keys", X("x{up}{up}") === "x\x1b[A\x1b[A");
+check("expand F5", X("{F5}") === "\x1b[15~");
+check("plain text unchanged", X("ls -la") === "ls -la");
+check("awk braces unchanged", X("awk '{print $1}'") === "awk '{print $1}'");
+check("go template braces unchanged", X("docker ps --format '{{.Names}}'") === "docker ps --format '{{.Names}}'");
+check("brace expansion unchanged", X("echo {a,b}") === "echo {a,b}");
+check("lone digit braces unchanged", X("sed 's/x/{1}/'") === "sed 's/x/{1}/'");
+check("unclosed brace unchanged", X("{enter") === "{enter");
+check("hasKeyTokens true", hasKeyTokens("a{enter}") && hasKeyTokens("{ctrl+c}"));
+check("hasKeyTokens false", !hasKeyTokens("awk '{print}'") && !hasKeyTokens("{{.X}}") && !hasKeyTokens("plain"));
+
+const txt = (text: string, submit?: boolean) => ({ kind: "text" as const, label: "x", text, ...(submit === undefined ? {} : { submit }) });
+check("payload with tokens, no submit", payloadFor(txt("a{tab}", false), false, true) === "a\t");
+check("payload with tokens, submit", payloadFor(txt("a{tab}", true), false, false) === "a\t\r");
+check("payload follows the global default", payloadFor(txt("ls"), false, true) === "ls\r" && payloadFor(txt("ls"), false, false) === "ls");
+check("payload X flips the default once", payloadFor(txt("ls"), true, true) === "ls");
 
 console.log(fail ? `${fail} FAILED` : "ALL PASSED");
 process.exit(fail ? 1 : 0);

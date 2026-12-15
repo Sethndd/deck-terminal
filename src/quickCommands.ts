@@ -173,9 +173,45 @@ export function submits(c: QuickCommand, flip: boolean, submitDefault: boolean):
   return c.kind === "text" && ((c.submit ?? submitDefault) !== flip);
 }
 
+// ---- keys inside text: "git status{enter}", "{ctrl+z}", "{alt+b}", "{f5}" -----------------------------------
+const KEY_NAMES: Record<string, string> = {
+  enter: "Enter", return: "Enter", esc: "Escape", escape: "Escape", tab: "Tab", space: " ", backspace: "Backspace", bs: "Backspace",
+  delete: "Delete", del: "Delete", insert: "Insert", ins: "Insert", up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft",
+  right: "ArrowRight", home: "Home", end: "End", pgup: "PageUp", pageup: "PageUp", pgdn: "PageDown", pagedown: "PageDown",
+  escesc: "EscEsc",
+};
+const TOKEN = /\{([^{}]+)\}/g;
+
+/**
+ * The chord named by the inside of a `{...}` token, or undefined when it is not one. Modifiers are ctrl, alt, shift joined
+ * with "+". Named keys (enter, esc, up, f5...) are valid alone; a single letter, digit or symbol only counts with a modifier,
+ * so ordinary text such as `{1}` or Go's `{{.Name}}` is left alone.
+ */
+export function parseKeyToken(inner: string): { key: string; ctrl?: boolean; alt?: boolean; shift?: boolean } | undefined {
+  const parts = inner.trim().toLowerCase().split("+");
+  const name = parts.pop() ?? "";
+  const mods = new Set(parts);
+  if (![...mods].every((m) => m === "ctrl" || m === "alt" || m === "shift")) return undefined;
+  const fn = /^f([1-9]|1[0-2])$/.exec(name);
+  let key: string | undefined = KEY_NAMES[name] ?? (fn ? `F${fn[1]}` : undefined);
+  if (!key && mods.size > 0 && name.length === 1 && CHORD_KEYS.some(([k]) => k === name)) key = name;
+  if (!key) return undefined;
+  return { key, ...(mods.has("ctrl") && { ctrl: true }), ...(mods.has("alt") && { alt: true }), ...(mods.has("shift") && { shift: true }) };
+}
+
+/** Whether a text entry contains at least one key token. */
+export const hasKeyTokens = (text: string): boolean => [...text.matchAll(TOKEN)].some((m) => parseKeyToken(m[1]) !== undefined);
+
+/** The bytes for a text entry: key tokens become their key's bytes, everything else is sent as typed. */
+export const expandKeyTokens = (text: string): string =>
+  text.replace(TOKEN, (whole, inner: string) => {
+    const chord = parseKeyToken(inner);
+    return chord ? chordBytes(chord) : whole;
+  });
+
 /** What to send for an entry. */
 export function payloadFor(c: QuickCommand, flip: boolean, submitDefault: boolean): string {
   if (c.kind === "keys") return KEY_SEQUENCES[c.keys] ?? "";
   if (c.kind === "chord") return chordBytes(c);
-  return c.text + (submits(c, flip, submitDefault) ? "\r" : "");
+  return expandKeyTokens(c.text) + (submits(c, flip, submitDefault) ? "\r" : "");
 }

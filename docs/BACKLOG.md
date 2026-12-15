@@ -12,9 +12,12 @@ Pending features and improvements, most important first. When a feature ships, d
 2. **Quick commands rework** *(in progress)*. Done: cohesive default wheels (Claude Code, Shell, Keys), wheels as named units
    (on/off, reorder, duplicate, delete), Enter behavior as a setting plus a per-entry override, X = the opposite once, and key
    chords (Ctrl/Alt/Shift + any key) built in the entry editor with toggles and a key dropdown.
-   **Needs more work:** the chord builder is functional but clunky (3 toggles plus a ~75-item dropdown). Research a better way
-   to define shortcuts, for example recording the next key from the Steam keyboard (unverified: does its Ctrl emit a real
-   modifier?), or typing a syntax such as `{ctrl+z}` inside text entries.
+   Keys can now also be typed inside a text entry: `git status{enter}`, `{esc}:wq{enter}`, `{ctrl+z}`, `{alt+b}`, `{f5}`, `{up}`
+   (named keys work alone; a letter/digit needs a modifier; any other braces stay text). Parser and tests in `quickCommands.ts` /
+   `tests/redesign.test.ts`; **not yet tried on the Deck** (editor hint text and the wheel send). Still open: the chord builder
+   dialog (3 toggles plus a ~75-item dropdown) could be replaced by this syntax or by recording a key from the Steam keyboard
+   (unverified: does its Ctrl emit a real modifier?). Note: with "Press Enter after text commands" on, `...{enter}` sends two
+   Enters; set that entry's Enter to "never".
    Left: create/edit entries from the wheel itself with Y and the Steam keyboard (no trip to Settings); optionally save the text
    currently typed in the shell as an entry; wheel import/export; context-aware default wheel (by the terminal title).
 3. **Public release (outside the Decky store).** Packaging (`scripts/package.sh`), README install section and metadata are done. Screenshots are in `docs/screenshots/`. Left: a plugin image, confirm the MIT license, make the repo public and attach the ZIP to a GitHub release. The official store
