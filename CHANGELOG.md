@@ -5,6 +5,14 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Fixed
+- **Steam keyboard with Decky Loader 4.0 / the new Steam client:** the keyboard opened underneath the terminal page and was
+  closed by a 3 s timeout, because the `VirtualKeyboardContainer` class it was found by no longer exists. It is now found by its
+  React `navID` ("virtual keyboard"), and "open" is read from Steam's `VirtualKeyboardVisible` class.
+- **Cursor in a plain shell:** xterm draws no cursor until it is marked initialized (DOM focus or the alternate screen), so only
+  full-screen programs such as Claude Code showed one. It is initialized on open and the inactive style follows the cursor style
+  setting.
+
 ## [0.2.0] - 2026-12-14
 
 A frontend redesign: one coherent look across the panel, Settings and the in-terminal overlays, plus quality-of-life features
