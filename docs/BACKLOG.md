@@ -16,10 +16,10 @@ Pending features and improvements, most important first. When a feature ships, d
    per-entry "never submit, ignore X" flag. Recording a key from the Steam keyboard was dropped (unverified Ctrl).
    Left: create/edit entries from the wheel itself with Y and the Steam keyboard (no trip to Settings); optionally save the text
    currently typed in the shell as an entry; wheel import/export; context-aware default wheel (by the terminal title).
-2. **Public release (outside the Decky store).** Packaging (`scripts/package.sh`), README, metadata, screenshots and the
-   0.2.0 ZIP are done (steps: `docs/RELEASING.md`). Left: a plugin image (`plugin.json` has an empty `image`), confirm the MIT
-   license, make the repo public, attach the ZIP to a GitHub release and check that it installs through Decky's Manual Plugin
-   Install on the Deck. The official store is closed to us: its policy rejects plugins written mostly with generative AI.
+2. **Public release (outside the Decky store).** Done: packaging (`scripts/package.sh`), README, metadata, screenshots, the public
+   repository (MIT), and GitHub releases with the ZIP (0.2.0, 0.2.1; steps: `docs/RELEASING.md`). Left: a plugin image
+   (`plugin.json` has an empty `image`) and recording the result of the Manual Plugin Install check on the Deck.
+   The official store is closed to us: its policy rejects plugins written mostly with generative AI.
 3. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), wheel diagonals with a real stick, bars covered on every entry (5 tries),
    `tput cols; tput lines` vs visible grid, and the bytes of the new actions beyond Ctrl+A and F5 (checked with `cat -v`).

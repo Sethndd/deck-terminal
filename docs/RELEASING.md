@@ -26,6 +26,9 @@ Run everything from the repository root; builds and tests run in the node contai
    - Merge `main` back into `develop` if the merge commit is missing there.
    - Create a GitHub release for the tag, paste the matching `CHANGELOG.md` section as the notes and attach the ZIP.
    - Install check: in Decky, Settings, *Manual Plugin Install*, paste the release asset's URL.
+     Reinstalling restarts the plugin's backend and closes every terminal, including a Claude Code session running inside one:
+     do it when nothing important is open, and save any pending work first.
 
 ## Not done yet (see `docs/BACKLOG.md`)
-- A plugin image (`plugin.json` `image` is empty), confirming the MIT license, making the repository public.
+- A plugin image (`plugin.json` `image` is empty).
+- Recording the result of the *Manual Plugin Install* check for the latest release (the repository is public and GitHub detects the MIT license).
