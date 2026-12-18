@@ -26,6 +26,11 @@ Run everything from the repository root; builds and tests run in the node contai
    - Merge `main` back into `develop` if the merge commit is missing there.
    - Create a GitHub release for the tag, paste the matching `CHANGELOG.md` section as the notes and attach the ZIP.
    - Install check: in Decky, Settings, *Manual Plugin Install*, paste the release asset's URL.
+     Reinstalling restarts the plugin's backend and closes every terminal, including a Claude Code session running inside one:
+     do it when nothing important is open, and save any pending work first.
+     Last checked with 0.2.1 on Decky Loader v4.0.0 (2026-12-18): the files were replaced with the ZIP's, one "Deck Terminal" entry
+     stayed loaded, the backend restarted and no duplicate folder appeared. Decky logs a harmless `ConnectionResetError` from its own
+     `localsocket.py` while it unloads the old backend.
 
 ## Not done yet (see `docs/BACKLOG.md`)
-- A plugin image (`plugin.json` `image` is empty), confirming the MIT license, making the repository public.
+- A plugin image (`plugin.json` `image` is empty).
