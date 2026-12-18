@@ -5,6 +5,25 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-18
+
+Compatibility release for Decky Loader 4.0.0 and the current Steam client (Steam Deck Stable build 1797451042), where
+the Steam keyboard could no longer be opened from a terminal. Tested on a Steam Deck in Game Mode.
+
+### Fixed
+- **Steam keyboard with Decky Loader 4.0 / the new Steam client:** the keyboard opened underneath the terminal page and was
+  closed by a 3 s timeout, because the `VirtualKeyboardContainer` class it was found by no longer exists. It is now found by its
+  React `navID` ("virtual keyboard"), and "open" is read from Steam's `VirtualKeyboardVisible` class.
+- **Cursor in a plain shell:** xterm draws no cursor until it is marked initialized (DOM focus or the alternate screen), so only
+  full-screen programs such as Claude Code showed one. It is initialized on open and the inactive style follows the cursor style
+  setting.
+- **Focus ring:** the helper that hides Steam's focus ring looked its class up by name too and had silently stopped working; it now also
+  uses Decky's static export.
+
+### Added
+- `scripts/test-keyboard.sh`: a Deck smoke test for the shell cursor and the Steam keyboard (open, floats, stays open, types, closes),
+  to run after Steam or Decky updates. It only opens and closes its own terminal.
+
 ## [0.2.0] - 2026-12-14
 
 A frontend redesign: one coherent look across the panel, Settings and the in-terminal overlays, plus quality-of-life features

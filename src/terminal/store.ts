@@ -43,6 +43,8 @@ export function getSession(id: string): Session {
     scrollback: cfg.scrollback,
     cursorBlink: cfg.cursorBlink,
     cursorStyle: cfg.cursorStyle,
+    // xterm is never DOM-focused here (gamepad focus), so it would draw only the thin "outline" cursor.
+    cursorInactiveStyle: cfg.cursorStyle,
     allowProposedApi: true,
     theme: THEMES[cfg.theme]?.colors ?? THEMES.dark.colors,
   });
@@ -138,6 +140,20 @@ export function ensureOpen(s: Session): void {
   if (!s.opened) {
     s.term.open(s.host);
     s.opened = true;
+    showCursor(s.term);
+  }
+}
+
+/**
+ * xterm draws no cursor until its core marks it "initialized", which normally happens on DOM focus or
+ * when a program switches to the alternate screen (why Claude Code shows one and a plain shell never did).
+ * Our xterm is never DOM-focused (gamepad focus), so mark it ourselves. Internal field: guarded.
+ */
+function showCursor(term: Terminal): void {
+  const core = (term as any)._core?.coreService;
+  if (core && "isCursorInitialized" in core) {
+    core.isCursorInitialized = true;
+    term.refresh(0, term.rows - 1);
   }
 }
 
@@ -151,6 +167,7 @@ export function applyOptions(s: Session): void {
   o.scrollback = c.scrollback;
   o.cursorBlink = c.cursorBlink;
   o.cursorStyle = c.cursorStyle;
+  o.cursorInactiveStyle = c.cursorStyle;
   o.theme = THEMES[c.theme]?.colors ?? THEMES.dark.colors;
   refit(s);
 }

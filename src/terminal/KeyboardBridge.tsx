@@ -2,7 +2,7 @@ import { TextField } from "@decky/ui";
 import type { Terminal } from "@xterm/xterm";
 import { useEffect, useRef, useState } from "react";
 import { translateKey } from "../input/keys";
-import { resolveClasses } from "../steam/chrome";
+import { isKeyboardShown } from "../steam/keyboard";
 
 export interface KeyboardApi {
   open(): void;
@@ -162,11 +162,10 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
     // Steam hides its keyboard (B, or the keyboard key) without blurring our input, so watch the
     // keyboard container itself: once it has been seen and is gone, we are closed.
     const doc = input.ownerDocument;
-    const sel = resolveClasses("VirtualKeyboardContainer").map((c) => "." + c).join(",");
     const started = performance.now();
     let seen = false;
     const watcher = pw.setInterval(() => {
-      const shown = !!sel && [...doc.querySelectorAll(sel)].some((el) => el.getBoundingClientRect().height > 0);
+      const shown = isKeyboardShown(doc);
       if (shown) seen = true;
       else if ((seen && performance.now() - started > 400) || performance.now() - started > 3000) {
         input.blur();

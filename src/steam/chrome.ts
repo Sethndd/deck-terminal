@@ -1,4 +1,4 @@
-import { classMap } from "@decky/ui";
+import { classMap, focusRingClasses } from "@decky/ui";
 
 /**
  * Makes a fixed-position page really cover Steam's top/bottom bars.
@@ -62,6 +62,9 @@ export function resolveClasses(key: string): string[] {
     const v = (mod as Record<string, unknown>)[key];
     if (typeof v === "string" && v) out.push(v);
   }
+  // Decky 4.0's classMap no longer lists every module (e.g. FocusRing); its static exports still resolve.
+  const extra = (focusRingClasses as unknown as Record<string, unknown> | undefined)?.[key];
+  if (typeof extra === "string" && extra && !out.includes(extra)) out.push(extra);
   return out;
 }
 

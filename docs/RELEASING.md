@@ -15,6 +15,7 @@ Run everything from the repository root; builds and tests run in the node contai
    - Build: `npx --yes pnpm@latest build`. `scripts/package.sh` warns if `src/` is newer than `dist/`.
 3. **On the Deck** (needs a Game Mode session; do not run `scripts/test-controls.sh` with a live terminal open)
    - `scripts/install.sh`, reload the Steam UI, walk through the panel, Settings (all tabs), a wheel, tab switching.
+   - `scripts/test-keyboard.sh` (vpad daemon running): shell cursor and Steam keyboard. Run it again whenever Decky or Steam updates.
    - If `main.py` changed: `sudo systemctl restart plugin_loader` (closes every terminal).
 4. **Package:** `scripts/package.sh` writes `release/deck-terminal-vX.Y.Z.zip` (one `deck-terminal/` folder with `dist/`,
    `plugin.json`, `package.json`, `main.py`, licenses and `py_modules`). Check it: `python3 -m zipfile -l release/*.zip`; there must

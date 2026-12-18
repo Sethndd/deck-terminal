@@ -13,7 +13,9 @@ read it before touching input, scrolling or page stacking.
 - Git: work on `develop` (never commit to `main`; it changes only through the release pull request, see
   `docs/RELEASING.md`). Commit locally at each verified milestone, never force-push, never rewrite pushed history. Push only
   when the maintainer asks. Remote `origin` = `Sethndd/deck-terminal`.
-- Never use hashed Steam class names directly: resolve through `classMap` / `resolveClasses()`.
+- Never use hashed Steam class names directly: resolve through `classMap` / `resolveClasses()`. Since Decky 4.0 that is not
+  enough (modules are missing from `classMap`): for Steam internals prefer structure (React fiber props) or literal,
+  unhashed class names, and add a check to `scripts/test-keyboard.sh`. See `docs/STEAM_FACTS.md`.
 - Do not copy code from the original Decky Terminal plugin; it was inspiration only.
 - Never commit secrets; `.gitignore` excludes `node_modules/`, `dist/`, `*.map`.
 - Personal or machine-specific instructions (identity, language, workflow) belong in `CLAUDE.local.md`
@@ -52,7 +54,7 @@ read it before touching input, scrolling or page stacking.
   `scripts/cdp.sh 'setTimeout(()=>location.reload(),100)' SharedJSContext` (no mode switch needed).
   Backend (`main.py`) change: needs `sudo systemctl restart plugin_loader` (ask the user).
 - Tests: `scripts/test-controls.sh` (17 checks, needs Game Mode + vpad; it calls `clearAll()`: do NOT run it while a real session is open), `python3 tests/backend_smoke.py`
-  (host, fake `decky`), `scripts/test-kbexit.mjs`, `scripts/test-bstress.sh`.
+  (host, fake `decky`), `scripts/test-kbexit.mjs`, `scripts/test-bstress.sh`, `scripts/test-keyboard.sh` (cursor + Steam keyboard; safe with live sessions, vpad needed; run after Steam/Decky updates).
   Chord bytes (host, in the node container): `podman run --rm -v ~/src/deck-terminal:/src:Z -w /src docker.io/library/node:lts npx --yes tsx tests/chords.test.ts`.
   Action table, guide sections, overlay positions and wheel ordering (same way, no Deck needed): `... npx --yes tsx tests/redesign.test.ts`.
 - Logs: `journalctl -u plugin_loader`.
@@ -82,7 +84,7 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
   them while mounted. It MUST be released before leaving (`releaseChromeRef`), otherwise Steam never unmounts the
   page on exit (route changes but the page stays on screen). Exit also hides the page after 1.8 s as a last resort.
 - Gamepad focus != DOM focus. Keep the hidden keyboard `TextField` mounted only while the keyboard is open
-  (otherwise Steam focuses it and our buttons stop). Detect keyboard close by the container disappearing
+  (otherwise Steam focuses it and our buttons stop). Detect keyboard close by Steam's `VirtualKeyboardVisible` class going away
   (B closes it without blurring the field).
 - Focusable `onButtonDown` drops the 2nd direction of a D-pad chord; the raw channel
   `SteamClient.Input.RegisterForControllerInputMessages` reports every input (ids in `docs/STEAM_FACTS.md`).
