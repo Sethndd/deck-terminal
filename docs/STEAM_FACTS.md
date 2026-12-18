@@ -55,6 +55,21 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   black and covers the next route (e.g. Settings) because its stacking override is not released. Fix: reload the UI. Avoid
   leaving from the library with the exit button after closing terminals; open pages from the panel instead.
 
+## Steam keyboard and class names (2026-12-18, Decky Loader 4.0.0, Steam Deck Stable build 1797451042)
+- Steam's CSS class names are hashed and the new client no longer exports them by name: Decky 4.0's `classMap` has no
+  `VirtualKeyboardContainer` and no `FocusRing`. A class looked up by name can silently disappear on any update; the
+  symptom here was a keyboard that opened *under* our fixed page and was force-closed by the 3 s "never appeared" timer.
+- Finding the keyboard (`src/steam/keyboard.ts`): its root is a gamepad-nav element whose React fiber carries
+  `navID: "virtual keyboard"` (within ~4 fiber levels of the host `div`). Steam wraps it in a div with a blur backdrop;
+  that wrapper (same rect as the keyboard, at most 2 children) is what we move (`[data-dt-kb]` + `position: fixed`).
+  The keyboard is mounted only while open, so it is re-tagged on every opening.
+- "Is it open": Steam toggles the literal class `VirtualKeyboardVisible` (not hashed) on a container while its
+  `VirtualKeyboardManager` reports the keyboard as showing. That element exists and is `display: none` / 0 px: it is NOT the keyboard.
+- `scripts/test-keyboard.sh` checks all of this on a real Deck; run it after every Steam or Decky update.
+- xterm draws no cursor until `coreService.isCursorInitialized` is true (DOM focus or the alternate screen). Our xterm is never
+  DOM-focused, so a plain shell had no cursor while Claude Code (alternate screen) did. `store.ts` sets it on open (internal
+  field, guarded; xterm is pinned to 5.5.0 by `pnpm-lock.yaml`) and `cursorInactiveStyle` follows `cursorStyle`. No blink without DOM focus.
+
 ## Debug cheatsheet
 - Page state: `scripts/cdp.sh '(()=>{const s=[...__deckTerminal.sessions.values()].pop(); return {x:s.term.buffer.active.cursorX,rows:s.term.rows}})()' SharedJSContext`
 - Recent button events: `__deckTerminal.trace` (ring buffer, SharedJSContext); verbose logs: `__deckTerminal.debug=true` + `scripts/cdp-log.mjs`.
