@@ -17,8 +17,8 @@ Pending features and improvements, most important first. When a feature ships, d
    Left: create/edit entries from the wheel itself with Y and the Steam keyboard (no trip to Settings); optionally save the text
    currently typed in the shell as an entry; wheel import/export; context-aware default wheel (by the terminal title).
 2. **Public release (outside the Decky store).** Done: packaging (`scripts/package.sh`), README, metadata, screenshots, the public
-   repository (MIT), and GitHub releases with the ZIP (0.2.0, 0.2.1; steps: `docs/RELEASING.md`). Left: a plugin image
-   (`plugin.json` has an empty `image`) and recording the result of the Manual Plugin Install check on the Deck.
+   repository (MIT), GitHub releases with the ZIP (0.2.0, 0.2.1; steps: `docs/RELEASING.md`) and the Manual Plugin Install check
+   on the Deck (0.2.1, Decky 4.0.0). Left: a plugin image (`plugin.json` has an empty `image`).
    The official store is closed to us: its policy rejects plugins written mostly with generative AI.
 3. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), wheel diagonals with a real stick, bars covered on every entry (5 tries),
