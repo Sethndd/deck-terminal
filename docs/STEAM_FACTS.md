@@ -76,7 +76,7 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
 - `scripts/test-keyboard.sh` checks all of this on a real Deck; run it after every Steam or Decky update.
 - xterm draws no cursor until `coreService.isCursorInitialized` is true (DOM focus or the alternate screen). Our xterm is never
   DOM-focused, so a plain shell had no cursor while Claude Code (alternate screen) did. `store.ts` sets it on open (internal
-  field, guarded; xterm is pinned to 5.5.0 by `pnpm-lock.yaml`) and `cursorInactiveStyle` follows `cursorStyle`. No blink without DOM focus.
+  field, guarded; xterm is pinned to 5.5.0 by `pnpm-lock.yaml`) and `cursorInactiveStyle` follows `cursorStyle`. Blinking needed the same trick (fixed 2026-12-18): the DOM renderer only adds `xterm-cursor-blink` (and the `.xterm-focus` rows class its CSS needs) while `_coreBrowserService.isFocused` is true, so `showCursor` overrides that getter and calls `_renderService.handleFocus()`; the "Cursor blink" setting now works live.
 
 ## Debug cheatsheet
 - Page state: `scripts/cdp.sh '(()=>{const s=[...__deckTerminal.sessions.values()].pop(); return {x:s.term.buffer.active.cursorX,rows:s.term.rows}})()' SharedJSContext`

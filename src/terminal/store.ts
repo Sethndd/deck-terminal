@@ -147,14 +147,17 @@ export function ensureOpen(s: Session): void {
 /**
  * xterm draws no cursor until its core marks it "initialized", which normally happens on DOM focus or
  * when a program switches to the alternate screen (why Claude Code shows one and a plain shell never did).
- * Our xterm is never DOM-focused (gamepad focus), so mark it ourselves. Internal field: guarded.
+ * Our xterm is never DOM-focused (gamepad focus), so mark it ourselves. The same goes for blinking: the DOM renderer only
+ * animates the cursor (`xterm-cursor-blink` under `.xterm-focus`) while xterm believes it has focus, so it is told it
+ * does. Internal fields: guarded.
  */
 function showCursor(term: Terminal): void {
-  const core = (term as any)._core?.coreService;
-  if (core && "isCursorInitialized" in core) {
-    core.isCursorInitialized = true;
-    term.refresh(0, term.rows - 1);
-  }
+  const core = (term as any)._core;
+  if (core?.coreService && "isCursorInitialized" in core.coreService) core.coreService.isCursorInitialized = true;
+  const browser = core?._coreBrowserService;
+  if (browser && "isFocused" in browser) Object.defineProperty(browser, "isFocused", { get: () => true, configurable: true });
+  core?._renderService?.handleFocus?.(); // adds `.xterm-focus` to the rows and redraws
+  term.refresh(0, term.rows - 1);
 }
 
 /** Push the current appearance settings into a live terminal. */

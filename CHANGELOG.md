@@ -29,6 +29,8 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
   installs and "Reset" use them; saved wheels are untouched.
 
 ### Fixed
+- **Cursor blink setting ignored:** the cursor bar was drawn but never blinked, whatever "Cursor blink" said, because xterm only
+  animates the cursor in a DOM-focused terminal. It now follows the setting, live.
 - **Leaving to Steam after many tab switches:** switching terminals pushed a history entry each time, so the exit button could
   land on another terminal and Steam's own back button then re-opened one (a loop). Plugin routes now replace each other in the
   history, so one "back" always returns to Steam.
