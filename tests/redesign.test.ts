@@ -4,7 +4,7 @@ import { ACTIONS, ACTION_BY_ID } from "../src/actions";
 import { DEFAULT_BINDINGS, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
-import { WheelDef, canTurnOffWheel, chordBytes, defaultWheels, entryOutput, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
+import { WheelDef, canTurnOffWheel, chordBytes, defaultWheels, entryOutput, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveSlot, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
 import { applyOrder, moveId } from "../src/terminal/orderLogic";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
@@ -87,6 +87,14 @@ check("default wheels: claude slot 4 is /rc (remote control)", (dw[0].slots[3] a
 check("default wheels: claude slot 3 is /exit", JSON.stringify(dw[0].slots[2]) === JSON.stringify({ kind: "text", label: "/exit", text: "/exit" }));
 check("default wheels: shell slot 7 is Shift+Tab", dw[1].slots[6]?.label === "Shift+Tab" && chordBytes(dw[1].slots[6] as any) === "\x1b[Z", json(dw[1].slots[6]));
 check("default wheels: keys has Ctrl+C and Ctrl+V chords", [5, 7].every((i) => dw[2].slots[i]?.kind === "chord") && chordBytes(dw[2].slots[5] as any) === "\x03" && chordBytes(dw[2].slots[7] as any) === "\x16");
+
+// ---- slot moves ------------------------------------------------------------------------------------------
+const sl = ["a", "b", "c", "d"];
+check("moveSlot one step down swaps neighbours", moveSlot(sl, 0, 1).join("") === "bacd");
+check("moveSlot one step up swaps neighbours", moveSlot(sl, 3, 2).join("") === "abdc");
+check("moveSlot several steps shifts the rest", moveSlot(sl, 0, 3).join("") === "bcda" && moveSlot(sl, 3, 0).join("") === "dabc");
+check("moveSlot keeps empty slots in place", moveSlot(["a", null, "c"], 0, 2).join(",") === ",c,a");
+check("moveSlot ignores no-op and out-of-range moves", moveSlot(sl, 1, 1) === sl && moveSlot(sl, 0, 4) === sl && moveSlot(sl, 0, -1) === sl);
 
 // ---- wheel ordering --------------------------------------------------------------------------------------
 const w = (name: string, enabled: boolean): WheelDef => ({ ...newWheel(name), id: name, enabled });

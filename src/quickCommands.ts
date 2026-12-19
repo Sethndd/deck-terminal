@@ -165,6 +165,15 @@ export function moveWheel(list: WheelDef[], id: string, to: number): WheelDef[] 
   return out;
 }
 
+/** A copy of `slots` with the entry at `from` moved to index `to` (the ones in between shift; one step is a swap). */
+export function moveSlot<T>(slots: T[], from: number, to: number): T[] {
+  if (from === to || from < 0 || to < 0 || from >= slots.length || to >= slots.length) return slots;
+  const out = [...slots];
+  const [x] = out.splice(from, 1);
+  out.splice(to, 0, x);
+  return out;
+}
+
 /**
  * Whether an entry is followed by Enter. Text entries use their own `submit` or else the global default;
  * `flip` (X held while releasing the wheel) does the opposite once.

@@ -6,6 +6,8 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 ## [Unreleased]
 
 ### Changed
+- **Reorder the entries of a wheel like the wheels themselves:** Y picks an entry up, the D-pad moves it, A drops it, B cancels;
+  on the touchscreen drag the handle on the right. The "Position in the wheel" dropdown (N, NE, ...) is gone from the entry editor.
 - **Quick command entries name themselves:** while you build an entry, its label follows what you enter (the text itself, or
   "Ctrl+A" for a key combination). Type your own label and it stops following; clear the label and it follows again.
 - **Default wheels** are now the maintainer's own: Claude Code (`/clear /rewind /exit /rc /resume /usage /model /help`),

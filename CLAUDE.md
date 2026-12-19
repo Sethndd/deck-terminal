@@ -42,7 +42,7 @@ read it before touching input, scrolling or page stacking.
 - `src/settings/` — Settings window (SidebarNavigation): Terminal, Buttons, Quick commands, Help;
   `ButtonsSettings.tsx` is the Steam Deck drawing with every button's action around it, editable (A edits, Menu resets), scaled
   to the pane; `CommandsSettings.tsx` holds the wheel list (one-body rows: switch, touch handle, Y reorder, X on/off) and a
-  detail view per wheel (slots editor, name/duplicate/delete).
+  detail view per wheel (slots editor: Y reorder, touch handle; the entry editor's label follows its content; name/duplicate/delete).
 - `src/steam/` — `chrome.ts` (stacking override, injected CSS, class lookup), `keyboard.ts` (keyboard placement).
 - `assets/DeckTerminalSymbols.woff2` — bundled icon fallback font (licenses in `THIRD_PARTY_LICENSES`).
 

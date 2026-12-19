@@ -2,7 +2,7 @@ import { ConfirmModal, DialogButton, DropdownItem, Focusable, TextField, ToggleF
 import { Fragment, useEffect, useRef, useState } from "react";
 import { currentConfig, setConfigValue } from "../config";
 import { t } from "../i18n";
-import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, canTurnOffWheel, chordName, defaultWheels, keyTokenGroups, moveWheel, newId, newWheel, partitionWheels as partition, presetToChord, submits } from "../quickCommands";
+import { CHORD_KEYS, QuickCommand, SLOTS, WheelDef, canTurnOffWheel, chordName, defaultWheels, keyTokenGroups, moveSlot, moveWheel, newId, newWheel, partitionWheels as partition, presetToChord, submits } from "../quickCommands";
 import { WheelDiagram } from "../terminal/Wheel";
 import { Btn } from "../input/buttons";
 import { DragHandleIcon } from "../ui/icons";
@@ -16,7 +16,6 @@ import { useConfigValue } from "./useConfig";
 const FocusableAny = Focusable as any;
 
 const SLOT_NAMES = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
-const SLOT_OPTIONS = SLOT_NAMES.map((n, i) => ({ data: i, label: n }));
 const KEY_OPTIONS = CHORD_KEYS.map(([k, label]) => ({ data: k, label }));
 
 type SubmitMode = "default" | "always" | "never";
@@ -46,7 +45,6 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
   // Preset keys open as chords, so every key entry is edited the same way (it is saved as a chord).
   const initial: QuickCommand = existing?.kind === "keys" ? { kind: "chord", label: existing.label, ...presetToChord(existing.keys) } : existing ?? { kind: "text", label: t("cmd.new"), text: "" };
   const [entry, setEntry] = useState<QuickCommand>(initial);
-  const [pos, setPos] = useState(index);
   // The label follows what is entered (the text, or the chord's name) until the user types one by hand. A stored label
   // that equals what would be generated counts as not typed by hand; clearing the field hands the label back.
   const [labelAuto, setLabelAuto] = useState(!existing || initial.label === "" || initial.label === autoLabel(initial));
@@ -75,9 +73,7 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
       bDestructiveWarning={false}
       onOK={() =>
         withWheel((slots) => {
-          const other = slots[pos] ?? null; // moving onto another slot swaps the two
-          slots[pos] = entry.label.trim() ? entry : { ...entry, label: autoLabel(entry) }; // never save a blank label
-          if (pos !== index) slots[index] = other;
+          slots[index] = entry.label.trim() ? entry : { ...entry, label: autoLabel(entry) }; // never save a blank label
         })
       }
       // The middle button only exists for an entry that is already there (it clears the slot).
@@ -151,7 +147,6 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
           <DropdownItem label={t("cmd.key")} rgOptions={KEY_OPTIONS} selectedOption={entry.key} onChange={(o) => setChord({ key: o.data })} />
         </>
       ) : null}
-      <DropdownItem label={t("cmd.slot")} rgOptions={SLOT_OPTIONS} selectedOption={pos} onChange={(o) => setPos(o.data)} />
     </ConfirmModal>
   );
 }
@@ -224,17 +219,91 @@ const rowStyle = (active: boolean) => ({
   textAlign: "left" as const, justifyContent: "flex-start", outline: active ? "2px solid #1a9fff" : "none",
 });
 
+const stop = (evt: any) => {
+  evt.preventDefault?.();
+  evt.stopPropagation?.();
+};
+
 /** One wheel: the drawn wheel next to its 8 slots. */
 function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void }) {
   const wheels = useConfigValue((c) => c.wheels);
   const index = wheels.findIndex((w) => w.id === wheelId);
   const wheel = wheels[index];
   const [slot, setSlot] = useState<number | null>(null);
+  // While an entry is being moved (gamepad pick-up or touch drag) the slots live here; they are saved on drop.
+  const [draft, setDraft] = useState<Array<QuickCommand | null> | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [dragging, setDragging] = useState<number | null>(null);
+  const rowEls = useRef<Array<HTMLElement | null>>([]);
+  const navRefs = useRef<Array<{ current: any }>>(Array.from({ length: SLOTS }, () => ({ current: null })));
   // The wheel can disappear while this view is open (deleted from its options): go back to the list.
   useEffect(() => {
     if (!wheel) onBack();
   }, [wheel]);
+  // After an entry moves, keep the gamepad focus on it.
+  useEffect(() => {
+    if (picked !== null) navRefs.current[picked]?.current?.TakeFocus?.();
+  }, [picked, draft]);
   if (!wheel) return null;
+
+  const shown = draft ?? wheel.slots;
+  const moving = picked ?? dragging;
+  const commit = () => {
+    if (draft) {
+      const list = latest();
+      const w = list.find((x) => x.id === wheelId);
+      if (w) {
+        w.slots = [...draft];
+        save(list);
+      }
+    }
+    setDraft(null);
+    setPicked(null);
+    setDragging(null);
+  };
+  const cancel = () => {
+    setDraft(null);
+    setPicked(null);
+    setDragging(null);
+  };
+  /** Move the entry at `from` to position `to`; the moving entry is tracked by its new index. */
+  const moveTo = (from: number, to: number, track: (i: number) => void) => {
+    const next = moveSlot(shown, from, to);
+    if (next === shown) return;
+    setDraft(next);
+    track(to);
+    setSlot(to);
+  };
+  const pickUp = (k: number) => {
+    if (!shown[k]) return; // only an entry can be moved
+    setDraft([...wheel.slots]);
+    setPicked(k);
+  };
+  // A press while an entry is picked up drops it instead of acting on the button.
+  const act = (fn: () => void) => () => (picked !== null ? commit() : fn());
+
+  // Touch: dragging the handle moves the entry to wherever the finger is.
+  const gripDown = (e: any, k: number) => {
+    setDraft([...wheel.slots]);
+    setDragging(k);
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId); // keeps the moves coming when the finger leaves the handle
+    } catch {
+      /* not capturable (e.g. a synthetic event): the drag still works while the pointer stays over the list */
+    }
+  };
+  const gripMove = (e: any) => {
+    if (dragging === null) return;
+    let to = SLOTS - 1;
+    for (let i = 0; i < SLOTS; i++) {
+      const r = rowEls.current[i]?.getBoundingClientRect();
+      if (r && e.clientY < r.top + r.height / 2) {
+        to = i;
+        break;
+      }
+    }
+    moveTo(dragging, to, setDragging);
+  };
 
   return (
     <FocusableAny autoFocus onCancelButton={onBack} onCancelActionDescription={t("cmd.back")}>
@@ -244,31 +313,69 @@ function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void 
       <div style={{ display: "flex", gap: 16, alignItems: "flex-start", padding: "0 8px" }}>
         {/* The wheel as it will look in the terminal: the slot of the focused row lights up. */}
         <div style={{ flex: "none", width: 330 }}>
-          <WheelDiagram slots={wheel.slots} name={wheel.name} selected={slot} page={index} pages={wheels.length} insertOnly={false} size={330} centerHint="" />
+          <WheelDiagram slots={shown} name={wheel.name} selected={moving ?? slot} page={index} pages={wheels.length} insertOnly={false} size={330} centerHint="" />
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
+          <HintText pad="0 4px 6px" alpha={0.7}>
+            <GlyphText text={picked !== null ? t("cmd.reorderActive") : t("cmd.slotReorderHint")} />
+          </HintText>
           {Array.from({ length: SLOTS }, (_, k) => {
-            const c = wheel.slots[k];
+            const c = shown[k];
             return (
-              <DialogButton
-                key={k}
-                style={rowStyle(slot === k)}
-                onGamepadFocus={() => setSlot(k)}
-                onGamepadBlur={() => setSlot((s) => (s === k ? null : s))}
-                onClick={() => showModal(<SlotModal wheelId={wheelId} index={k} />)}
-              >
-                <b style={{ width: 28, color: color.accent }}>{SLOT_NAMES[k]}</b>
-                <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                  {c ? (
-                    <>
-                      {c.label}
-                      <span style={{ opacity: 0.55, marginLeft: 10, fontSize: 12 }}>{summary(c)}</span>
-                    </>
-                  ) : (
-                    <span style={{ opacity: 0.4 }}>{t("cmd.empty")}</span>
-                  )}
-                </span>
-              </DialogButton>
+              <div key={k} ref={(el) => void (rowEls.current[k] = el)} style={{ marginBottom: 4, borderRadius: 8, outline: moving === k ? `2px dashed ${color.accent}` : "none" }}>
+                <FocusableAny
+                  style={{ borderRadius: 8, overflow: "hidden" }}
+                  navRef={navRefs.current[k]}
+                  onButtonDown={(evt: any) => {
+                    const b = evt.detail?.button;
+                    if (b === Btn.Y) {
+                      stop(evt);
+                      if (picked !== null) commit();
+                      else pickUp(k);
+                    } else if (picked === k) {
+                      if (b === Btn.UP || b === Btn.DOWN) {
+                        stop(evt);
+                        moveTo(k, k + (b === Btn.UP ? -1 : 1), setPicked);
+                      } else if (b === Btn.LEFT || b === Btn.RIGHT) stop(evt);
+                    }
+                  }}
+                  {...(picked !== null ? { onCancelButton: cancel } : {})}
+                >
+                  <DialogButton
+                    style={{ ...rowStyle(false), width: "100%", padding: "0 0 0 12px", borderRadius: 8 }}
+                    onGamepadFocus={() => setSlot(k)}
+                    onGamepadBlur={() => setSlot((s) => (s === k ? null : s))}
+                    onClick={act(() => showModal(<SlotModal wheelId={wheelId} index={k} />))}
+                  >
+                    <b style={{ width: 28, color: color.accent }}>{SLOT_NAMES[k]}</b>
+                    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {c ? (
+                        <>
+                          {c.label}
+                          <span style={{ opacity: 0.55, marginLeft: 10, fontSize: 12 }}>
+                            {summary(c)}
+                            {moving === k ? ` · ${t("cmd.moving")}` : ""}
+                          </span>
+                        </>
+                      ) : (
+                        <span style={{ opacity: 0.4 }}>{t("cmd.empty")}</span>
+                      )}
+                    </span>
+                    {c && (
+                      <span
+                        onPointerDown={(e) => gripDown(e, k)}
+                        onPointerMove={gripMove}
+                        onPointerUp={commit}
+                        onPointerCancel={cancel}
+                        onClick={(e) => e.stopPropagation()}
+                        style={{ flex: "none", alignSelf: "stretch", width: 56, display: "flex", alignItems: "center", justifyContent: "center", opacity: 0.65, touchAction: "none", cursor: "grab" }}
+                      >
+                        <DragHandleIcon size={24} />
+                      </span>
+                    )}
+                  </DialogButton>
+                </FocusableAny>
+              </div>
             );
           })}
         </div>
@@ -277,11 +384,6 @@ function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void 
     </FocusableAny>
   );
 }
-
-const stop = (evt: any) => {
-  evt.preventDefault?.();
-  evt.stopPropagation?.();
-};
 
 export function CommandsSettings() {
   const wheels = useConfigValue((c) => c.wheels);
