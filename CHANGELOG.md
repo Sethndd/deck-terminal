@@ -10,6 +10,8 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
   off in Settings, Quick commands, "Show the type of each entry".
 
 ### Changed
+- **Tab strip:** Settings is a gear icon and "new terminal" a plus icon, the same size, each with a thin bar on the side facing
+  the terminals, so the two actions read as buttons and not as terminals.
 - **Esc on B needs a double tap** (setting "Esc needs a double tap", on by default): one tap does nothing, two quick taps send
   Esc, holding still leaves to Steam. It applies to the button that sends Esc and leaves on hold; Esc bound to another button
   stays a single tap. The exit hint and the guide say so.
