@@ -11,6 +11,9 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
   that command. *Add Terminal*, the "+" of the tab strip and R2 + R1 past the last tab still use the default command.
 
 ### Changed
+- Quick Access panel: a terminal without a title shows its short command (for example `claude`) plus a short id instead of the
+  whole command, so a long command no longer makes a tall row; and the list follows terminals that exit or change title while
+  the panel is open (it refreshes every 2 s, except while one is picked up for reordering).
 - The tab strip shown while the scroll-mode button (R2) is held now hides after 5 s, like after switching terminals, even if the
   button stays down (it is held while scrolling). Pressing the button again shows it again; letting go hides it at once, even right after a tab switch.
 - Floating overlays (toasts, close toast, tab strip, exit hint) fade out in 250 ms instead of vanishing; they still appear at once.

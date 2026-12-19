@@ -6,6 +6,7 @@ import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
 import { WheelDef, canTurnOffWheel, chordBytes, defaultWheels, entryOutput, expandKeyTokens, hasKeyTokens, entryTypeKey, keyTokenGroups, moveSlot, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
 import { Launcher, launcherLabel, moveLauncher, newLauncher, removeLauncher, sanitizeLaunchers, updateLauncher } from "../src/launchers";
+import { shortCommand, terminalLabel } from "../src/terminal/labels";
 import { applyOrder, moveId } from "../src/terminal/orderLogic";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
@@ -231,6 +232,16 @@ check("launcher removal", lnames(removeLauncher(abc, "b")) === "AC");
 check("label: name, else command, else fallback", launcherLabel(L("a", " Claude ", "claude"), "?") === "Claude" && launcherLabel(L("a", "", "htop"), "?") === "htop" && launcherLabel(L("a", " ", " "), "?") === "?");
 check("new launchers get distinct ids", newLauncher().id !== newLauncher().id);
 check("stored junk is dropped", json(sanitizeLaunchers("x")) === "[]" && sanitizeLaunchers([null, 3, { name: "n", command: 5 }]).length === 1 && sanitizeLaunchers([{ id: "k", name: "n" }])[0].command === "");
+
+// ---- panel labels ------------------------------------------------------------------------------------------
+check("short command: plain program", shortCommand("claude") === "claude" && shortCommand("  htop -d 5 ") === "htop");
+check("short command: path and exec are dropped", shortCommand("/usr/bin/claude --resume") === "claude" && shortCommand("exec cat") === "cat");
+check("short command: the last step wins", shortCommand("cd ~/src/app && claude") === "claude" && shortCommand("a; b || c") === "c");
+check("short command: empty", shortCommand("") === "" && shortCommand("  ") === "");
+const tl = (title: string, command: string) => terminalLabel({ id: "8e58b2cd-0000", title, command }, "Shell");
+check("label: the title wins", tl("my title", "claude") === "my title");
+check("label: no title shows the short command and the id", tl("", "cd ~/src/app && claude --resume abc") === "claude 8e58");
+check("label: no title, no command", tl("", "") === "Shell 8e58");
 
 console.log(fail ? `${fail} FAILED` : "ALL PASSED");
 process.exit(fail ? 1 : 0);

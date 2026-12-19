@@ -9,6 +9,7 @@ import { moveId } from "./terminal/orderLogic";
 import { loadConfig, setConfigValue } from "./config";
 import { launcherLabel } from "./launchers";
 import { useConfigValue } from "./settings/useConfig";
+import { terminalLabel } from "./terminal/labels";
 import { dropSession, disposeAllSessions, restartSession } from "./terminal/store";
 import { SETTINGS_ROUTE, SettingsPage } from "./settings/Settings";
 import { t as tr } from "./i18n";
@@ -28,8 +29,22 @@ const FocusableAny = Focusable as any;
 function Panel() {
   const [terms, setTerms] = useState<TermInfo[]>([]);
   const refresh = () => getOrderedTerminals().then(setTerms).catch((e) => console.error(e));
+  // The list also follows what happens without a click here (a terminal exits, a title changes) while the panel is open.
+  // Skipped while one is picked up for reordering, and the list is replaced only when something changed.
+  const pickedRef = useRef<string | null>(null);
+  const shown = useRef("");
+  const poll = () =>
+    getOrderedTerminals()
+      .then((list) => {
+        const key = JSON.stringify(list.map((x) => [x.id, x.title, x.command, x.alive]));
+        if (pickedRef.current || key === shown.current) return;
+        shown.current = key;
+        setTerms(list);
+      })
+      .catch((e) => console.error(e));
   // Reorder (Y picks a terminal up, D-pad moves it, A drops, B cancels); each step is saved in `terminalOrder`.
   const [picked, setPicked] = useState<string | null>(null);
+  pickedRef.current = picked;
   const snapshot = useRef<string[]>([]);
   const navRefs = useRef(new Map<string, { current: any }>());
   useEffect(() => {
@@ -51,6 +66,10 @@ function Panel() {
   };
   /** While a terminal is picked up, a press on any of its buttons drops it instead of acting. */
   const act = (fn: () => void) => () => (picked ? setPicked(null) : fn());
+  useEffect(() => {
+    const timer = setInterval(poll, 2000);
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     refresh();
     return subscribeClosing(() => {
@@ -137,7 +156,7 @@ function Panel() {
             {...(picked ? { onCancelButton: () => { arrange(snapshot.current); setPicked(null); } } : {})}
           >
             <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={act(() => openTerminal(t.id))}>
-              {t.title || (t.command ? t.command : tr("panel.shell")) + " " + t.id.slice(0, 4)}
+              {terminalLabel(t, tr("panel.shell"))}
               {t.alive ? "" : " " + tr("panel.exited")}
             </DialogButton>
             {!t.alive && (
