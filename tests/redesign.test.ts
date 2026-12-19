@@ -84,6 +84,7 @@ check("position middle-right", mr.top === "50%" && mr.right === 12 && mr.transfo
 const dw = defaultWheels();
 check("default wheels: claude, shell, keys, all slots filled", dw.map((x) => x.id).join(",") === "claude,shell,keys" && dw.every((x) => x.slots.every(Boolean)));
 check("default wheels: claude slot 4 is /rc (remote control)", (dw[0].slots[3] as any)?.text === "/rc");
+check("default wheels: Claude Code entries are labelled CC", ["CC|claude", "CC continue|claude --continue", "CC resume|claude --resume"].every((x, i) => { const e = dw[1].slots[i] as any; return `${e?.label}|${e?.text}` === x; }));
 check("default wheels: claude slot 3 is /exit", JSON.stringify(dw[0].slots[2]) === JSON.stringify({ kind: "text", label: "/exit", text: "/exit" }));
 check("default wheels: shell slot 7 is Shift+Tab", dw[1].slots[6]?.label === "Shift+Tab" && chordBytes(dw[1].slots[6] as any) === "\x1b[Z", json(dw[1].slots[6]));
 check("default wheels: keys has Ctrl+C and Ctrl+V chords", [5, 7].every((i) => dw[2].slots[i]?.kind === "chord") && chordBytes(dw[2].slots[5] as any) === "\x03" && chordBytes(dw[2].slots[7] as any) === "\x16");

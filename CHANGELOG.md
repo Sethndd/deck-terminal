@@ -14,7 +14,8 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 - **Quick command entries name themselves:** while you build an entry, its label follows what you enter (the text itself, or
   "Ctrl+A" for a key combination). Type your own label and it stops following; clear the label and it follows again.
 - **Default wheels** are now the maintainer's own: Claude Code (`/clear /rewind /exit /rc /resume /usage /model /help`),
-  Shell (adds `ls -la` and Shift+Tab, drops `git log --oneline -10`) and Keys (adds Ctrl+C and Ctrl+V, drops Ctrl+L). Only new
+  Shell (`claude`, `claude --continue` and `claude --resume` are labelled "CC", "CC continue" and "CC resume"; adds `ls -la` and
+  Shift+Tab, drops `git log --oneline -10`) and Keys (adds Ctrl+C and Ctrl+V, drops Ctrl+L). Only new
   installs and "Reset" use them; saved wheels are untouched.
 
 ### Fixed

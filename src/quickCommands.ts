@@ -109,7 +109,7 @@ export const newWheel = (name: string, entries: Array<QuickCommand | null> = [])
 /**
  * One theme per wheel. The cardinals (N, E, S, W) hold the most used entries. These are the maintainer's own wheels,
  * so a few keys (Ctrl+C, Shift+Tab) are on a wheel as well as on a button. Slash commands were checked against the
- * Claude Code commands reference.
+ * Claude Code commands reference. Entries that start Claude Code are labelled "CC ..." so they read at a glance.
  */
 export function defaultWheels(): WheelDef[] {
   return [
@@ -123,7 +123,7 @@ export function defaultWheels(): WheelDef[] {
     {
       id: "shell", name: t("wheel.name.shell"), enabled: true,
       slots: toSlots([
-        text("claude"), text("claude --continue"), text("claude --resume"), text("git status"),
+        text("CC", "claude"), text("CC continue", "claude --continue"), text("CC resume", "claude --resume"), text("git status"),
         text("git diff"), text("ls -la"), chord("Tab", { shift: true }), text("cd ~"),
       ]),
     },
