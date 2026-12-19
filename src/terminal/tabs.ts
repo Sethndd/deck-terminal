@@ -73,8 +73,29 @@ export function goLibrary(): void {
   navigate("/library/home");
 }
 
-/** The terminals in the order the user arranged them (panel reorder), then any newer ones. */
-export const getOrderedTerminals = async (): Promise<TermInfo[]> => applyOrder(await getTerminals(), currentConfig().terminalOrder ?? []);
+/** How long a closed terminal can still be brought back before it is destroyed for real (setting `closeUndoSeconds`). */
+const closeUndoMs = (): number => Math.max(1, currentConfig().closeUndoSeconds) * 1000;
+
+export interface ClosedTerm {
+  id: string;
+  title: string;
+  /** Epoch ms when it will really be destroyed. */
+  until: number;
+}
+const closing: Array<ClosedTerm & { timer: number }> = [];
+const closingListeners = new Set<() => void>();
+const notifyClosing = () => closingListeners.forEach((fn) => fn());
+
+/** Terminals closed but still recoverable, oldest first. */
+export const closedTerminals = (): ClosedTerm[] => closing.map(({ id, title, until }) => ({ id, title, until }));
+export const subscribeClosing = (fn: () => void): (() => void) => {
+  closingListeners.add(fn);
+  return () => void closingListeners.delete(fn);
+};
+
+/** The terminals in the order the user arranged them (panel reorder), then any newer ones; closed-but-recoverable ones are hidden. */
+export const getOrderedTerminals = async (): Promise<TermInfo[]> =>
+  applyOrder(await getTerminals(), currentConfig().terminalOrder ?? []).filter((x) => !closing.some((c) => c.id === x.id));
 
 export async function listTabs(): Promise<string[]> {
   const ids = (await getOrderedTerminals()).map((t) => t.id);
@@ -123,21 +144,59 @@ export async function goTab(delta: number): Promise<void> {
 }
 
 /**
- * Close a terminal for good. If it is the one on screen, first move to a neighbour (previous, else next, else
- * leave to Steam): destroying the session under a mounted page left a black screen.
+ * Close a terminal, with a way back: it disappears from the tabs at once (moving to a neighbour, else leaving to Steam, if
+ * it is the one on screen) but only is destroyed after `closeUndoSeconds`, so `restoreClosed` can bring it back with its
+ * scrollback and its process. Destroying the session under a mounted page left a black screen, hence the move first.
  */
-export async function closeTerminal(id: string): Promise<void> {
+export async function closeTerminal(id: string, immediate = false): Promise<void> {
+  if (closing.some((c) => c.id === id)) return;
+  const all = await getOrderedTerminals();
+  const info = all.find((x) => x.id === id);
+  if (!info) return;
   if (active === id) {
-    const ids = (await getOrderedTerminals()).map((t) => t.id);
+    const ids = all.map((x) => x.id);
     const i = ids.indexOf(id);
     const target = ids[i - 1] ?? ids[i + 1];
     if (target) navigate(terminalPath(target));
     else page?.exit();
-    // Let the page switch away before its session is destroyed.
-    await new Promise((resolve) => setTimeout(resolve, 300));
   }
+  if (immediate) {
+    // For scripts: no way back. Let the page switch away before its session is destroyed.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    dropSession(id);
+    await removeTerminal(id);
+    return;
+  }
+  const ms = closeUndoMs();
+  const until = Date.now() + ms; // the toast drains until this same moment
+  const timer = window.setTimeout(() => void destroyClosed(id), ms);
+  closing.push({ id, title: info.title || `${info.command || "shell"}`, until, timer });
+  notifyClosing();
+}
+
+async function destroyClosed(id: string): Promise<void> {
+  const i = closing.findIndex((c) => c.id === id);
+  if (i < 0) return;
+  closing.splice(i, 1);
   dropSession(id);
-  await removeTerminal(id);
+  await removeTerminal(id).catch((e) => console.error(e));
+  notifyClosing();
+}
+
+/** Cancel the pending destruction of a closed terminal (the newest one when no id is given). Returns its id. */
+export function restoreClosed(id?: string): string | null {
+  const i = id ? closing.findIndex((c) => c.id === id) : closing.length - 1;
+  if (i < 0) return null;
+  const [c] = closing.splice(i, 1);
+  window.clearTimeout(c.timer);
+  notifyClosing();
+  return c.id;
+}
+
+/** Bring back the newest closed terminal and show it. */
+export function restoreLastClosed(): void {
+  const id = restoreClosed();
+  if (id) navigate(terminalPath(id));
 }
 
 /** Open a terminal from the panel (closes the side menu first). */

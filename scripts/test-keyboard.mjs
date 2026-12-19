@@ -61,7 +61,7 @@ check("a key typed on the Steam keyboard reaches the shell", (await sjc(curX)) =
 await vpad("tap B;wait 1.2");
 check("B closes the keyboard and untags it", await bp(`!document.querySelector(".VirtualKeyboardVisible") && !document.querySelector("[data-dt-kb]")`));
 
-await sjc(`__deckTerminal.close(${JSON.stringify(id)}).then(()=>1)`);
+await sjc(`__deckTerminal.destroy(${JSON.stringify(id)}).then(()=>1)`);
 const ok = results.every(Boolean);
 if (!ok) {
   // Context for a failure. Two different failures were seen once each and never reproduced (keyboard did not open; keyboard

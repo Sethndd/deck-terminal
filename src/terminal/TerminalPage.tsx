@@ -9,7 +9,8 @@ import symbolsFont from "../../assets/DeckTerminalSymbols.woff2";
 import { dropSession, ensureOpen, getSession, nudge, refit } from "./store";
 import { scrollSession, scrollSessionTo } from "./scroll";
 import { TabStrip } from "./TabStrip";
-import { clearActiveTab, currentPath, goLibrary, goTab, listTabs, onPluginRoute, registerPage, setActiveTab, TERMINAL_ROUTE } from "./tabs";
+import { CloseToast } from "./CloseToast";
+import { clearActiveTab, closeTerminal, currentPath, goLibrary, goTab, listTabs, onPluginRoute, registerPage, restoreLastClosed, setActiveTab, TERMINAL_ROUTE } from "./tabs";
 import { Btn } from "../input/buttons";
 import { buttonName, buttonWithHold, doubleTapEscButton, resolveBindings } from "../bindings";
 import { placeKeyboard } from "../steam/keyboard";
@@ -197,6 +198,10 @@ export function TerminalPage() {
       tab: (delta) => {
         goTab(delta);
       },
+      closeTab: () => {
+        closeTerminal(live.current.id).catch((e) => console.error(e));
+      },
+      restoreTab: restoreLastClosed,
       openKeyboard: (pos) => {
         if (pos) setConfigValue({ keyboardPosition: pos }); // remembered for the next opening
         placeKbRef.current(pos ?? currentConfig().keyboardPosition);
@@ -306,6 +311,7 @@ export function TerminalPage() {
           />
         )}
         {tutorial && <Tutorial />}
+        {!tutorial && <CloseToast />}
         <TabStrip current={id} visible={overlay === "tabs" && !holding && !tutorial} position={cfg.tabStripPosition} />
         <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} doubleTapEsc={doubleTapEscButton(resolveBindings(cfg.bindings), cfg.escDoubleTap) !== undefined} />
       </FocusableAny>

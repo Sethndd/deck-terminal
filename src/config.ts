@@ -38,6 +38,8 @@ export interface Config {
   escDoubleTap: boolean;
   /** Quick-command wheels: show each entry's type (Text, Keys...) under its label. */
   wheelShowType: boolean;
+  /** Seconds a closed terminal can still be restored (R2 + B) before it is destroyed; the toast lasts as long. */
+  closeUndoSeconds: number;
   /** The first-run quick guide has been dismissed. */
   tutorialSeen: boolean;
   /** Per-button overrides of the default bindings (see bindings.ts). */
@@ -77,6 +79,7 @@ export const DEFAULT_CONFIG: Config = {
   newTerminalOnRight: true,
   escDoubleTap: true,
   wheelShowType: true,
+  closeUndoSeconds: 10,
   tutorialSeen: false,
   wheels: defaultWheels(),
   quickCommandsSubmit: true,

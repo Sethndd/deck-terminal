@@ -6,6 +6,7 @@ export type HintPosition = OverlayPosition;
 
 export const HINT_CSS = `
 @keyframes deck-terminal-hold { from { width: 0 } to { width: 100% } }
+@keyframes deck-terminal-drain { from { width: 100% } to { width: 0 } }
 `;
 
 const seconds = (ms: number) => {

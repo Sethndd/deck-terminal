@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { getTerminals, removeTerminal, TermInfo } from "./backend";
 import { Btn } from "./input/buttons";
 import { startRawInput, stopRawInput } from "./input/raw";
-import { addTerminal, closeTerminal, getOrderedTerminals, openSettingsPage, openTerminal } from "./terminal/tabs";
+import { addTerminal, closedTerminals, closeTerminal, getOrderedTerminals, openSettingsPage, openTerminal, restoreClosed, subscribeClosing } from "./terminal/tabs";
 import { moveId } from "./terminal/orderLogic";
 import { loadConfig, setConfigValue } from "./config";
 import { dropSession, disposeAllSessions, restartSession } from "./terminal/store";
@@ -51,7 +51,12 @@ function Panel() {
   const act = (fn: () => void) => () => (picked ? setPicked(null) : fn());
   useEffect(() => {
     refresh();
+    return subscribeClosing(() => {
+      refresh();
+      setClosed(closedTerminals()); // the list of recoverable terminals changed (closed, restored or really destroyed)
+    });
   }, []);
+  const [closed, setClosed] = useState(closedTerminals());
 
   const add = addTerminal;
   const close = async (id: string) => {
@@ -120,6 +125,18 @@ function Panel() {
         </PanelSectionRow>
         );
       })}
+      {closed.map((c) => (
+        <PanelSectionRow key={c.id}>
+          <DialogButton
+            onClick={() => {
+              restoreClosed(c.id);
+              openTerminal(c.id);
+            }}
+          >
+            {tr("panel.restoreClosed", { name: c.title })}
+          </DialogButton>
+        </PanelSectionRow>
+      ))}
       {terms.length > 1 && (
         <HintText pad="4px 0 0" alpha={0.7}>
           <GlyphText text={picked ? tr("cmd.reorderActive") : tr("panel.reorderHint")} />
@@ -145,6 +162,9 @@ export default definePlugin(() => {
     ...(globalThis as any).__deckTerminal,
     add: addTerminal,
     close: closeTerminal,
+    destroy: (id: string) => closeTerminal(id, true),
+    list: getTerminals,
+    closed: closedTerminals,
     setConfig: setConfigValue,
     clearAll: async () => {
       for (const t of await getTerminals()) {

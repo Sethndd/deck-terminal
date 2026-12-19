@@ -34,6 +34,10 @@ export interface ControllerHooks {
   scrollTo: (where: "top" | "bottom") => void;
   /** Switch to the previous (-1) or next (+1) tab. */
   tab: (delta: -1 | 1) => void;
+  /** Close the terminal on screen (it can still be restored for a few seconds). */
+  closeTab: () => void;
+  /** Bring back the terminal closed last. */
+  restoreTab: () => void;
   /** Open Steam's keyboard; `position` undefined = last used. */
   openKeyboard: (position?: "top" | "bottom") => void;
   /** A hold of the "leave to Steam" button started / was released early. */
@@ -228,9 +232,16 @@ export function createController(h: ControllerHooks) {
       return true;
     }
 
-    // Scroll mode held: L1/R1 switch terminal (like desktops), before their normal bindings apply.
+    // Scroll mode held: L1/R1 switch terminal (like desktops), before their normal bindings apply...
     if ((button === Btn.L1 || button === Btn.R1) && scrollModeOn()) {
       h.tab(button === Btn.L1 ? -1 : 1);
+      return true;
+    }
+
+    // ...and X closes the terminal on screen, B brings back the one closed last.
+    if ((button === Btn.X || button === Btn.B) && scrollModeOn()) {
+      if (button === Btn.X) h.closeTab();
+      else h.restoreTab();
       return true;
     }
 

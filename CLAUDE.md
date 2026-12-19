@@ -27,7 +27,7 @@ read it before touching input, scrolling or page stacking.
   Env gets `XDG_RUNTIME_DIR`/`DBUS_SESSION_BUS_ADDRESS`/`PULSE_SERVER` (needed for Claude Code voice).
 - `src/index.tsx` — plugin entry, QAM panel (Add/Settings card, terminal list: Y + D-pad reorders, a restart button on exited
   terminals), routes (`/deck-terminal/terminals/:id`, `/settings`),
-  `__deckTerminal` debug handle (`add`, `clearAll`, `setConfig`, `sessions`, `trace`, `debug`).
+  `__deckTerminal` debug handle (`add`, `close` (soft), `destroy` (immediate), `list`, `closed`, `clearAll`, `setConfig`, `sessions`, `trace`, `debug`).
 - `src/terminal/` — `store.ts` (xterm instances kept alive per id), `TerminalPage.tsx` (full-screen page),
   `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx` (the wheel drawing; `wheelShowType` adds the entry type under each label), `ExitHint.tsx`, `Tutorial.tsx`,
   `scroll.ts` (buffer-aware scrolling), `tabs.ts` + `TabStrip.tsx` (switch/close terminals, Settings tab, `getOrderedTerminals()`),
@@ -101,6 +101,6 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
   Defaults: A Enter; B double-tap Esc (`escDoubleTap`, on by default: one tap does nothing, two within 450 ms send Esc; off = single tap) / hold exit; X tap Backspace / hold keyboard (X held + D-pad Up/Down = top/bottom,
   remembered in `keyboardPosition`); Y Space (single, Claude Code voice is tap mode); L1 Tab; R1 Backspace (repeat);
   L2 hold = quick-command wheel (D-pad/left stick picks, release sends, X does the opposite of the Enter setting once, L1/R1 flip wheels, B cancels; wheels live in config `wheels`, Enter default in `quickCommandsSubmit`);
-  R2 hold + D-pad = scroll (Left/Right = top/bottom); View Ctrl+C; Menu Shift+Tab; D-pad arrows.
+  R2 hold + D-pad = scroll (Left/Right = top/bottom), R2 + L1/R1 = switch terminal, R2 + X = close it (soft: destroyed after `closeUndoSeconds`, default 10 s; the toast lasts as long), R2 + B = restore the last closed; View Ctrl+C; Menu Shift+Tab; D-pad arrows.
 - The keyboard floats over the terminal and never resizes it.
 - Font: user-installed `MesloLGS NF` first, DejaVu Sans Mono, then the bundled symbols subset.

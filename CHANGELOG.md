@@ -6,6 +6,10 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 ## [Unreleased]
 
 ### Added
+- **Close the current terminal with R2 + X, with a way back:** the terminal leaves the tabs at once and a toast says
+  "Hold R2 and press B to restore it", but it is only destroyed after 10 seconds (setting "Restore window for closed terminals", 3 to 60 s; the toast lasts as long). R2 + B brings back the one closed last
+  (scrollback and process included); the Quick Access panel lists the pending ones as "Restore ..." rows (the way back when the
+  closed terminal was the last one). The panel's close button works the same way.
 - **Entry type on the wheel:** a small note under each label says what the entry is (Text, Keys, Text + keys). It can be turned
   off in Settings, Quick commands, "Show the type of each entry".
 
