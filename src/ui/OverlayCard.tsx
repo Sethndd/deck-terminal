@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { color, layer, radius } from "./tokens";
+import { color, FADE_MS, layer, radius } from "./tokens";
 
 /** Where a floating overlay sits over the terminal. */
 export type OverlayPosition =
@@ -26,16 +26,21 @@ export const positionStyle = (pos: Exclude<OverlayPosition, "hidden">): CSSPrope
 /**
  * Translucent card that floats over the terminal (tab strip, exit hint). It never takes input
  * (`pointer-events: none`) and is plain DOM above the xterm canvas, so it does not touch the render path.
+ * While `leaving` it fades out (keyframes in `HINT_CSS`) and then calls `onGone`; see `useFadeOut`.
  */
-export function OverlayCard({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+export function OverlayCard({ children, style, leaving = false, onGone }: { children: ReactNode; style?: CSSProperties; leaving?: boolean; onGone?: () => void }) {
   return (
     <div
+      onAnimationEnd={(e) => {
+        if (leaving && e.target === e.currentTarget) onGone?.();
+      }}
       style={{
         position: "absolute",
         zIndex: layer.overlay,
         pointerEvents: "none",
         borderRadius: radius.md,
         background: color.overlay,
+        ...(leaving ? { animation: `deck-terminal-fade-out ${FADE_MS}ms ease-out forwards` } : {}),
         ...style,
       }}
     >

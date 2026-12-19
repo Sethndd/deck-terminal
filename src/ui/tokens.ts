@@ -45,6 +45,9 @@ export const fontSize = {
   title: 22,
 } as const;
 
+/** How long a floating overlay takes to fade away once dismissed (ms; see `useFadeOut`). */
+export const FADE_MS = 250;
+
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;
 
 export const radius = { sm: 6, md: 10, lg: 14 } as const;

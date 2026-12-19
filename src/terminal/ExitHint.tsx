@@ -1,12 +1,14 @@
 import { t } from "../i18n";
 import { OverlayCard, OverlayPosition, positionStyle } from "../ui/OverlayCard";
 import { color, fontSize } from "../ui/tokens";
+import { useFadeOut } from "../ui/useFadeOut";
 
 export type HintPosition = OverlayPosition;
 
 export const HINT_CSS = `
 @keyframes deck-terminal-hold { from { width: 0 } to { width: 100% } }
 @keyframes deck-terminal-drain { from { width: 100% } to { width: 0 } }
+@keyframes deck-terminal-fade-out { from { opacity: 1 } to { opacity: 0 } }
 `;
 
 const seconds = (ms: number) => {
@@ -15,9 +17,13 @@ const seconds = (ms: number) => {
 };
 
 export function ExitHint({ position, visible, holding, holdMs, button, doubleTapEsc }: { position: HintPosition; visible: boolean; holding: boolean; holdMs: number; button: string; doubleTapEsc: boolean }) {
-  if (position === "hidden" || !(visible || holding)) return null;
+  const fade = useFadeOut(position !== "hidden" && (visible || holding) ? { holding } : null);
+  if (!fade.shown || position === "hidden") return null;
+  holding = fade.shown.holding; // while it fades the text stays as it was
   return (
     <OverlayCard
+      leaving={fade.leaving}
+      onGone={fade.onGone}
       style={{
         padding: "8px 14px",
         color: color.text,

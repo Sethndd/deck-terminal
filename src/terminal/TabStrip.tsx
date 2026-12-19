@@ -5,6 +5,7 @@ import { Glyph } from "../ui/Glyph";
 import { GearIcon, PlusIcon } from "../ui/icons";
 import { OverlayCard, OverlayPosition, positionStyle } from "../ui/OverlayCard";
 import { color, fontSize } from "../ui/tokens";
+import { useFadeOut } from "../ui/useFadeOut";
 import { getOrderedTerminals, SETTINGS_TAB } from "./tabs";
 
 // The gear (Settings) and the plus (new terminal) are actions, not terminals: icons of the same size, each with a thin bar
@@ -32,9 +33,16 @@ export function TabStrip({ current, visible, position, hint = false }: { current
   }, [visible, current]);
 
   const plus = currentConfig().newTerminalOnRight;
-  if (position === "hidden" || !visible || tabs.length + (plus ? 1 : 0) < 2) return null;
+  const show = position !== "hidden" && visible && tabs.length + (plus ? 1 : 0) >= 2;
+  // The highlighted tab and the L1 / R1 glyphs stay as they were while the strip fades.
+  const fade = useFadeOut(show ? { current, hint } : null);
+  if (!fade.shown || position === "hidden") return null;
+  current = fade.shown.current;
+  hint = fade.shown.hint;
   return (
     <OverlayCard
+      leaving={fade.leaving}
+      onGone={fade.onGone}
       style={{
         ...positionStyle(position),
         maxWidth: 680,

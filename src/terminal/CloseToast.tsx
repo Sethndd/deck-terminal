@@ -3,6 +3,7 @@ import { t } from "../i18n";
 import { GlyphText } from "../ui/Glyph";
 import { OverlayCard, positionStyle } from "../ui/OverlayCard";
 import { color, fontSize } from "../ui/tokens";
+import { useFadeOut } from "../ui/useFadeOut";
 import { closedTerminals, subscribeClosing } from "./tabs";
 
 /** While a closed terminal can still be restored: says how, with a bar draining the time left. */
@@ -10,11 +11,13 @@ export function CloseToast() {
   const [, bump] = useState(0);
   useEffect(() => subscribeClosing(() => bump((n) => n + 1)), []);
   const list = closedTerminals();
-  if (!list.length) return null;
-  const last = list[list.length - 1];
-  const left = Math.max(0, last.until - Date.now());
+  // `left` is measured while the toast is live, so the bar does not jump to empty while the card fades.
+  const live = list.length ? { last: list[list.length - 1], left: Math.max(0, list[list.length - 1].until - Date.now()) } : null;
+  const fade = useFadeOut(live);
+  if (!fade.shown) return null;
+  const { last, left } = fade.shown;
   return (
-    <OverlayCard style={{ ...positionStyle("bottom-center"), padding: "8px 14px", color: color.text, fontSize: fontSize.overlay, lineHeight: 1.3, maxWidth: 420 }}>
+    <OverlayCard leaving={fade.leaving} onGone={fade.onGone} style={{ ...positionStyle("bottom-center"), padding: "8px 14px", color: color.text, fontSize: fontSize.overlay, lineHeight: 1.3, maxWidth: 420 }}>
       <div style={{ fontWeight: 600 }}>
         <GlyphText text={t("toast.closed", { name: last.title })} />
       </div>
