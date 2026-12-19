@@ -39,6 +39,7 @@ function BindingModal({ button, name, closeModal }: { button: number; name: stri
   const [tap, setTap] = useState(start.tap ?? "none");
   const [hold, setHold] = useState(start.hold ?? "none");
   const modifier = ACTION_BY_ID[tap]?.mode === "modifier";
+  const shift = tap === "shift"; // the one modifier that can also have a hold action (when held alone)
 
   return (
     <ConfirmModal
@@ -46,7 +47,7 @@ function BindingModal({ button, name, closeModal }: { button: number; name: stri
       strOKButtonText={t("cmd.save")}
       strCancelButtonText={t("cmd.cancel")}
       strMiddleButtonText={t("btn.reset")}
-      onOK={() => writeBinding(button, { tap, hold: modifier ? "none" : hold })}
+      onOK={() => writeBinding(button, { tap, hold: modifier && !shift ? "none" : hold })}
       onMiddleButton={() => {
         resetBinding(button);
         closeModal?.();
@@ -54,11 +55,12 @@ function BindingModal({ button, name, closeModal }: { button: number; name: stri
       closeModal={closeModal}
     >
       <DropdownItem label={t("btn.tapAction")} rgOptions={tapOptions} selectedOption={tap} onChange={(o) => setTap(o.data)} />
-      {modifier ? (
+      {modifier && !shift ? (
         <HintText alpha={0.7}>{t("btn.modifierNote")}</HintText>
       ) : (
         <DropdownItem label={t("btn.holdAction")} rgOptions={holdOptions} selectedOption={hold} onChange={(o) => setHold(o.data)} />
       )}
+      {shift && <HintText alpha={0.7}>{t("btn.shiftHoldNote")}</HintText>}
     </ConfirmModal>
   );
 }

@@ -3,6 +3,7 @@ import type { Terminal } from "@xterm/xterm";
 import { useEffect, useRef, useState } from "react";
 import { translateKey } from "../input/keys";
 import { isKeyboardShown } from "../steam/keyboard";
+import { copySelection, pasteClipboard } from "./clipboard";
 
 export interface KeyboardApi {
   open(): void;
@@ -53,13 +54,12 @@ export function KeyboardBridge({ apiRef, getTerm, send, debug, onClosed, onOpenC
     const term = getTerm();
     if (e.ctrlKey && e.shiftKey) {
       if (e.key === "C" || e.key === "c") {
-        const sel = term.getSelection();
-        if (sel) navigator.clipboard?.writeText(sel).catch(() => {});
+        void copySelection(term);
         e.preventDefault();
         return true;
       }
       if (e.key === "V" || e.key === "v") {
-        navigator.clipboard?.readText().then((t) => t && term.paste(t)).catch(() => {});
+        void pasteClipboard(term);
         e.preventDefault();
         return true;
       }

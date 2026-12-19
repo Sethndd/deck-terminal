@@ -35,6 +35,7 @@ const RESET_KEYS = [
   "fontFamily", "fontFamilyCustom", "fontSize", "lineHeight", "theme", "cursorStyle", "cursorBlink", "scrollback",
   "scrollLines", "defaultCommand", "holdMs", "repeatDelay", "repeatInterval", "keyboardPosition", "hintPosition", "tabStripPosition",
   "insetTop", "insetBottom", "debugButtons", "settingsTab", "newTerminalOnRight", "escDoubleTap", "closeUndoSeconds",
+  "copyOnSelect",
 ] as const;
 
 export function TerminalSettings() {
@@ -130,6 +131,9 @@ export function TerminalSettings() {
         {slider(t("term.scrollLines"), "scrollLines", 1, 12, 1)}
         <PanelSectionRow>
           <ToggleField label={t("term.escDouble")} description={t("term.escDouble.desc")} checked={c.escDoubleTap} onChange={(v) => set({ escDoubleTap: v })} />
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <ToggleField label={t("term.copyOnSelect")} description={t("term.copyOnSelect.desc")} checked={c.copyOnSelect} onChange={(v) => set({ copyOnSelect: v })} />
         </PanelSectionRow>
         <PanelSectionRow>
           <DropdownItem

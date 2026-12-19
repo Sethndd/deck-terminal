@@ -10,6 +10,7 @@ import { dropSession, ensureOpen, getSession, nudge, refit } from "./store";
 import { scrollSession, scrollSessionTo } from "./scroll";
 import { TabStrip } from "./TabStrip";
 import { CloseToast } from "./CloseToast";
+import { Toast } from "./Toast";
 import { clearActiveTab, closeTerminal, currentPath, goLibrary, goTab, listTabs, onPluginRoute, registerPage, restoreLastClosed, setActiveTab, TERMINAL_ROUTE } from "./tabs";
 import { Btn } from "../input/buttons";
 import { buttonName, buttonWithHold, doubleTapEscButton, resolveBindings } from "../bindings";
@@ -312,6 +313,7 @@ export function TerminalPage() {
         )}
         {tutorial && <Tutorial />}
         {!tutorial && <CloseToast />}
+        {!tutorial && <Toast />}
         <TabStrip current={id} visible={overlay === "tabs" && !holding && !tutorial} position={cfg.tabStripPosition} />
         <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} doubleTapEsc={doubleTapEscButton(resolveBindings(cfg.bindings), cfg.escDoubleTap) !== undefined} />
       </FocusableAny>

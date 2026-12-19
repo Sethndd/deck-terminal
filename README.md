@@ -14,7 +14,7 @@ the controller only**. The intended split is roughly:
 - **~90% of the time: talk to Claude Code.** Claude Code's voice input (`/voice`, tap mode) turns speech into
   instructions, so no keyboard is needed. Y is bound to Space, which is Claude Code's tap-to-talk key.
 - **~10% of the time: keystrokes Claude cannot do for you.** Confirm or cancel a prompt (A, B, Ctrl+C on View),
-  cycle modes (Shift+Tab on Menu), move through menus (D-pad), scroll back through the chat (R2 + D-pad), or
+  cycle modes (Shift+Tab: hold R1, press L1), move through menus (D-pad), scroll back through the chat (R2 + D-pad), or
   type something short with Steam's keyboard (hold X).
 - **Quick commands fill the gaps.** The L2 wheels hold 8 slots each for the things you would otherwise
   type: slash commands, `claude --resume`, `/clear`, a favorite shell one-liner. Pick with the D-pad or stick,
@@ -71,14 +71,16 @@ run `claude` in Deck Terminal on the Deck itself.
 | B | Double tap: Esc (one tap does nothing; a setting turns this off). Hold: leave the terminal |
 | X | Tap: Backspace. Hold: open the Steam keyboard (X + D-pad Up/Down picks top/bottom) |
 | Y | Space |
-| L1 / R1 | Tab / Backspace |
+| L1 | Tab |
+| R1 | Hold it with another button for Shift combos (D-pad = Shift+arrows, L1 = Shift+Tab). Hold it alone: deletes word by word (Ctrl+W) until released |
 | L2 (hold) | Quick-command wheel (D-pad or left stick picks, release runs, X does the opposite of the Enter setting once (insert without running by default), L1/R1 change wheel, B cancels) |
 | R2 (hold) + D-pad | Up/Down scroll, Left/Right jump to top/bottom |
 | R2 (hold) + L1 / R1 | Previous / next terminal (Settings is the first tab, optional) |
 | R2 (hold) + X | Close the terminal on screen; for 10 s (setting) it can be brought back |
 | R2 (hold) + B | Restore the terminal closed last |
 | D-pad | Arrow keys |
-| View / Menu | Ctrl+C / Shift+Tab |
+| View | Ctrl+C |
+| Menu | Tap: paste the clipboard. Hold: copy the selected text (a toast confirms it) |
 
 All of these can be changed in the plugin's Settings, under Buttons.
 

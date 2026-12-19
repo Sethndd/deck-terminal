@@ -5,6 +5,22 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Added
+- **Clipboard:** a mouse selection (Steam button + right trackpad, R2 to drag) is copied to the system clipboard, and so are
+  copies made by apps that select on their own (Claude Code, tmux, vim) through the OSC 52 sequence; read requests are never
+  answered. The Quick Access setting "Copy on select" turns both off. gamescope shares the clipboard with Firefox and other apps.
+  A toast says "Copied to clipboard". New actions `copy` and `paste`.
+- **Hold to repeat:** a hold action that repeats by nature (Backspace, Delete, arrows, Ctrl+W) starts after the key-repeat delay and
+  repeats until the button is released. A Shift button can also have a hold action, which runs when it is held alone for the hold
+  time (no other button pressed).
+
+### Changed
+- **Menu** pastes on a tap and copies the selection on hold (it was Shift+Tab; hold R1 and press L1 for that).
+- **R1** is Shift while held; held alone it deletes word by word (Ctrl+W, repeating every 150 ms) until released. It was Backspace on a tap, a duplicate of X.
+
+### Fixed
+- Ctrl+Shift+C / Ctrl+Shift+V used the wrong window's clipboard and always failed.
+
 ## [0.3.0] - 2026-12-18
 
 Wheel editor and tab-switching improvements, a safer Esc, a way back from closing a terminal, and fixes for the "stuck in a

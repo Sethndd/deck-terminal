@@ -5,6 +5,7 @@ import { currentConfig } from "../config";
 import { Btn } from "./buttons";
 import { translateKey } from "./keys";
 import { isRawHeld } from "./raw";
+import { copySelection, pasteClipboard } from "../terminal/clipboard";
 
 /**
  * Controller -> terminal input, driven by the bindings table (bindings.ts / actions.ts).
@@ -63,6 +64,8 @@ export function createController(h: ControllerHooks) {
   const repeaters = new Map<number, { stop: () => void }>();
   const pending = new Map<number, Pending>();
   const modifiers = new Map<number, string>(); // button -> "wheel" | "scroll_mode"
+  // A Shift button can also have a hold action ("held alone for the hold time"): button -> its pending timer.
+  const modHolds = new Map<number, number | undefined>();
   const lastTap = new Map<number, number>(); // button -> time of its last short press (double-tap Esc)
 
   const binding = (b: number) => resolveBindings(currentConfig().bindings)[b];
@@ -75,14 +78,23 @@ export function createController(h: ControllerHooks) {
     repeaters.delete(button);
   };
 
-  const repeatAction = (button: number, fire: () => void, capMs = REPEAT_CAP_MS) => {
+  /** Forget the held-alone action of a modifier button: cancel its timer and stop it if it is already repeating. */
+  const endModHold = (button: number) => {
+    if (!modHolds.has(button)) return;
+    W().clearTimeout(modHolds.get(button));
+    modHolds.delete(button);
+    stopRepeat(button);
+  };
+
+  /** `firstDelay`: wait before the repeats start (default `repeatDelay`; 0 when the button was already held that long). */
+  const repeatAction = (button: number, fire: () => void, capMs = REPEAT_CAP_MS, firstDelay?: number, intervalMs?: number) => {
     stopRepeat(button);
     const cfg = currentConfig();
     fire();
     let interval: number | undefined;
     const delay = W().setTimeout(() => {
-      interval = W().setInterval(fire, cfg.repeatInterval);
-    }, cfg.repeatDelay);
+      interval = W().setInterval(fire, intervalMs ?? cfg.repeatInterval);
+    }, firstDelay ?? cfg.repeatDelay);
     const cap = W().setTimeout(() => stopRepeat(button), capMs);
     repeaters.set(button, {
       stop: () => {
@@ -124,15 +136,17 @@ export function createController(h: ControllerHooks) {
       case "scroll_bottom": return h.scrollTo("bottom");
       case "tab_prev": return h.tab(-1);
       case "tab_next": return h.tab(1);
+      case "copy": return void copySelection(h.term());
+      case "paste": return void pasteClipboard(h.term());
       case "keyboard": return h.openKeyboard();
       case "exit": return h.exit();
     }
   };
 
-  const runPress = (button: number, id: string, allowRepeat: boolean) => {
+  const runPress = (button: number, id: string, allowRepeat: boolean, afterHold = false) => {
     const def = ACTION_BY_ID[id];
     if (!def || def.mode !== "press") return;
-    if (def.repeat && allowRepeat) repeatAction(button, () => perform(id));
+    if (def.repeat && allowRepeat) repeatAction(button, () => perform(id), REPEAT_CAP_MS, afterHold ? 0 : undefined, def.repeatInterval);
     else perform(id);
   };
 
@@ -208,6 +222,7 @@ export function createController(h: ControllerHooks) {
   };
 
   const stopAll = () => {
+    [...modHolds.keys()].forEach(endModHold);
     repeaters.forEach((r) => r.stop());
     repeaters.clear();
     resetHolds();
@@ -218,6 +233,8 @@ export function createController(h: ControllerHooks) {
   // ---- events -----------------------------------------------------------------------------------------
   const down = (button: number): boolean => {
     syncHeld();
+    // Another button while a Shift button is held: it is a combo (Shift + D-pad...), not "held alone".
+    [...modHolds.keys()].filter((b) => b !== button).forEach(endModHold);
     if (wheelActive) {
       // While the wheel is open every button belongs to it.
       if (isDpad(button)) {
@@ -274,6 +291,15 @@ export function createController(h: ControllerHooks) {
     if (def?.mode === "modifier") {
       modifiers.set(button, tap);
       if (tap === "wheel") openWheel();
+      // Shift held alone for the hold time runs its hold action (R1: keep deleting). Deliberately the global hold time,
+      // not the short key-repeat delay: Shift is also held while pausing before a combo, and a stray Backspace deletes text.
+      else if (tap === "shift" && hold && ACTION_BY_ID[hold]?.mode === "press") {
+        endModHold(button);
+        modHolds.set(
+          button,
+          W().setTimeout(() => runPress(button, hold, !!ACTION_BY_ID[hold]?.repeat, true), currentConfig().holdMs),
+        );
+      }
       return true;
     }
 
@@ -281,12 +307,15 @@ export function createController(h: ControllerHooks) {
       clearPending(button); // always restart: a lost release must not block later holds
       const p: Pending = { timer: undefined, fired: false, tap, hold };
       if (hold === "exit") h.onHold(true);
+      // A hold action that repeats by nature (Backspace, Delete, arrows) is a "hold to keep going": it starts after the
+      // short key-repeat delay instead of the global hold time, and repeats until the button is released.
+      const holdRepeats = !!ACTION_BY_ID[hold]?.repeat;
       p.timer = W().setTimeout(() => {
         if (p.fired) return;
         p.fired = true;
         if (hold === "exit") h.onHold(false);
-        runPress(button, hold, false);
-      }, currentConfig().holdMs);
+        runPress(button, hold, holdRepeats, true);
+      }, holdRepeats ? currentConfig().repeatDelay : currentConfig().holdMs);
       pending.set(button, p);
       return true;
     }
@@ -300,6 +329,7 @@ export function createController(h: ControllerHooks) {
     const mod = modifiers.get(button);
     if (mod) {
       modifiers.delete(button);
+      endModHold(button);
       if (mod === "wheel") closeWheel(true);
       return true;
     }
@@ -314,7 +344,8 @@ export function createController(h: ControllerHooks) {
     if (p) {
       W().clearTimeout(p.timer);
       pending.delete(button);
-      if (!p.fired) {
+      if (p.fired) stopRepeat(button); // a repeating hold action ends with the release
+      else {
         if (p.hold === "exit") h.onHold(false);
         if (doubleTapEscButton(resolveBindings(currentConfig().bindings), currentConfig().escDoubleTap) === button) {
           // Esc is easy to hit by mistake: a first tap only arms it, a second one within the window sends it.

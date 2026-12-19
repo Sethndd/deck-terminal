@@ -99,8 +99,8 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
 - One "Add Terminal" button; default command configurable (empty = login shell).
 - Controls are bindings (`bindings` in config; tap + optional hold per button; hold time global `holdMs`).
   Defaults: A Enter; B double-tap Esc (`escDoubleTap`, on by default: one tap does nothing, two within 450 ms send Esc; off = single tap) / hold exit; X tap Backspace / hold keyboard (X held + D-pad Up/Down = top/bottom,
-  remembered in `keyboardPosition`); Y Space (single, Claude Code voice is tap mode); L1 Tab; R1 Backspace (repeat);
+  remembered in `keyboardPosition`); Y Space (single, Claude Code voice is tap mode); L1 Tab; R1 = Shift (modifier), held alone for the hold time it repeats Ctrl+W (delete word, every 150 ms); Menu tap paste / hold copy (toast);
   L2 hold = quick-command wheel (D-pad/left stick picks, release sends, X does the opposite of the Enter setting once, L1/R1 flip wheels, B cancels; wheels live in config `wheels`, Enter default in `quickCommandsSubmit`);
-  R2 hold + D-pad = scroll (Left/Right = top/bottom), R2 + L1/R1 = switch terminal, R2 + X = close it (soft: destroyed after `closeUndoSeconds`, default 10 s; the toast lasts as long), R2 + B = restore the last closed; View Ctrl+C; Menu Shift+Tab; D-pad arrows.
+  R2 hold + D-pad = scroll (Left/Right = top/bottom), R2 + L1/R1 = switch terminal, R2 + X = close it (soft: destroyed after `closeUndoSeconds`, default 10 s; the toast lasts as long), R2 + B = restore the last closed; View Ctrl+C; D-pad arrows. A hold action that repeats by nature (`repeat` in `actions.ts`) starts after `repeatDelay` and repeats until release; a Shift button's hold runs only when held alone.
 - The keyboard floats over the terminal and never resizes it.
 - Font: user-installed `MesloLGS NF` first, DejaVu Sans Mono, then the bundled symbols subset.

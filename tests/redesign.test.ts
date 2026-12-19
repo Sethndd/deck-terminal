@@ -60,6 +60,13 @@ check("guide follows a remapped exit button", !!terminals?.lines.some((l) => l.i
 
 const noWheel = resolveBindings({ [Btn.L2]: { tap: "none", hold: "none" } });
 check("no wheel section without a wheel button", !tutorialSections(noWheel).some((s) => s.title === "help.sec.wheel"));
+check("R1 is Shift, held alone it deletes word by word", DEFAULT_BINDINGS[Btn.R1]?.tap === "shift" && DEFAULT_BINDINGS[Btn.R1]?.hold === "ctrl_w", json(DEFAULT_BINDINGS[Btn.R1]));
+check("Menu pastes on tap and copies on hold", DEFAULT_BINDINGS[Btn.MENU]?.tap === "paste" && DEFAULT_BINDINGS[Btn.MENU]?.hold === "copy", json(DEFAULT_BINDINGS[Btn.MENU]));
+check("every default binding names a known action", Object.values(DEFAULT_BINDINGS).every((b) => [b.tap, b.hold].every((a) => !a || ACTION_BY_ID[a])));
+check("Backspace repeats at the key-repeat rate", ACTION_BY_ID["backspace"]?.repeat === true && ACTION_BY_ID["backspace"]?.repeatInterval === undefined);
+check("Ctrl+W repeats, but slower than characters", ACTION_BY_ID["ctrl_w"]?.repeat === true && (ACTION_BY_ID["ctrl_w"]?.repeatInterval ?? 0) >= 100);
+check("guide says R1 deletes word by word", tutorialSections(defaults).flatMap((s) => s.lines).some((l) => l.includes("[R1]") && l.includes("word by word")));
+check("guide mentions paste and copy buttons", tutorialSections(defaults).flatMap((s) => s.lines).some((l) => l.includes("[MENU]") && l.includes("paste")) && tutorialSections(defaults).flatMap((s) => s.lines).some((l) => l.includes("[MENU]") && l.includes("copy")));
 check("default bindings still have an exit hold", Object.values(DEFAULT_BINDINGS).some((b) => b.hold === "exit"));
 
 // ---- overlay positions -----------------------------------------------------------------------------------
