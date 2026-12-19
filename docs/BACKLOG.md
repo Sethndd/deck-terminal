@@ -20,7 +20,8 @@ Pending features and improvements, most important first. When a feature ships, d
    repository (MIT), GitHub releases with the ZIP (0.2.0, 0.2.1; steps: `docs/RELEASING.md`) and the Manual Plugin Install check
    on the Deck (0.2.1, Decky 4.0.0). Left: a plugin image (`plugin.json` has an empty `image`).
    The official store is closed to us: its policy rejects plugins written mostly with generative AI.
-3. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
+3. **Verify on hardware / not yet tested:** the Quick Access panel's "Restore ..." row after closing a terminal (R2 + X path and Esc
+   double tap were driven with the pad; the panel row and the Esc toggle turned off were not seen), physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), wheel diagonals with a real stick, bars covered on every entry (5 tries),
    `tput cols; tput lines` vs visible grid, and the bytes of the new actions beyond Ctrl+A and F5 (checked with `cat -v`).
 4. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes in `docs/STEAM_FACTS.md`).
@@ -31,3 +32,8 @@ Pending features and improvements, most important first. When a feature ships, d
    shorten it (e.g. first word + id). Also the panel list does not refresh while open (e.g. after a terminal exits).
 8. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).
 9. `scripts/install.sh` warns that `plugin.json` differs and cannot be copied without sudo (pre-existing; needs a decision).
+10. **Intermittent `scripts/test-keyboard.sh` failure, cause unknown.** Seen twice in about 75 runs (2026-12-18): once the Steam
+    keyboard did not open (the page saw X's release), once it opened but the gamepad focus was not on it, so A reached the page as
+    Enter. Not reproduced in about 70 runs under reload, 7 minutes idle, a freshly created vpad and a hold of only 1.1 s (holdMs is
+    1 s), so hold timing is not the cause. The test now prints the page's button events, window blur/focus and the gamepad focus
+    when it fails; start from that report if it happens again. Never seen with real hands.

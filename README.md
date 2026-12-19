@@ -4,7 +4,7 @@ A controller-first, full-screen terminal for the Steam Deck's **Game Mode**, bui
 [Decky Loader](https://decky.xyz) plugin. Its main use case is running command-line tools such as
 [Claude Code](https://claude.com/claude-code) from the couch, without a keyboard or touchscreen.
 
-> Status: early (v0.2.1). Developed and tested on a Steam Deck; not yet published in the Decky store.
+> Status: early (v0.3.0). Developed and tested on a Steam Deck; not yet published in the Decky store.
 
 ## Why this exists
 
@@ -55,8 +55,8 @@ run `claude` in Deck Terminal on the Deck itself.
 - Every controller button is a configurable binding (tap and optional hold), edited from one long list in Settings, with
   56 bindable actions: Enter/Esc/Tab, arrows, Shift as a held modifier, line editing (Ctrl+A/E/K/U/W/R/Z, Alt+B/F/D),
   Insert/Delete, F1-F12, scroll, tab switching and more.
-- **Quick-command wheels** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it. Wheels are named, can be turned on or off, reordered and duplicated (L1/R1 flip between the ones that are on), and the default for pressing Enter after a text command is a setting. Reorder them from the list with the D-pad (Y) or by dragging on the touchscreen. A text entry can hold keys in braces, such as `git status{enter}` or `{ctrl+z}`. Ships with three: Claude Code, Shell and Keys.
-- **Switch terminals like desktops** (R2 + L1/R1): Settings (optional) on the far left, then your terminals in the order you arranged them (Y + D-pad in the Quick Access panel; new ones go last). Pressing R1 past the last one opens a new terminal (optional). A small strip shows where you are.
+- **Quick-command wheels** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it. Wheels are named, can be turned on or off, reordered and duplicated (L1/R1 flip between the ones that are on), and the default for pressing Enter after a text command is a setting. Reorder them from the list with the D-pad (Y) or by dragging on the touchscreen; the entries inside a wheel move the same way. Each entry shows its type (Text, Keys) under its label, which a setting can hide. A text entry can hold keys in braces, such as `git status{enter}` or `{ctrl+z}`. Ships with three: Claude Code, Shell and Keys.
+- **Switch terminals like desktops** (R2 + L1/R1): Settings (optional) on the far left, then your terminals in the order you arranged them (Y + D-pad in the Quick Access panel; new ones go last). Pressing R1 past the last one opens a new terminal (optional). A small strip shows where you are. R2 + X closes the current terminal, but it is only destroyed after 10 seconds (a setting, 3 to 60): R2 + B (or the "Restore" row in the Quick Access panel) brings it back with its scrollback and its process.
 - **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code, `less` and `vim`.
 - **Quick Access panel:** add a terminal, open Settings, and manage the open ones: reorder (Y), restart an exited one, close.
 - Steam's on-screen keyboard, floating at the top or bottom, never resizes the terminal. Physical keyboards are translated too.
@@ -68,13 +68,15 @@ run `claude` in Deck Terminal on the Deck itself.
 | Button | Action |
 | --- | --- |
 | A | Enter |
-| B | Tap: Esc. Hold: leave the terminal |
+| B | Double tap: Esc (one tap does nothing; a setting turns this off). Hold: leave the terminal |
 | X | Tap: Backspace. Hold: open the Steam keyboard (X + D-pad Up/Down picks top/bottom) |
 | Y | Space |
 | L1 / R1 | Tab / Backspace |
 | L2 (hold) | Quick-command wheel (D-pad or left stick picks, release runs, X does the opposite of the Enter setting once (insert without running by default), L1/R1 change wheel, B cancels) |
 | R2 (hold) + D-pad | Up/Down scroll, Left/Right jump to top/bottom |
 | R2 (hold) + L1 / R1 | Previous / next terminal (Settings is the first tab, optional) |
+| R2 (hold) + X | Close the terminal on screen; for 10 s (setting) it can be brought back |
+| R2 (hold) + B | Restore the terminal closed last |
 | D-pad | Arrow keys |
 | View / Menu | Ctrl+C / Shift+Tab |
 

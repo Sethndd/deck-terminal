@@ -1,6 +1,6 @@
 import { t } from "../i18n";
 import { currentConfig } from "../config";
-import { QuickCommand, SLOTS, submits } from "../quickCommands";
+import { QuickCommand, SLOTS, entryTypeKey, submits } from "../quickCommands";
 import { color, layer } from "../ui/tokens";
 
 const R_IN = 70;
@@ -36,6 +36,7 @@ export function WheelDiagram({
   slots, name, selected, page, pages, insertOnly, size = SIZE, centerHint,
 }: WheelProps & { size?: number; centerHint?: string }) {
   const sel = selected !== null ? slots[selected] : null;
+  const showType = currentConfig().wheelShowType;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${SIZE} ${SIZE}`} style={{ fontFamily: "sans-serif" }}>
       {Array.from({ length: SLOTS }, (_, i) => {
@@ -53,8 +54,13 @@ export function WheelDiagram({
               strokeWidth={active ? 2 : 1}
             />
             {entry && (
-              <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize={16} fontWeight={active ? 700 : 500} fill="#fff">
+              <text x={lx} y={showType ? ly - 8 : ly} textAnchor="middle" dominantBaseline="middle" fontSize={16} fontWeight={active ? 700 : 500} fill="#fff">
                 {short(entry.label)}
+              </text>
+            )}
+            {entry && showType && (
+              <text x={lx} y={ly + 11} textAnchor="middle" dominantBaseline="middle" fontSize={12} fill="#fff" opacity={0.65}>
+                {t(entryTypeKey(entry))}
               </text>
             )}
           </g>

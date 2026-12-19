@@ -27,9 +27,9 @@ read it before touching input, scrolling or page stacking.
   Env gets `XDG_RUNTIME_DIR`/`DBUS_SESSION_BUS_ADDRESS`/`PULSE_SERVER` (needed for Claude Code voice).
 - `src/index.tsx` — plugin entry, QAM panel (Add/Settings card, terminal list: Y + D-pad reorders, a restart button on exited
   terminals), routes (`/deck-terminal/terminals/:id`, `/settings`),
-  `__deckTerminal` debug handle (`add`, `clearAll`, `setConfig`, `sessions`, `trace`, `debug`).
+  `__deckTerminal` debug handle (`add`, `close` (soft), `destroy` (immediate), `list`, `closed`, `clearAll`, `setConfig`, `sessions`, `trace`, `debug`).
 - `src/terminal/` — `store.ts` (xterm instances kept alive per id), `TerminalPage.tsx` (full-screen page),
-  `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx`, `ExitHint.tsx`, `Tutorial.tsx`,
+  `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx` (the wheel drawing; `wheelShowType` adds the entry type under each label), `ExitHint.tsx`, `Tutorial.tsx`,
   `scroll.ts` (buffer-aware scrolling), `tabs.ts` + `TabStrip.tsx` (switch/close terminals, Settings tab, `getOrderedTerminals()`),
   `orderLogic.ts` (pure helpers for the user's terminal order, config `terminalOrder`).
 - `src/input/` — `controller.ts` (data-driven: tap/hold bindings, wheel, scroll mode, keyboard chord, raw
@@ -42,7 +42,7 @@ read it before touching input, scrolling or page stacking.
 - `src/settings/` — Settings window (SidebarNavigation): Terminal, Buttons, Quick commands, Help;
   `ButtonsSettings.tsx` is the Steam Deck drawing with every button's action around it, editable (A edits, Menu resets), scaled
   to the pane; `CommandsSettings.tsx` holds the wheel list (one-body rows: switch, touch handle, Y reorder, X on/off) and a
-  detail view per wheel (slots editor, name/duplicate/delete).
+  detail view per wheel (slots editor: Y reorder, touch handle; the entry editor's label follows its content; name/duplicate/delete).
 - `src/steam/` — `chrome.ts` (stacking override, injected CSS, class lookup), `keyboard.ts` (keyboard placement).
 - `assets/DeckTerminalSymbols.woff2` — bundled icon fallback font (licenses in `THIRD_PARTY_LICENSES`).
 
@@ -98,9 +98,9 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
 - Name Deck Terminal, id `deck-terminal`, MIT license (confirm before a public release).
 - One "Add Terminal" button; default command configurable (empty = login shell).
 - Controls are bindings (`bindings` in config; tap + optional hold per button; hold time global `holdMs`).
-  Defaults: A Enter; B tap Esc / hold exit; X tap Backspace / hold keyboard (X held + D-pad Up/Down = top/bottom,
+  Defaults: A Enter; B double-tap Esc (`escDoubleTap`, on by default: one tap does nothing, two within 450 ms send Esc; off = single tap) / hold exit; X tap Backspace / hold keyboard (X held + D-pad Up/Down = top/bottom,
   remembered in `keyboardPosition`); Y Space (single, Claude Code voice is tap mode); L1 Tab; R1 Backspace (repeat);
   L2 hold = quick-command wheel (D-pad/left stick picks, release sends, X does the opposite of the Enter setting once, L1/R1 flip wheels, B cancels; wheels live in config `wheels`, Enter default in `quickCommandsSubmit`);
-  R2 hold + D-pad = scroll (Left/Right = top/bottom); View Ctrl+C; Menu Shift+Tab; D-pad arrows.
+  R2 hold + D-pad = scroll (Left/Right = top/bottom), R2 + L1/R1 = switch terminal, R2 + X = close it (soft: destroyed after `closeUndoSeconds`, default 10 s; the toast lasts as long), R2 + B = restore the last closed; View Ctrl+C; Menu Shift+Tab; D-pad arrows.
 - The keyboard floats over the terminal and never resizes it.
 - Font: user-installed `MesloLGS NF` first, DejaVu Sans Mono, then the bundled symbols subset.

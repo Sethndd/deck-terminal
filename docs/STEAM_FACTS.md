@@ -50,10 +50,18 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   lives) reach React handlers; `setPointerCapture` throws for a synthetic pointer id, so guard it.
 - After a Steam UI reload the page lands on the library, not on the route that was open.
 
-- Ghost terminal page (2026-12-14): after a UI reload the first "hold B to leave" from the library does a history-back to the
-  route of a terminal that was already closed. The page mounts, creates a frontend-only session (the backend has none), stays
-  black and covers the next route (e.g. Settings) because its stacking override is not released. Fix: reload the UI. Avoid
-  leaving from the library with the exit button after closing terminals; open pages from the panel instead.
+- Ghost terminal page (2026-12-14, fixed 2026-12-18): a history entry can outlive its terminal (after a UI reload, or after a
+  terminal was closed). The page then mounted, created a frontend-only session (the backend had none), stayed black and covered
+  the next route because its stacking override was not released. Now `TerminalPage` asks the backend on mount and, when the id
+  is unknown, releases the override, leaves to the library with a history *replace* and drops the frontend session on unmount.
+- Navigation history (2026-12-18): `Navigation.Navigate` always **pushes**. Switching tabs that way piled up
+  `library, t1, t2, t1, t3...`, so "leave to Steam" (`NavigateBack`) landed on another terminal, the 600 ms fallback pushed the
+  library on top, and Steam's own B in the library went back into a terminal route again: a loop. Fix (`tabs.ts` `navigate()`):
+  between plugin routes use the router history's `replace`; only the first entry from Steam pushes, so one back always returns
+  to Steam. The history is `SteamUIStore.WindowStore.GamepadUIMainWindowInstance.m_history` (`location.pathname`, `length`,
+  `push`, `replace`, `goBack`); read them over CDP to debug navigation (`length` must not grow while switching tabs).
+  The "still on the page" fallbacks check the route (`onPluginRoute()`), not `isConnected`: the page component is re-used
+  across terminal ids.
 
 ## Steam keyboard and class names (2026-12-18, Decky Loader 4.0.0, Steam Deck Stable build 1797451042)
 - Steam's CSS class names are hashed and the new client no longer exports them by name: Decky 4.0's `classMap` has no
@@ -68,7 +76,7 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
 - `scripts/test-keyboard.sh` checks all of this on a real Deck; run it after every Steam or Decky update.
 - xterm draws no cursor until `coreService.isCursorInitialized` is true (DOM focus or the alternate screen). Our xterm is never
   DOM-focused, so a plain shell had no cursor while Claude Code (alternate screen) did. `store.ts` sets it on open (internal
-  field, guarded; xterm is pinned to 5.5.0 by `pnpm-lock.yaml`) and `cursorInactiveStyle` follows `cursorStyle`. No blink without DOM focus.
+  field, guarded; xterm is pinned to 5.5.0 by `pnpm-lock.yaml`) and `cursorInactiveStyle` follows `cursorStyle`. Blinking needed the same trick (fixed 2026-12-18): the DOM renderer only adds `xterm-cursor-blink` (and the `.xterm-focus` rows class its CSS needs) while `_coreBrowserService.isFocused` is true, so `showCursor` overrides that getter and calls `_renderService.handleFocus()`; the "Cursor blink" setting now works live.
 
 ## Debug cheatsheet
 - Page state: `scripts/cdp.sh '(()=>{const s=[...__deckTerminal.sessions.values()].pop(); return {x:s.term.buffer.active.cursorX,rows:s.term.rows}})()' SharedJSContext`

@@ -38,8 +38,64 @@ export const registerPage = (h: PageHandle): (() => void) => {
 
 const terminalPath = (id: string) => TERMINAL_ROUTE.replace(":id", id);
 
-/** The terminals in the order the user arranged them (panel reorder), then any newer ones. */
-export const getOrderedTerminals = async (): Promise<TermInfo[]> => applyOrder(await getTerminals(), currentConfig().terminalOrder ?? []);
+/** Every route this plugin owns starts with this. */
+export const PLUGIN_PREFIX = "/deck-terminal/";
+
+interface RouterHistory {
+  location?: { pathname?: string };
+  replace?: (path: string) => void;
+}
+
+/** Steam's router history of the main Game Mode window (same object `Navigation` pushes to). Null if Steam changed. */
+const steamHistory = (): RouterHistory | null => {
+  const win = (globalThis as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+  return win?.m_history ?? win?.History ?? null;
+};
+
+/** The route on screen, or "" when it cannot be read. */
+export const currentPath = (): string => steamHistory()?.location?.pathname ?? "";
+
+export const onPluginRoute = (): boolean => currentPath().startsWith(PLUGIN_PREFIX);
+
+/**
+ * Go to a route. From Steam it pushes (so "back" returns to Steam); between plugin routes it replaces the entry,
+ * so the history never piles up terminal routes (a pile made "leave to Steam" land on another terminal, and Steam's own
+ * back then re-opened one: a loop).
+ */
+export function navigate(path: string): void {
+  const h = steamHistory();
+  if (h?.replace && onPluginRoute()) h.replace(path);
+  else Navigation.Navigate(path);
+}
+
+/** Go to the library without adding a history entry when we are on a plugin route. */
+export function goLibrary(): void {
+  navigate("/library/home");
+}
+
+/** How long a closed terminal can still be brought back before it is destroyed for real (setting `closeUndoSeconds`). */
+const closeUndoMs = (): number => Math.max(1, currentConfig().closeUndoSeconds) * 1000;
+
+export interface ClosedTerm {
+  id: string;
+  title: string;
+  /** Epoch ms when it will really be destroyed. */
+  until: number;
+}
+const closing: Array<ClosedTerm & { timer: number }> = [];
+const closingListeners = new Set<() => void>();
+const notifyClosing = () => closingListeners.forEach((fn) => fn());
+
+/** Terminals closed but still recoverable, oldest first. */
+export const closedTerminals = (): ClosedTerm[] => closing.map(({ id, title, until }) => ({ id, title, until }));
+export const subscribeClosing = (fn: () => void): (() => void) => {
+  closingListeners.add(fn);
+  return () => void closingListeners.delete(fn);
+};
+
+/** The terminals in the order the user arranged them (panel reorder), then any newer ones; closed-but-recoverable ones are hidden. */
+export const getOrderedTerminals = async (): Promise<TermInfo[]> =>
+  applyOrder(await getTerminals(), currentConfig().terminalOrder ?? []).filter((x) => !closing.some((c) => c.id === x.id));
 
 export async function listTabs(): Promise<string[]> {
   const ids = (await getOrderedTerminals()).map((t) => t.id);
@@ -52,7 +108,7 @@ export async function addTerminal(): Promise<void> {
   await createTerminal(id, currentConfig().defaultCommand || null, 24, 80);
   active = id;
   Navigation.CloseSideMenus();
-  Navigation.Navigate(terminalPath(id));
+  navigate(terminalPath(id));
 }
 
 let creating = false;
@@ -81,26 +137,75 @@ export async function goTab(delta: number): Promise<void> {
   active = target; // before the page mounts, so quick repeated presses keep moving
   if (target === SETTINGS_TAB) {
     page?.release(); // leaving the terminal page for another route
-    Navigation.Navigate(SETTINGS_ROUTE);
+    navigate(SETTINGS_ROUTE);
   } else {
-    Navigation.Navigate(terminalPath(target));
+    navigate(terminalPath(target));
   }
 }
 
 /**
- * Close a terminal for good. If it is the one on screen, first move to a neighbour (previous, else next, else
- * leave to Steam): destroying the session under a mounted page left a black screen.
+ * Close a terminal, with a way back: it disappears from the tabs at once (moving to a neighbour, else leaving to Steam, if
+ * it is the one on screen) but only is destroyed after `closeUndoSeconds`, so `restoreClosed` can bring it back with its
+ * scrollback and its process. Destroying the session under a mounted page left a black screen, hence the move first.
  */
-export async function closeTerminal(id: string): Promise<void> {
+export async function closeTerminal(id: string, immediate = false): Promise<void> {
+  if (closing.some((c) => c.id === id)) return;
+  const all = await getOrderedTerminals();
+  const info = all.find((x) => x.id === id);
+  if (!info) return;
   if (active === id) {
-    const ids = (await getOrderedTerminals()).map((t) => t.id);
+    const ids = all.map((x) => x.id);
     const i = ids.indexOf(id);
     const target = ids[i - 1] ?? ids[i + 1];
-    if (target) Navigation.Navigate(terminalPath(target));
+    if (target) navigate(terminalPath(target));
     else page?.exit();
-    // Let the page switch away before its session is destroyed.
-    await new Promise((resolve) => setTimeout(resolve, 300));
   }
+  if (immediate) {
+    // For scripts: no way back. Let the page switch away before its session is destroyed.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    dropSession(id);
+    await removeTerminal(id);
+    return;
+  }
+  const ms = closeUndoMs();
+  const until = Date.now() + ms; // the toast drains until this same moment
+  const timer = window.setTimeout(() => void destroyClosed(id), ms);
+  closing.push({ id, title: info.title || `${info.command || "shell"}`, until, timer });
+  notifyClosing();
+}
+
+async function destroyClosed(id: string): Promise<void> {
+  const i = closing.findIndex((c) => c.id === id);
+  if (i < 0) return;
+  closing.splice(i, 1);
   dropSession(id);
-  await removeTerminal(id);
+  await removeTerminal(id).catch((e) => console.error(e));
+  notifyClosing();
+}
+
+/** Cancel the pending destruction of a closed terminal (the newest one when no id is given). Returns its id. */
+export function restoreClosed(id?: string): string | null {
+  const i = id ? closing.findIndex((c) => c.id === id) : closing.length - 1;
+  if (i < 0) return null;
+  const [c] = closing.splice(i, 1);
+  window.clearTimeout(c.timer);
+  notifyClosing();
+  return c.id;
+}
+
+/** Bring back the newest closed terminal and show it. */
+export function restoreLastClosed(): void {
+  const id = restoreClosed();
+  if (id) navigate(terminalPath(id));
+}
+
+/** Open a terminal from the panel (closes the side menu first). */
+export function openTerminal(id: string): void {
+  Navigation.CloseSideMenus();
+  navigate(terminalPath(id));
+}
+
+export function openSettingsPage(): void {
+  Navigation.CloseSideMenus();
+  navigate(SETTINGS_ROUTE);
 }

@@ -34,13 +34,13 @@ const TAB_POSITIONS = [...TOP_BOTTOM, { data: "hidden", label: t("hint.hidden") 
 const RESET_KEYS = [
   "fontFamily", "fontFamilyCustom", "fontSize", "lineHeight", "theme", "cursorStyle", "cursorBlink", "scrollback",
   "scrollLines", "defaultCommand", "holdMs", "repeatDelay", "repeatInterval", "keyboardPosition", "hintPosition", "tabStripPosition",
-  "insetTop", "insetBottom", "debugButtons", "settingsTab", "newTerminalOnRight",
+  "insetTop", "insetBottom", "debugButtons", "settingsTab", "newTerminalOnRight", "escDoubleTap", "closeUndoSeconds",
 ] as const;
 
 export function TerminalSettings() {
   const c = useConfig();
   const set = setConfigValue;
-  const slider = (label: string, key: "fontSize" | "lineHeight" | "scrollLines" | "holdMs" | "repeatDelay" | "repeatInterval" | "insetTop" | "insetBottom", min: number, max: number, step: number, suffix?: string, description?: string) => (
+  const slider = (label: string, key: "fontSize" | "lineHeight" | "scrollLines" | "holdMs" | "closeUndoSeconds" | "repeatDelay" | "repeatInterval" | "insetTop" | "insetBottom", min: number, max: number, step: number, suffix?: string, description?: string) => (
     <PanelSectionRow>
       <SliderField
         label={label}
@@ -129,6 +129,9 @@ export function TerminalSettings() {
         {slider(t("term.repeatInterval"), "repeatInterval", 10, 200, 5, ` ${t("ms")}`)}
         {slider(t("term.scrollLines"), "scrollLines", 1, 12, 1)}
         <PanelSectionRow>
+          <ToggleField label={t("term.escDouble")} description={t("term.escDouble.desc")} checked={c.escDoubleTap} onChange={(v) => set({ escDoubleTap: v })} />
+        </PanelSectionRow>
+        <PanelSectionRow>
           <DropdownItem
             label={t("term.keyboardPos")}
             rgOptions={[
@@ -156,6 +159,7 @@ export function TerminalSettings() {
         <PanelSectionRow>
           <ToggleField label={t("term.newOnRight")} description={t("term.newOnRight.desc")} checked={c.newTerminalOnRight} onChange={(v) => set({ newTerminalOnRight: v })} />
         </PanelSectionRow>
+        {slider(t("term.closeUndo"), "closeUndoSeconds", 3, 60, 1, " s", t("term.closeUndo.desc"))}
       </PanelSection>
 
       <PanelSection title={t("term.layout")}>

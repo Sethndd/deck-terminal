@@ -1,6 +1,6 @@
 import type { Terminal } from "@xterm/xterm";
 import { ACTION_BY_ID } from "../actions";
-import { resolveBindings } from "../bindings";
+import { doubleTapEscButton, resolveBindings } from "../bindings";
 import { currentConfig } from "../config";
 import { Btn } from "./buttons";
 import { translateKey } from "./keys";
@@ -14,6 +14,8 @@ import { isRawHeld } from "./raw";
  * after the global hold time. Modifier actions (wheel, scroll mode) are active while the button is down.
  */
 const REPEAT_CAP_MS = 30_000;
+/** Two taps of the protected Esc button must come within this time. */
+const DOUBLE_TAP_MS = 450;
 
 export interface ControllerHooks {
   term: () => Terminal;
@@ -32,6 +34,10 @@ export interface ControllerHooks {
   scrollTo: (where: "top" | "bottom") => void;
   /** Switch to the previous (-1) or next (+1) tab. */
   tab: (delta: -1 | 1) => void;
+  /** Close the terminal on screen (it can still be restored for a few seconds). */
+  closeTab: () => void;
+  /** Bring back the terminal closed last. */
+  restoreTab: () => void;
   /** Open Steam's keyboard; `position` undefined = last used. */
   openKeyboard: (position?: "top" | "bottom") => void;
   /** A hold of the "leave to Steam" button started / was released early. */
@@ -57,6 +63,7 @@ export function createController(h: ControllerHooks) {
   const repeaters = new Map<number, { stop: () => void }>();
   const pending = new Map<number, Pending>();
   const modifiers = new Map<number, string>(); // button -> "wheel" | "scroll_mode"
+  const lastTap = new Map<number, number>(); // button -> time of its last short press (double-tap Esc)
 
   const binding = (b: number) => resolveBindings(currentConfig().bindings)[b];
 
@@ -192,6 +199,7 @@ export function createController(h: ControllerHooks) {
 
   /** Drop every pending hold without firing anything (keyboard opened, focus lost...). */
   const resetHolds = () => {
+    lastTap.clear();
     pending.forEach((p, b) => {
       W().clearTimeout(p.timer);
       if (p.hold === "exit" && !p.fired) h.onHold(false);
@@ -224,9 +232,16 @@ export function createController(h: ControllerHooks) {
       return true;
     }
 
-    // Scroll mode held: L1/R1 switch terminal (like desktops), before their normal bindings apply.
+    // Scroll mode held: L1/R1 switch terminal (like desktops), before their normal bindings apply...
     if ((button === Btn.L1 || button === Btn.R1) && scrollModeOn()) {
       h.tab(button === Btn.L1 ? -1 : 1);
+      return true;
+    }
+
+    // ...and X closes the terminal on screen, B brings back the one closed last.
+    if ((button === Btn.X || button === Btn.B) && scrollModeOn()) {
+      if (button === Btn.X) h.closeTab();
+      else h.restoreTab();
       return true;
     }
 
@@ -301,7 +316,15 @@ export function createController(h: ControllerHooks) {
       pending.delete(button);
       if (!p.fired) {
         if (p.hold === "exit") h.onHold(false);
-        runPress(button, p.tap, false); // short press
+        if (doubleTapEscButton(resolveBindings(currentConfig().bindings), currentConfig().escDoubleTap) === button) {
+          // Esc is easy to hit by mistake: a first tap only arms it, a second one within the window sends it.
+          const now = Date.now();
+          const prev = lastTap.get(button);
+          if (prev !== undefined && now - prev <= DOUBLE_TAP_MS) {
+            lastTap.delete(button);
+            runPress(button, p.tap, false);
+          } else lastTap.set(button, now);
+        } else runPress(button, p.tap, false); // short press
         if (p.hold === "exit") h.onTap();
       }
       return true;

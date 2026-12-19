@@ -65,6 +65,16 @@ export function buttonWithHold(b: Bindings, action: string): number | undefined 
   return hit ? Number(hit[0]) : undefined;
 }
 
+/**
+ * The button that sends Esc on a tap and leaves to Steam on hold (B by default) while the double-tap protection is on:
+ * its single tap does nothing, two quick taps send Esc. Esc on any other button stays a single tap.
+ */
+export function doubleTapEscButton(b: Bindings, enabled: boolean): number | undefined {
+  if (!enabled) return undefined;
+  const hit = Object.entries(b).find(([, v]) => v.tap === "escape" && v.hold === "exit");
+  return hit ? Number(hit[0]) : undefined;
+}
+
 /** Glyph token ("[L2]", "[UP]"...) for a button id, for GlyphText. */
 export function glyphToken(id: number): string {
   const map: Record<number, string> = {

@@ -5,6 +5,43 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+Wheel editor and tab-switching improvements, a safer Esc, a way back from closing a terminal, and fixes for the "stuck in a
+terminal" navigation loop. Tested on a Steam Deck in Game Mode (unverified items are listed in `docs/BACKLOG.md`).
+
+### Added
+- **Close the current terminal with R2 + X, with a way back:** the terminal leaves the tabs at once and a toast says
+  "Hold R2 and press B to restore it", but it is only destroyed after 10 seconds (setting "Restore window for closed terminals", 3 to 60 s; the toast lasts as long). R2 + B brings back the one closed last
+  (scrollback and process included); the Quick Access panel lists the pending ones as "Restore ..." rows (the way back when the
+  closed terminal was the last one). The panel's close button works the same way.
+- **Entry type on the wheel:** a small note under each label says what the entry is (Text, Keys, Text + keys). It can be turned
+  off in Settings, Quick commands, "Show the type of each entry".
+
+### Changed
+- **Tab strip:** Settings is a gear icon and "new terminal" a plus icon, the same size, each with a thin bar on the side facing
+  the terminals, so the two actions read as buttons and not as terminals.
+- **Esc on B needs a double tap** (setting "Esc needs a double tap", on by default): one tap does nothing, two quick taps send
+  Esc, holding still leaves to Steam. It applies to the button that sends Esc and leaves on hold; Esc bound to another button
+  stays a single tap. The exit hint and the guide say so.
+- **Reorder the entries of a wheel like the wheels themselves:** Y picks an entry up, the D-pad moves it, A drops it, B cancels;
+  on the touchscreen drag the handle on the right. The "Position in the wheel" dropdown (N, NE, ...) is gone from the entry editor.
+- **Quick command entries name themselves:** while you build an entry, its label follows what you enter (the text itself, or
+  "Ctrl+A" for a key combination). Type your own label and it stops following; clear the label and it follows again.
+- **Default wheels** are now the maintainer's own: Claude Code (`/clear /rewind /exit /rc /resume /usage /model /help`),
+  Shell (`claude`, `claude --continue` and `claude --resume` are labelled "CC", "CC continue" and "CC resume"; adds `ls -la` and
+  Shift+Tab, drops `git log --oneline -10`) and Keys (adds Ctrl+C and Ctrl+V, drops Ctrl+L). Only new
+  installs and "Reset" use them; saved wheels are untouched.
+
+### Fixed
+- **Cursor blink setting ignored:** the cursor bar was drawn but never blinked, whatever "Cursor blink" said, because xterm only
+  animates the cursor in a DOM-focused terminal. It now follows the setting, live.
+- **Leaving to Steam after many tab switches:** switching terminals pushed a history entry each time, so the exit button could
+  land on another terminal and Steam's own back button then re-opened one (a loop). Plugin routes now replace each other in the
+  history, so one "back" always returns to Steam.
+- **Blank terminal after closing one from the Quick Access panel:** a stale route to a closed terminal showed an empty page.
+  A page whose terminal no longer exists now leaves to the library by itself.
+
 ## [0.2.1] - 2026-12-18
 
 Compatibility release for Decky Loader 4.0.0 and the current Steam client (Steam Deck Stable build 1797451042), where

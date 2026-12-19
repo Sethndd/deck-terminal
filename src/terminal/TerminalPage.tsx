@@ -1,17 +1,18 @@
 import { Focusable, Navigation, useParams } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
-import { restartTerminal, sendInput } from "../backend";
+import { getTerminals, restartTerminal, sendInput } from "../backend";
 import { currentConfig, setConfigValue } from "../config";
 import { createController } from "../input/controller";
 import { hideFocusRing, uncoverStacking } from "../steam/chrome";
 import xtermCss from "@xterm/xterm/css/xterm.css";
 import symbolsFont from "../../assets/DeckTerminalSymbols.woff2";
-import { ensureOpen, getSession, nudge, refit } from "./store";
+import { dropSession, ensureOpen, getSession, nudge, refit } from "./store";
 import { scrollSession, scrollSessionTo } from "./scroll";
 import { TabStrip } from "./TabStrip";
-import { clearActiveTab, goTab, listTabs, registerPage, setActiveTab, TERMINAL_ROUTE } from "./tabs";
+import { CloseToast } from "./CloseToast";
+import { clearActiveTab, closeTerminal, currentPath, goLibrary, goTab, listTabs, onPluginRoute, registerPage, restoreLastClosed, setActiveTab, TERMINAL_ROUTE } from "./tabs";
 import { Btn } from "../input/buttons";
-import { buttonName, buttonWithHold, resolveBindings } from "../bindings";
+import { buttonName, buttonWithHold, doubleTapEscButton, resolveBindings } from "../bindings";
 import { placeKeyboard } from "../steam/keyboard";
 import { injectStyle } from "../steam/chrome";
 import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
@@ -85,6 +86,17 @@ export function TerminalPage() {
     // On entering a terminal (or switching tabs) show the tab strip when there is more than one tab,
     // otherwise the exit hint.
     let mounted = true;
+    // A route can outlive its terminal (stale history entry): there is no backend session to show, so do not stay
+    // on a blank page; leave without adding history.
+    let ghost = false;
+    getTerminals()
+      .then((list) => {
+        if (!mounted || list.some((x) => x.id === id)) return;
+        ghost = true; // its frontend-only session is dropped on unmount: a re-render before that would recreate it
+        releaseChromeRef.current();
+        goLibrary();
+      })
+      .catch(() => {});
     listTabs()
       .then((tabs) => mounted && showOverlay(tabs.length + (currentConfig().newTerminalOnRight ? 1 : 0) >= 2 ? "tabs" : "exit", 5000))
       .catch(() => mounted && showOverlay("exit", 5000));
@@ -136,6 +148,7 @@ export function TerminalPage() {
 
     return () => {
       mounted = false;
+      if (ghost) dropSession(id);
       rawReg?.unregister?.();
       unregisterPage();
       clearActiveTab(id);
@@ -162,14 +175,16 @@ export function TerminalPage() {
     // (animation: none, transform: none) would stall that, so release them first.
     releaseChromeRef.current();
     Navigation.NavigateBack();
-    // If history is odd and we are still on the page shortly after, go to the library instead,
-    // and as a last resort hide the page so it can never cover Steam.
+    // If history is odd and we are still on a plugin route shortly after, go to the library instead (a replace, so no
+    // new entry to loop back into), and as a last resort hide the page so it can never cover Steam. The route is
+    // what counts: this component instance is re-used across terminal ids, so `isConnected` alone says nothing.
+    const stuck = () => !!rootRef.current?.isConnected && (currentPath() === "" || onPluginRoute());
     pageWin().setTimeout(() => {
-      if (rootRef.current?.isConnected) Navigation.Navigate("/library/home");
+      if (stuck()) goLibrary();
     }, 600);
     pageWin().setTimeout(() => {
       const r = rootRef.current;
-      if (r?.isConnected) r.style.display = "none";
+      if (r && stuck()) r.style.display = "none";
     }, 1800);
   };
 
@@ -183,6 +198,10 @@ export function TerminalPage() {
       tab: (delta) => {
         goTab(delta);
       },
+      closeTab: () => {
+        closeTerminal(live.current.id).catch((e) => console.error(e));
+      },
+      restoreTab: restoreLastClosed,
       openKeyboard: (pos) => {
         if (pos) setConfigValue({ keyboardPosition: pos }); // remembered for the next opening
         placeKbRef.current(pos ?? currentConfig().keyboardPosition);
@@ -292,8 +311,9 @@ export function TerminalPage() {
           />
         )}
         {tutorial && <Tutorial />}
+        {!tutorial && <CloseToast />}
         <TabStrip current={id} visible={overlay === "tabs" && !holding && !tutorial} position={cfg.tabStripPosition} />
-        <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
+        <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} doubleTapEsc={doubleTapEscButton(resolveBindings(cfg.bindings), cfg.escDoubleTap) !== undefined} />
       </FocusableAny>
       <KeyboardBridge
         apiRef={kbApi}

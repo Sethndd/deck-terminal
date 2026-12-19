@@ -1,10 +1,10 @@
 import { definePlugin, routerHook } from "@decky/api";
-import { DialogButton, Focusable, Navigation, PanelSection, PanelSectionRow } from "@decky/ui";
+import { DialogButton, Focusable, PanelSection, PanelSectionRow } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
 import { getTerminals, removeTerminal, TermInfo } from "./backend";
 import { Btn } from "./input/buttons";
 import { startRawInput, stopRawInput } from "./input/raw";
-import { addTerminal, closeTerminal, getOrderedTerminals } from "./terminal/tabs";
+import { addTerminal, closedTerminals, closeTerminal, getOrderedTerminals, openSettingsPage, openTerminal, restoreClosed, subscribeClosing } from "./terminal/tabs";
 import { moveId } from "./terminal/orderLogic";
 import { loadConfig, setConfigValue } from "./config";
 import { dropSession, disposeAllSessions, restartSession } from "./terminal/store";
@@ -20,18 +20,8 @@ import { color, radius, space } from "./ui/tokens";
 const groupStyle = { display: "flex", flexDirection: "column", gap: 2, marginBottom: space.md, borderRadius: radius.md, overflow: "hidden", background: "rgba(0,0,0,0.3)" } as const;
 const actionStyle = { display: "flex", alignItems: "center", justifyContent: "flex-start", gap: space.md, width: "100%", height: 48, padding: `0 ${space.lg}px`, borderRadius: 0 } as const;
 
-const openSettings = () => {
-  Navigation.CloseSideMenus();
-  Navigation.Navigate(SETTINGS_ROUTE);
-};
-
 // Focusable's typings omit navRef and the cancel-button props; they exist at runtime.
 const FocusableAny = Focusable as any;
-
-const open = (id: string) => {
-  Navigation.CloseSideMenus();
-  Navigation.Navigate(ROUTE.replace(":id", id));
-};
 
 function Panel() {
   const [terms, setTerms] = useState<TermInfo[]>([]);
@@ -61,7 +51,12 @@ function Panel() {
   const act = (fn: () => void) => () => (picked ? setPicked(null) : fn());
   useEffect(() => {
     refresh();
+    return subscribeClosing(() => {
+      refresh();
+      setClosed(closedTerminals()); // the list of recoverable terminals changed (closed, restored or really destroyed)
+    });
   }, []);
+  const [closed, setClosed] = useState(closedTerminals());
 
   const add = addTerminal;
   const close = async (id: string) => {
@@ -81,7 +76,7 @@ function Panel() {
             <PlusIcon />
             {tr("panel.add")}
           </DialogButton>
-          <DialogButton style={actionStyle} onClick={openSettings}>
+          <DialogButton style={actionStyle} onClick={openSettingsPage}>
             <GearIcon />
             {tr("panel.settings")}
           </DialogButton>
@@ -114,7 +109,7 @@ function Panel() {
             }}
             {...(picked ? { onCancelButton: () => { arrange(snapshot.current); setPicked(null); } } : {})}
           >
-            <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={act(() => open(t.id))}>
+            <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={act(() => openTerminal(t.id))}>
               {t.title || (t.command ? t.command : tr("panel.shell")) + " " + t.id.slice(0, 4)}
               {t.alive ? "" : " " + tr("panel.exited")}
             </DialogButton>
@@ -130,6 +125,18 @@ function Panel() {
         </PanelSectionRow>
         );
       })}
+      {closed.map((c) => (
+        <PanelSectionRow key={c.id}>
+          <DialogButton
+            onClick={() => {
+              restoreClosed(c.id);
+              openTerminal(c.id);
+            }}
+          >
+            {tr("panel.restoreClosed", { name: c.title })}
+          </DialogButton>
+        </PanelSectionRow>
+      ))}
       {terms.length > 1 && (
         <HintText pad="4px 0 0" alpha={0.7}>
           <GlyphText text={picked ? tr("cmd.reorderActive") : tr("panel.reorderHint")} />
@@ -155,6 +162,9 @@ export default definePlugin(() => {
     ...(globalThis as any).__deckTerminal,
     add: addTerminal,
     close: closeTerminal,
+    destroy: (id: string) => closeTerminal(id, true),
+    list: getTerminals,
+    closed: closedTerminals,
     setConfig: setConfigValue,
     clearAll: async () => {
       for (const t of await getTerminals()) {

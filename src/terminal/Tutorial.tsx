@@ -7,7 +7,7 @@ import { color, layer } from "../ui/tokens";
 
 /** First-run card shown over the terminal until the user presses A. */
 export function Tutorial() {
-  const lines = tutorialLines(resolveBindings(currentConfig().bindings));
+  const lines = tutorialLines(resolveBindings(currentConfig().bindings), currentConfig().escDoubleTap);
   return (
     <div
       style={{
