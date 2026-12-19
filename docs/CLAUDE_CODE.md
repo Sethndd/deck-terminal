@@ -19,7 +19,7 @@ The intended split is roughly:
   type: slash commands, `claude --resume`, `/clear`, a favorite shell one-liner. Pick with the D-pad or stick,
   release to run it (or press X to insert it without running).
 
-It still works as a general terminal (shell, `less`, `vim`, ssh), but those are secondary.
+It still works as a general terminal (shell, `less`, ssh), but those are secondary.
 
 ## Setting up voice input
 

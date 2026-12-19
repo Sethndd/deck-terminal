@@ -7,7 +7,7 @@ Run everything from the repository root; builds and tests run in the node contai
 
 0. **Branch:** release work happens on `develop`; `main` only receives the release pull request (step 5).
 1. **Version and notes**
-   - Bump `version` in `package.json` and the "Status" line in `README.md`.
+   - Bump `version` in `package.json` (the README no longer carries a version or status line).
    - Move the entries under *Unreleased* in `CHANGELOG.md` to a new `## [x.y.z] - date` section.
    - Update `docs/BACKLOG.md` (remove what shipped).
 2. **Checks (no Deck needed)**

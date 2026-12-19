@@ -3,7 +3,7 @@
 A controller-first, full-screen terminal for the Steam Deck's **Game Mode**, built as a
 [Decky Loader](https://decky.xyz) plugin. Open a shell from the Quick Access menu, drive it with the buttons (or Steam's
 on-screen keyboard) and go back to your game, without a keyboard or touchscreen. Its main use is running command-line tools
-from the couch, and it works as a general terminal: shell, `less`, `vim`, ssh.
+from the couch, and it works as a general terminal: shell, `less`, ssh.
 
 ## Screenshots
 
@@ -14,6 +14,11 @@ from the couch, and it works as a general terminal: shell, `less`, `vim`, ssh.
 | ![Deck Terminal settings](docs/screenshots/settings.png) | ![Every button mapped on the Steam Deck layout](docs/screenshots/buttons.png) |
 | **Quick Access panel** | **Quick commands (wheels)** |
 | ![The Deck Terminal panel in Decky's Quick Access menu](docs/screenshots/panel.png) | ![Reorder and switch wheels on or off](docs/screenshots/quick-commands.png) |
+
+Claude Code running in Deck Terminal, with the status line from [claude-code-statusline](https://github.com/Sethndd/claude-code-statusline)
+(more in [docs/CLAUDE_CODE.md](docs/CLAUDE_CODE.md)):
+
+![Claude Code running in Deck Terminal, with its status line at the bottom](docs/screenshots/claude-code.png)
 
 ## Features
 
@@ -27,7 +32,7 @@ from the couch, and it works as a general terminal: shell, `less`, `vim`, ssh.
 - **Quick-command wheels** (hold L2): pick one of 8 slots with the D-pad or left stick, release to run it. Wheels are named, can be turned on or off, reordered and duplicated (L1/R1 flip between the ones that are on), and the default for pressing Enter after a text command is a setting. Reorder them from the list with the D-pad (Y) or by dragging on the touchscreen; the entries inside a wheel move the same way. Each entry shows its type (Text, Keys) under its label, which a setting can hide. A text entry can hold keys in braces, such as `git status{enter}` or `{ctrl+z}`. Ships with three: Claude Code, Shell and Keys.
 - **Switch terminals like desktops** (R2 + L1/R1): Settings (optional) on the far left, then your terminals in the order you arranged them (Y + D-pad in the Quick Access panel; new ones go last). Pressing R1 past the last one opens a new terminal (optional). A small strip shows where you are; it appears as soon as you press R2, with the L1 and R1 glyphs at its ends as a reminder. R2 + X closes the current terminal, but it is only destroyed after 10 seconds (a setting, 3 to 60): R2 + B (or the "Restore" row in the Quick Access panel) brings it back with its scrollback and its process.
 - **System clipboard:** select text with the Steam button + right trackpad and R2 and it is copied when you let go. Programs that copy on their own through the terminal's OSC 52 sequence reach the same clipboard. Menu pastes, holding Menu copies, and a toast confirms each copy.
-- **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code, `less` and `vim`.
+- **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code and `less`.
 - **Quick Access panel:** add a terminal, open Settings, and manage the open ones: reorder (Y), restart an exited one, close.
 - Steam's on-screen keyboard, floating at the top or bottom, never resizes the terminal. Physical keyboards are translated too.
 - Settings: fonts, size, themes, cursor, scrollback, input timing, where the on-screen hints sit, button layout, quick commands and a Help page that follows your current bindings. English and Spanish UI.
@@ -106,7 +111,7 @@ moved to Game Mode and the plugin was used to develop itself, running Claude Cod
 
 Deck Terminal is released under the [MIT License](LICENSE). It bundles or builds on:
 
-- [xterm.js](https://github.com/xtermjs/xterm.js) (MIT) and its fit addon.
+- [xterm.js](https://github.com/xtermjs/xterm.js) (MIT) and its fit and Unicode 11 addons.
 - [ptyprocess](https://github.com/pexpect/ptyprocess) (ISC), vendored for the PTY backend.
 - A subset of [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) symbols (MIT; includes Font Awesome Free icons, CC BY 4.0).
 - Type stubs from the Decky plugin template (BSD-3-Clause, Steam Deck Homebrew).

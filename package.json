@@ -1,6 +1,6 @@
 {
   "name": "deck-terminal",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Controller-first full-screen terminal for Steam Deck Game Mode.",
   "scripts": {

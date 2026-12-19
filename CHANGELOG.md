@@ -5,6 +5,12 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+Clipboard support: copy and paste in Game Mode, including Claude Code's own selection, plus buttons and a tab strip reminder
+that go with it. Frontend-only (`main.py` is unchanged from 0.3.0). Tested on a Steam Deck in Game Mode; the items not seen on
+screen are listed in the release notes.
+
 ### Added
 - **Clipboard:** a mouse selection (Steam button + right trackpad, R2 to drag) is copied to the system clipboard, and so are
   copies made through the OSC 52 sequence by programs that select on their own, such as Claude Code; read requests are never
@@ -22,6 +28,16 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ### Fixed
 - Ctrl+Shift+C / Ctrl+Shift+V used the wrong window's clipboard and always failed.
+- **Emoji in full-screen programs drifted:** xterm counted every emoji as one cell while programs such as Claude Code lay them out as
+  two, so a status line with emoji came out glued together and, when part of the row was redrawn, garbled ("📦 4%" turned into "🔥▓4%").
+  Terminals now use Unicode 11 widths (new dependency: `@xterm/addon-unicode11`, MIT).
+- Settings, Buttons: the labels of Menu and R1 no longer run into R2's label or get cut off; the drawing uses short names ("Copy",
+  "Delete word") where space is tight.
+
+### Documentation
+- The README no longer carries a version or status line, and everything about using Claude Code with the plugin moved to
+  `docs/CLAUDE_CODE.md` (voice setup, copying out of Claude Code, the Claude Code settings used on the Deck). The status line used
+  with it has its own repository, [claude-code-statusline](https://github.com/Sethndd/claude-code-statusline).
 
 ## [0.3.0] - 2026-12-18
 
