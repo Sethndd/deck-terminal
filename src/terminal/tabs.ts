@@ -38,6 +38,41 @@ export const registerPage = (h: PageHandle): (() => void) => {
 
 const terminalPath = (id: string) => TERMINAL_ROUTE.replace(":id", id);
 
+/** Every route this plugin owns starts with this. */
+export const PLUGIN_PREFIX = "/deck-terminal/";
+
+interface RouterHistory {
+  location?: { pathname?: string };
+  replace?: (path: string) => void;
+}
+
+/** Steam's router history of the main Game Mode window (same object `Navigation` pushes to). Null if Steam changed. */
+const steamHistory = (): RouterHistory | null => {
+  const win = (globalThis as any).SteamUIStore?.WindowStore?.GamepadUIMainWindowInstance;
+  return win?.m_history ?? win?.History ?? null;
+};
+
+/** The route on screen, or "" when it cannot be read. */
+export const currentPath = (): string => steamHistory()?.location?.pathname ?? "";
+
+export const onPluginRoute = (): boolean => currentPath().startsWith(PLUGIN_PREFIX);
+
+/**
+ * Go to a route. From Steam it pushes (so "back" returns to Steam); between plugin routes it replaces the entry,
+ * so the history never piles up terminal routes (a pile made "leave to Steam" land on another terminal, and Steam's own
+ * back then re-opened one: a loop).
+ */
+export function navigate(path: string): void {
+  const h = steamHistory();
+  if (h?.replace && onPluginRoute()) h.replace(path);
+  else Navigation.Navigate(path);
+}
+
+/** Go to the library without adding a history entry when we are on a plugin route. */
+export function goLibrary(): void {
+  navigate("/library/home");
+}
+
 /** The terminals in the order the user arranged them (panel reorder), then any newer ones. */
 export const getOrderedTerminals = async (): Promise<TermInfo[]> => applyOrder(await getTerminals(), currentConfig().terminalOrder ?? []);
 
@@ -52,7 +87,7 @@ export async function addTerminal(): Promise<void> {
   await createTerminal(id, currentConfig().defaultCommand || null, 24, 80);
   active = id;
   Navigation.CloseSideMenus();
-  Navigation.Navigate(terminalPath(id));
+  navigate(terminalPath(id));
 }
 
 let creating = false;
@@ -81,9 +116,9 @@ export async function goTab(delta: number): Promise<void> {
   active = target; // before the page mounts, so quick repeated presses keep moving
   if (target === SETTINGS_TAB) {
     page?.release(); // leaving the terminal page for another route
-    Navigation.Navigate(SETTINGS_ROUTE);
+    navigate(SETTINGS_ROUTE);
   } else {
-    Navigation.Navigate(terminalPath(target));
+    navigate(terminalPath(target));
   }
 }
 
@@ -96,11 +131,22 @@ export async function closeTerminal(id: string): Promise<void> {
     const ids = (await getOrderedTerminals()).map((t) => t.id);
     const i = ids.indexOf(id);
     const target = ids[i - 1] ?? ids[i + 1];
-    if (target) Navigation.Navigate(terminalPath(target));
+    if (target) navigate(terminalPath(target));
     else page?.exit();
     // Let the page switch away before its session is destroyed.
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
   dropSession(id);
   await removeTerminal(id);
+}
+
+/** Open a terminal from the panel (closes the side menu first). */
+export function openTerminal(id: string): void {
+  Navigation.CloseSideMenus();
+  navigate(terminalPath(id));
+}
+
+export function openSettingsPage(): void {
+  Navigation.CloseSideMenus();
+  navigate(SETTINGS_ROUTE);
 }

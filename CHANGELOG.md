@@ -5,6 +5,13 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Fixed
+- **Leaving to Steam after many tab switches:** switching terminals pushed a history entry each time, so the exit button could
+  land on another terminal and Steam's own back button then re-opened one (a loop). Plugin routes now replace each other in the
+  history, so one "back" always returns to Steam.
+- **Blank terminal after closing one from the Quick Access panel:** a stale route to a closed terminal showed an empty page.
+  A page whose terminal no longer exists now leaves to the library by itself.
+
 ## [0.2.1] - 2026-12-18
 
 Compatibility release for Decky Loader 4.0.0 and the current Steam client (Steam Deck Stable build 1797451042), where

@@ -50,10 +50,18 @@ update an entry when a Steam update changes it. General Steam/Decky rules live i
   lives) reach React handlers; `setPointerCapture` throws for a synthetic pointer id, so guard it.
 - After a Steam UI reload the page lands on the library, not on the route that was open.
 
-- Ghost terminal page (2026-12-14): after a UI reload the first "hold B to leave" from the library does a history-back to the
-  route of a terminal that was already closed. The page mounts, creates a frontend-only session (the backend has none), stays
-  black and covers the next route (e.g. Settings) because its stacking override is not released. Fix: reload the UI. Avoid
-  leaving from the library with the exit button after closing terminals; open pages from the panel instead.
+- Ghost terminal page (2026-12-14, fixed 2026-12-18): a history entry can outlive its terminal (after a UI reload, or after a
+  terminal was closed). The page then mounted, created a frontend-only session (the backend had none), stayed black and covered
+  the next route because its stacking override was not released. Now `TerminalPage` asks the backend on mount and, when the id
+  is unknown, releases the override, leaves to the library with a history *replace* and drops the frontend session on unmount.
+- Navigation history (2026-12-18): `Navigation.Navigate` always **pushes**. Switching tabs that way piled up
+  `library, t1, t2, t1, t3...`, so "leave to Steam" (`NavigateBack`) landed on another terminal, the 600 ms fallback pushed the
+  library on top, and Steam's own B in the library went back into a terminal route again: a loop. Fix (`tabs.ts` `navigate()`):
+  between plugin routes use the router history's `replace`; only the first entry from Steam pushes, so one back always returns
+  to Steam. The history is `SteamUIStore.WindowStore.GamepadUIMainWindowInstance.m_history` (`location.pathname`, `length`,
+  `push`, `replace`, `goBack`); read them over CDP to debug navigation (`length` must not grow while switching tabs).
+  The "still on the page" fallbacks check the route (`onPluginRoute()`), not `isConnected`: the page component is re-used
+  across terminal ids.
 
 ## Steam keyboard and class names (2026-12-18, Decky Loader 4.0.0, Steam Deck Stable build 1797451042)
 - Steam's CSS class names are hashed and the new client no longer exports them by name: Decky 4.0's `classMap` has no
