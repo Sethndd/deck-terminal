@@ -33,6 +33,13 @@ function summary(c: QuickCommand): string {
   return c.text === c.label ? enter : `${c.text}  ${enter}`.trim();
 }
 
+/** The label an entry gets while the user has not typed one: the text itself, or the chord's name. */
+function autoLabel(c: QuickCommand): string {
+  if (c.kind === "chord") return chordName(c);
+  if (c.kind === "text") return c.text.trim() || t("cmd.new");
+  return c.label;
+}
+
 /** Edit, create (empty slot), move or clear one entry of a wheel. */
 function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: number; closeModal?: () => void }) {
   const existing = latest().find((w) => w.id === wheelId)?.slots[index] ?? null;
@@ -40,13 +47,15 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
   const initial: QuickCommand = existing?.kind === "keys" ? { kind: "chord", label: existing.label, ...presetToChord(existing.keys) } : existing ?? { kind: "text", label: t("cmd.new"), text: "" };
   const [entry, setEntry] = useState<QuickCommand>(initial);
   const [pos, setPos] = useState(index);
+  // The label follows what is entered (the text, or the chord's name) until the user types one by hand. A stored label
+  // that equals what would be generated counts as not typed by hand; clearing the field hands the label back.
+  const [labelAuto, setLabelAuto] = useState(!existing || initial.label === "" || initial.label === autoLabel(initial));
 
-  /** Change the chord; the label follows it as long as it was not typed by hand. */
+  /** Replace the entry's content; the label is regenerated while it is automatic. */
+  const change = (next: QuickCommand) => setEntry(labelAuto ? { ...next, label: autoLabel(next) } : next);
+
   const setChord = (patch: { key?: string; ctrl?: boolean; alt?: boolean; shift?: boolean }) => {
-    if (entry.kind !== "chord") return;
-    const next = { ...entry, ...patch };
-    const auto = entry.label === chordName(entry) || entry.label === t("cmd.new") || entry.label === "";
-    setEntry({ ...next, label: auto ? chordName(next) : entry.label });
+    if (entry.kind === "chord") change({ ...entry, ...patch });
   };
 
   const withWheel = (fn: (slots: Array<QuickCommand | null>) => void) => {
@@ -67,7 +76,7 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
       onOK={() =>
         withWheel((slots) => {
           const other = slots[pos] ?? null; // moving onto another slot swaps the two
-          slots[pos] = entry;
+          slots[pos] = entry.label.trim() ? entry : { ...entry, label: autoLabel(entry) }; // never save a blank label
           if (pos !== index) slots[index] = other;
         })
       }
@@ -84,7 +93,14 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
       }
       closeModal={closeModal}
     >
-      <TextField label={t("cmd.label")} value={entry.label} onChange={(e) => setEntry({ ...entry, label: e.target.value })} />
+      <TextField
+        label={t("cmd.label")}
+        value={entry.label}
+        onChange={(e) => {
+          setLabelAuto(e.target.value === "");
+          setEntry({ ...entry, label: e.target.value });
+        }}
+      />
       <DropdownItem
         label={t("cmd.kind")}
         rgOptions={[
@@ -93,23 +109,20 @@ function SlotModal({ wheelId, index, closeModal }: { wheelId: string; index: num
         ]}
         selectedOption={entry.kind === "text" ? "text" : "keys"}
         onChange={(o) => {
-          if (o.data === "text") setEntry({ kind: "text", label: entry.label, text: "" });
-          else if (entry.kind === "text") {
-            const chord = { key: "z", ctrl: true };
-            setEntry({ kind: "chord", label: entry.label === t("cmd.new") ? chordName(chord) : entry.label, ...chord });
-          }
+          if (o.data === "text") change({ kind: "text", label: entry.label, text: "" });
+          else if (entry.kind === "text") change({ kind: "chord", label: entry.label, key: "z", ctrl: true });
         }}
       />
       {entry.kind === "text" ? (
         <>
-          <TextField label={t("cmd.text")} description={t("cmd.text.desc")} value={entry.text} onChange={(e) => setEntry({ ...entry, text: e.target.value })} />
+          <TextField label={t("cmd.text")} description={t("cmd.text.desc")} value={entry.text} onChange={(e) => change({ ...entry, text: e.target.value })} />
           {/* Picking a key appends its {token} to the text: no braces to type with the Steam keyboard. */}
           <DropdownItem
             label={t("cmd.insertKey")}
             strDefaultLabel="…"
             rgOptions={keyTokenGroups().map((g) => ({ label: t(g.title), options: g.items.map(([token, label]) => ({ data: token, label })) }))}
             selectedOption={undefined as never}
-            onChange={(o) => setEntry({ ...entry, text: entry.text + o.data })}
+            onChange={(o) => change({ ...entry, text: entry.text + o.data })}
           />
           <DropdownItem
             label={t("cmd.submit")}
