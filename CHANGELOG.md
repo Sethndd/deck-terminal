@@ -5,6 +5,11 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+Wheel editor and tab-switching improvements, a safer Esc, a way back from closing a terminal, and fixes for the "stuck in a
+terminal" navigation loop. Tested on a Steam Deck in Game Mode (unverified items are listed in `docs/BACKLOG.md`).
+
 ### Added
 - **Close the current terminal with R2 + X, with a way back:** the terminal leaves the tabs at once and a toast says
   "Hold R2 and press B to restore it", but it is only destroyed after 10 seconds (setting "Restore window for closed terminals", 3 to 60 s; the toast lasts as long). R2 + B brings back the one closed last

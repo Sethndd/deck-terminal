@@ -20,7 +20,8 @@ Pending features and improvements, most important first. When a feature ships, d
    repository (MIT), GitHub releases with the ZIP (0.2.0, 0.2.1; steps: `docs/RELEASING.md`) and the Manual Plugin Install check
    on the Deck (0.2.1, Decky 4.0.0). Left: a plugin image (`plugin.json` has an empty `image`).
    The official store is closed to us: its policy rejects plugins written mostly with generative AI.
-3. **Verify on hardware / not yet tested:** physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
+3. **Verify on hardware / not yet tested:** the Quick Access panel's "Restore ..." row after closing a terminal (R2 + X path and Esc
+   double tap were driven with the pad; the panel row and the Esc toggle turned off were not seen), physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), wheel diagonals with a real stick, bars covered on every entry (5 tries),
    `tput cols; tput lines` vs visible grid, and the bytes of the new actions beyond Ctrl+A and F5 (checked with `cat -v`).
 4. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes in `docs/STEAM_FACTS.md`).
