@@ -4,7 +4,7 @@ import { ACTIONS, ACTION_BY_ID } from "../src/actions";
 import { DEFAULT_BINDINGS, doubleTapEscButton, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
-import { WheelDef, canTurnOffWheel, chordBytes, defaultWheels, entryOutput, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveSlot, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
+import { WheelDef, canTurnOffWheel, chordBytes, defaultWheels, entryOutput, expandKeyTokens, hasKeyTokens, entryTypeKey, keyTokenGroups, moveSlot, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
 import { applyOrder, moveId } from "../src/terminal/orderLogic";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
@@ -95,6 +95,12 @@ check("double-tap Esc applies to B by default", doubleTapEscButton(db, true) ===
 check("double-tap Esc is off when the setting is off", doubleTapEscButton(db, false) === undefined);
 check("Esc on a button without the exit hold stays a single tap", doubleTapEscButton({ ...db, [Btn.B]: { tap: "exit" }, [Btn.Y]: { tap: "escape" } }, true) === undefined);
 check("guide mentions the double tap only when on", tutorialLines(db, true).length === tutorialLines(db, false).length + 1);
+
+// ---- entry types -----------------------------------------------------------------------------------------
+check("entry type: plain text", entryTypeKey({ kind: "text", label: "a", text: "git status" }) === "wheel.type.text");
+check("entry type: text with key tokens", entryTypeKey({ kind: "text", label: "a", text: "git status{enter}" }) === "wheel.type.textKeys");
+check("entry type: braces that are not keys stay text", entryTypeKey({ kind: "text", label: "a", text: "echo {x}" }) === "wheel.type.text");
+check("entry type: chord and preset keys", entryTypeKey({ kind: "chord", label: "a", key: "c", ctrl: true }) === "wheel.type.keys" && entryTypeKey({ kind: "keys", label: "a", keys: "pgup" }) === "wheel.type.keys");
 
 // ---- slot moves ------------------------------------------------------------------------------------------
 const sl = ["a", "b", "c", "d"];

@@ -36,6 +36,8 @@ export interface Config {
   newTerminalOnRight: boolean;
   /** The button that sends Esc and also has "leave to Steam" on hold (B by default) needs two quick taps for the Esc. */
   escDoubleTap: boolean;
+  /** Quick-command wheels: show each entry's type (Text, Keys...) under its label. */
+  wheelShowType: boolean;
   /** The first-run quick guide has been dismissed. */
   tutorialSeen: boolean;
   /** Per-button overrides of the default bindings (see bindings.ts). */
@@ -74,6 +76,7 @@ export const DEFAULT_CONFIG: Config = {
   settingsTab: true,
   newTerminalOnRight: true,
   escDoubleTap: true,
+  wheelShowType: true,
   tutorialSeen: false,
   wheels: defaultWheels(),
   quickCommandsSubmit: true,

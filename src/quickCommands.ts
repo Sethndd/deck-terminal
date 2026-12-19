@@ -165,6 +165,12 @@ export function moveWheel(list: WheelDef[], id: string, to: number): WheelDef[] 
   return out;
 }
 
+/** What kind of entry this is, as the wheel names it under the label. */
+export function entryTypeKey(c: QuickCommand): "wheel.type.text" | "wheel.type.keys" | "wheel.type.textKeys" {
+  if (c.kind !== "text") return "wheel.type.keys";
+  return hasKeyTokens(c.text) ? "wheel.type.textKeys" : "wheel.type.text";
+}
+
 /** A copy of `slots` with the entry at `from` moved to index `to` (the ones in between shift; one step is a swap). */
 export function moveSlot<T>(slots: T[], from: number, to: number): T[] {
   if (from === to || from < 0 || to < 0 || from >= slots.length || to >= slots.length) return slots;

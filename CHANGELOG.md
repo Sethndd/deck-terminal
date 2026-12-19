@@ -5,6 +5,10 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Added
+- **Entry type on the wheel:** a small note under each label says what the entry is (Text, Keys, Text + keys). It can be turned
+  off in Settings, Quick commands, "Show the type of each entry".
+
 ### Changed
 - **Esc on B needs a double tap** (setting "Esc needs a double tap", on by default): one tap does nothing, two quick taps send
   Esc, holding still leaves to Steam. It applies to the button that sends Esc and leaves on hold; Esc bound to another button

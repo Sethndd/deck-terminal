@@ -29,7 +29,7 @@ read it before touching input, scrolling or page stacking.
   terminals), routes (`/deck-terminal/terminals/:id`, `/settings`),
   `__deckTerminal` debug handle (`add`, `clearAll`, `setConfig`, `sessions`, `trace`, `debug`).
 - `src/terminal/` — `store.ts` (xterm instances kept alive per id), `TerminalPage.tsx` (full-screen page),
-  `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx`, `ExitHint.tsx`, `Tutorial.tsx`,
+  `KeyboardBridge.tsx` (Steam keyboard + physical keys), `Wheel.tsx` (the wheel drawing; `wheelShowType` adds the entry type under each label), `ExitHint.tsx`, `Tutorial.tsx`,
   `scroll.ts` (buffer-aware scrolling), `tabs.ts` + `TabStrip.tsx` (switch/close terminals, Settings tab, `getOrderedTerminals()`),
   `orderLogic.ts` (pure helpers for the user's terminal order, config `terminalOrder`).
 - `src/input/` — `controller.ts` (data-driven: tap/hold bindings, wheel, scroll mode, keyboard chord, raw

@@ -388,6 +388,7 @@ function WheelEditor({ wheelId, onBack }: { wheelId: string; onBack: () => void 
 export function CommandsSettings() {
   const wheels = useConfigValue((c) => c.wheels);
   const submitDefault = useConfigValue((c) => c.quickCommandsSubmit);
+  const showType = useConfigValue((c) => c.wheelShowType);
   const [editing, setEditing] = useState<string | null>(null);
   // The list only grabs the gamepad focus when coming back from a wheel editor; on first entry the focus stays in the sidebar.
   const [returned, setReturned] = useState(false);
@@ -558,6 +559,8 @@ export function CommandsSettings() {
         })}
         <DialogButton style={{ ...rowStyle(false), marginTop: 8 }} onClick={act(add)}>{t("cmd.wheelAdd")}</DialogButton>
       </FocusableAny>
+      <SectionLabel>{t("cmd.display")}</SectionLabel>
+      <ToggleField label={t("cmd.showType")} description={t("cmd.showType.desc")} checked={showType} onChange={(v) => setConfigValue({ wheelShowType: v })} />
       <SectionLabel>{t("cmd.textEntries")}</SectionLabel>
       <ToggleField
         label={t("cmd.submitDefault")}
