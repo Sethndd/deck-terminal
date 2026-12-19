@@ -10,10 +10,11 @@ import { useConfigValue } from "./useConfig";
 
 export function HelpSettings() {
   const bindings = useConfigValue((c) => c.bindings);
+  const escDoubleTap = useConfigValue((c) => c.escDoubleTap);
   return (
     <PanelSection title={t("settings.help")}>
       <HintText pad="4px 16px 8px" alpha={0.8}>{t("help.intro")}</HintText>
-      {tutorialSections(resolveBindings(bindings)).map((sec) => (
+      {tutorialSections(resolveBindings(bindings), escDoubleTap).map((sec) => (
         <div key={sec.title}>
           <SectionLabel>{t(sec.title)}</SectionLabel>
           {sec.lines.map((l, i) => (

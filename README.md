@@ -68,7 +68,7 @@ run `claude` in Deck Terminal on the Deck itself.
 | Button | Action |
 | --- | --- |
 | A | Enter |
-| B | Tap: Esc. Hold: leave the terminal |
+| B | Double tap: Esc (one tap does nothing; a setting turns this off). Hold: leave the terminal |
 | X | Tap: Backspace. Hold: open the Steam keyboard (X + D-pad Up/Down picks top/bottom) |
 | Y | Space |
 | L1 / R1 | Tab / Backspace |

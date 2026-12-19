@@ -7,7 +7,7 @@ export interface GuideSection {
 }
 
 /** The quick guide grouped by topic, built from the user's current bindings (so it stays true after remapping). */
-export function tutorialSections(b: Bindings): GuideSection[] {
+export function tutorialSections(b: Bindings, escDoubleTap = false): GuideSection[] {
   const entries = Object.entries(b).map(([id, v]) => ({ id: Number(id), ...v }));
   const byTap = (a: string) => entries.find((e) => e.tap === a);
   const byHold = (a: string) => entries.find((e) => e.hold === a);
@@ -23,10 +23,11 @@ export function tutorialSections(b: Bindings): GuideSection[] {
   add("help.sec.terminals", [
     ...(scroll ? [t("tut.scroll", { btn: glyphToken(scroll.id) }), t("tut.tabs", { btn: glyphToken(scroll.id) })] : []),
     ...(exit ? [t("tut.exit", { btn: glyphToken(exit.id) })] : []),
+    ...(exit && escDoubleTap && exit.tap === "escape" ? [t("tut.escDouble", { btn: glyphToken(exit.id) })] : []),
   ]);
   add("help.sec.more", [t("tut.settings")]);
   return sections;
 }
 
 /** Flat list of the same lines (the first-run card shows them without headings). */
-export const tutorialLines = (b: Bindings): string[] => tutorialSections(b).flatMap((s) => s.lines);
+export const tutorialLines = (b: Bindings, escDoubleTap = false): string[] => tutorialSections(b, escDoubleTap).flatMap((s) => s.lines);

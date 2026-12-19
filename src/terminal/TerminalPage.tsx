@@ -11,7 +11,7 @@ import { scrollSession, scrollSessionTo } from "./scroll";
 import { TabStrip } from "./TabStrip";
 import { clearActiveTab, currentPath, goLibrary, goTab, listTabs, onPluginRoute, registerPage, setActiveTab, TERMINAL_ROUTE } from "./tabs";
 import { Btn } from "../input/buttons";
-import { buttonName, buttonWithHold, resolveBindings } from "../bindings";
+import { buttonName, buttonWithHold, doubleTapEscButton, resolveBindings } from "../bindings";
 import { placeKeyboard } from "../steam/keyboard";
 import { injectStyle } from "../steam/chrome";
 import { KeyboardApi, KeyboardBridge } from "./KeyboardBridge";
@@ -307,7 +307,7 @@ export function TerminalPage() {
         )}
         {tutorial && <Tutorial />}
         <TabStrip current={id} visible={overlay === "tabs" && !holding && !tutorial} position={cfg.tabStripPosition} />
-        <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} />
+        <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} doubleTapEsc={doubleTapEscButton(resolveBindings(cfg.bindings), cfg.escDoubleTap) !== undefined} />
       </FocusableAny>
       <KeyboardBridge
         apiRef={kbApi}

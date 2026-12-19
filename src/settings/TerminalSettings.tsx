@@ -34,7 +34,7 @@ const TAB_POSITIONS = [...TOP_BOTTOM, { data: "hidden", label: t("hint.hidden") 
 const RESET_KEYS = [
   "fontFamily", "fontFamilyCustom", "fontSize", "lineHeight", "theme", "cursorStyle", "cursorBlink", "scrollback",
   "scrollLines", "defaultCommand", "holdMs", "repeatDelay", "repeatInterval", "keyboardPosition", "hintPosition", "tabStripPosition",
-  "insetTop", "insetBottom", "debugButtons", "settingsTab", "newTerminalOnRight",
+  "insetTop", "insetBottom", "debugButtons", "settingsTab", "newTerminalOnRight", "escDoubleTap",
 ] as const;
 
 export function TerminalSettings() {
@@ -128,6 +128,9 @@ export function TerminalSettings() {
         {slider(t("term.repeatDelay"), "repeatDelay", 100, 1000, 50, ` ${t("ms")}`)}
         {slider(t("term.repeatInterval"), "repeatInterval", 10, 200, 5, ` ${t("ms")}`)}
         {slider(t("term.scrollLines"), "scrollLines", 1, 12, 1)}
+        <PanelSectionRow>
+          <ToggleField label={t("term.escDouble")} description={t("term.escDouble.desc")} checked={c.escDoubleTap} onChange={(v) => set({ escDoubleTap: v })} />
+        </PanelSectionRow>
         <PanelSectionRow>
           <DropdownItem
             label={t("term.keyboardPos")}

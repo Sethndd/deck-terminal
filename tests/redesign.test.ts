@@ -1,7 +1,7 @@
 // Logic checks for the redesign work: action table, guide sections, overlay positions, wheel ordering.
 // Run: podman run --rm -v "$PWD":/src:Z -w /src docker.io/library/node:lts npx --yes tsx tests/redesign.test.ts
 import { ACTIONS, ACTION_BY_ID } from "../src/actions";
-import { DEFAULT_BINDINGS, resolveBindings } from "../src/bindings";
+import { DEFAULT_BINDINGS, doubleTapEscButton, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
 import { WheelDef, canTurnOffWheel, chordBytes, defaultWheels, entryOutput, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveSlot, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
@@ -87,6 +87,13 @@ check("default wheels: claude slot 4 is /rc (remote control)", (dw[0].slots[3] a
 check("default wheels: claude slot 3 is /exit", JSON.stringify(dw[0].slots[2]) === JSON.stringify({ kind: "text", label: "/exit", text: "/exit" }));
 check("default wheels: shell slot 7 is Shift+Tab", dw[1].slots[6]?.label === "Shift+Tab" && chordBytes(dw[1].slots[6] as any) === "\x1b[Z", json(dw[1].slots[6]));
 check("default wheels: keys has Ctrl+C and Ctrl+V chords", [5, 7].every((i) => dw[2].slots[i]?.kind === "chord") && chordBytes(dw[2].slots[5] as any) === "\x03" && chordBytes(dw[2].slots[7] as any) === "\x16");
+
+// ---- Esc double tap --------------------------------------------------------------------------------------
+const db = resolveBindings({});
+check("double-tap Esc applies to B by default", doubleTapEscButton(db, true) === Btn.B);
+check("double-tap Esc is off when the setting is off", doubleTapEscButton(db, false) === undefined);
+check("Esc on a button without the exit hold stays a single tap", doubleTapEscButton({ ...db, [Btn.B]: { tap: "exit" }, [Btn.Y]: { tap: "escape" } }, true) === undefined);
+check("guide mentions the double tap only when on", tutorialLines(db, true).length === tutorialLines(db, false).length + 1);
 
 // ---- slot moves ------------------------------------------------------------------------------------------
 const sl = ["a", "b", "c", "d"];

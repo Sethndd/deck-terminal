@@ -98,7 +98,7 @@ Tools for driving and inspecting the plugin on a real Deck (SteamOS, Game Mode r
 - Name Deck Terminal, id `deck-terminal`, MIT license (confirm before a public release).
 - One "Add Terminal" button; default command configurable (empty = login shell).
 - Controls are bindings (`bindings` in config; tap + optional hold per button; hold time global `holdMs`).
-  Defaults: A Enter; B tap Esc / hold exit; X tap Backspace / hold keyboard (X held + D-pad Up/Down = top/bottom,
+  Defaults: A Enter; B double-tap Esc (`escDoubleTap`, on by default: one tap does nothing, two within 450 ms send Esc; off = single tap) / hold exit; X tap Backspace / hold keyboard (X held + D-pad Up/Down = top/bottom,
   remembered in `keyboardPosition`); Y Space (single, Claude Code voice is tap mode); L1 Tab; R1 Backspace (repeat);
   L2 hold = quick-command wheel (D-pad/left stick picks, release sends, X does the opposite of the Enter setting once, L1/R1 flip wheels, B cancels; wheels live in config `wheels`, Enter default in `quickCommandsSubmit`);
   R2 hold + D-pad = scroll (Left/Right = top/bottom); View Ctrl+C; Menu Shift+Tab; D-pad arrows.

@@ -6,6 +6,9 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 ## [Unreleased]
 
 ### Changed
+- **Esc on B needs a double tap** (setting "Esc needs a double tap", on by default): one tap does nothing, two quick taps send
+  Esc, holding still leaves to Steam. It applies to the button that sends Esc and leaves on hold; Esc bound to another button
+  stays a single tap. The exit hint and the guide say so.
 - **Reorder the entries of a wheel like the wheels themselves:** Y picks an entry up, the D-pad moves it, A drops it, B cancels;
   on the touchscreen drag the handle on the right. The "Position in the wheel" dropdown (N, NE, ...) is gone from the entry editor.
 - **Quick command entries name themselves:** while you build an entry, its label follows what you enter (the text itself, or
