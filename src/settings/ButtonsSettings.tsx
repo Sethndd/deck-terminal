@@ -1,6 +1,6 @@
 import { ConfirmModal, DialogButton, DropdownItem, Focusable, showModal } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
-import { ACTIONS, ACTION_BY_ID, actionLabel } from "../actions";
+import { ACTIONS, ACTION_BY_ID, actionShort } from "../actions";
 import { Binding, DEFAULT_BINDINGS, resolveBindings } from "../bindings";
 import { currentConfig, setConfigValue } from "../config";
 import { t, Key } from "../i18n";
@@ -39,6 +39,7 @@ function BindingModal({ button, name, closeModal }: { button: number; name: stri
   const [tap, setTap] = useState(start.tap ?? "none");
   const [hold, setHold] = useState(start.hold ?? "none");
   const modifier = ACTION_BY_ID[tap]?.mode === "modifier";
+  const shift = tap === "shift"; // the one modifier that can also have a hold action (when held alone)
 
   return (
     <ConfirmModal
@@ -46,7 +47,7 @@ function BindingModal({ button, name, closeModal }: { button: number; name: stri
       strOKButtonText={t("cmd.save")}
       strCancelButtonText={t("cmd.cancel")}
       strMiddleButtonText={t("btn.reset")}
-      onOK={() => writeBinding(button, { tap, hold: modifier ? "none" : hold })}
+      onOK={() => writeBinding(button, { tap, hold: modifier && !shift ? "none" : hold })}
       onMiddleButton={() => {
         resetBinding(button);
         closeModal?.();
@@ -54,11 +55,12 @@ function BindingModal({ button, name, closeModal }: { button: number; name: stri
       closeModal={closeModal}
     >
       <DropdownItem label={t("btn.tapAction")} rgOptions={tapOptions} selectedOption={tap} onChange={(o) => setTap(o.data)} />
-      {modifier ? (
+      {modifier && !shift ? (
         <HintText alpha={0.7}>{t("btn.modifierNote")}</HintText>
       ) : (
         <DropdownItem label={t("btn.holdAction")} rgOptions={holdOptions} selectedOption={hold} onChange={(o) => setHold(o.data)} />
       )}
+      {shift && <HintText alpha={0.7}>{t("btn.shiftHoldNote")}</HintText>}
     </ConfirmModal>
   );
 }
@@ -152,8 +154,8 @@ function Row({ e, align, focus, setFocus, width = ROW_W }: { e: Entry; align: "l
   const hold = b?.hold && b.hold !== "none" ? b.hold : undefined;
   const text = (
     <span style={{ textAlign: align, minWidth: 0, flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-      <span style={{ fontSize: 17, color: active ? "#fff" : "#e6e9ef" }}>{actionLabel(b?.tap)}</span>
-      {hold && <span style={{ fontSize: 16, opacity: 0.85 }}>{align === "left" ? "  ·  " : "  ·  "}{t("btn.hold")}: {actionLabel(hold)}</span>}
+      <span style={{ fontSize: 17, color: active ? "#fff" : "#e6e9ef" }}>{actionShort(b?.tap)}</span>
+      {hold && <span style={{ fontSize: 16, opacity: 0.85 }}>{align === "left" ? "  ·  " : "  ·  "}{t("btn.hold")}: {actionShort(hold)}</span>}
       {custom && <span style={{ color: BLUE }}> •</span>}
     </span>
   );
@@ -234,10 +236,11 @@ function Deck({ focus }: { focus: number | null }) {
 }
 
 // Anchor of the top labels (right edge for the left column, left edge for the right column / centre).
-const TOP: Array<{ e: Entry; side: "left" | "right"; x: number; y: number }> = [
+// `w`: row width when the default would run into the next label (Menu has 205 px before R2's label starts).
+const TOP: Array<{ e: Entry; side: "left" | "right"; x: number; y: number; w?: number }> = [
   { e: L1, side: "left", x: 24, y: 28 }, { e: L2, side: "left", x: 24, y: 62 },
   { e: R1, side: "right", x: 763, y: 28 }, { e: R2, side: "right", x: 763, y: 62 },
-  { e: VIEW, side: "left", x: 232, y: 62 }, { e: MENU, side: "right", x: 555, y: 62 },
+  { e: VIEW, side: "left", x: 232, y: 62 }, { e: MENU, side: "right", x: 555, y: 62, w: 205 },
 ];
 
 function ButtonsLayout() {
@@ -254,9 +257,9 @@ function ButtonsLayout() {
           return <path key={r.e.id} d={`M ${x0} ${r.y + 16} H ${ax} V ${ay}`} fill="none" stroke={BLUE} strokeWidth={2} />;
         })}
       </svg>
-      {TOP.map(({ e, side, x, y }) => (
+      {TOP.map(({ e, side, x, y, w }) => (
         <div key={e.id} style={{ position: "absolute", left: x, top: y }}>
-          <Row e={e} align={side === "left" ? "right" : "left"} {...rowProps} />
+          <Row e={e} align={side === "left" ? "right" : "left"} width={w} {...rowProps} />
         </div>
       ))}
       <div style={{ position: "absolute", left: 24, top: 150, width: 270, fontSize: 16, opacity: 0.75, textAlign: "right" }}>{t("lay.rear")}</div>

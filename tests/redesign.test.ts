@@ -1,6 +1,6 @@
 // Logic checks for the redesign work: action table, guide sections, overlay positions, wheel ordering.
 // Run: podman run --rm -v "$PWD":/src:Z -w /src docker.io/library/node:lts npx --yes tsx tests/redesign.test.ts
-import { ACTIONS, ACTION_BY_ID } from "../src/actions";
+import { ACTIONS, ACTION_BY_ID, actionLabel, actionShort } from "../src/actions";
 import { DEFAULT_BINDINGS, doubleTapEscButton, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
@@ -60,6 +60,14 @@ check("guide follows a remapped exit button", !!terminals?.lines.some((l) => l.i
 
 const noWheel = resolveBindings({ [Btn.L2]: { tap: "none", hold: "none" } });
 check("no wheel section without a wheel button", !tutorialSections(noWheel).some((s) => s.title === "help.sec.wheel"));
+check("R1 is Shift, held alone it deletes word by word", DEFAULT_BINDINGS[Btn.R1]?.tap === "shift" && DEFAULT_BINDINGS[Btn.R1]?.hold === "ctrl_w", json(DEFAULT_BINDINGS[Btn.R1]));
+check("Menu pastes on tap and copies on hold", DEFAULT_BINDINGS[Btn.MENU]?.tap === "paste" && DEFAULT_BINDINGS[Btn.MENU]?.hold === "copy", json(DEFAULT_BINDINGS[Btn.MENU]));
+check("every default binding names a known action", Object.values(DEFAULT_BINDINGS).every((b) => [b.tap, b.hold].every((a) => !a || ACTION_BY_ID[a])));
+check("short labels keep the button drawing from overflowing", actionShort("ctrl_w") === "Delete word" && actionShort("copy") === t("act.copy.short") && actionShort("enter") === actionLabel("enter"), json([actionShort("ctrl_w"), actionShort("copy")]));
+check("Backspace repeats at the key-repeat rate", ACTION_BY_ID["backspace"]?.repeat === true && ACTION_BY_ID["backspace"]?.repeatInterval === undefined);
+check("Ctrl+W repeats, but slower than characters", ACTION_BY_ID["ctrl_w"]?.repeat === true && (ACTION_BY_ID["ctrl_w"]?.repeatInterval ?? 0) >= 100);
+check("guide says R1 deletes word by word", tutorialSections(defaults).flatMap((s) => s.lines).some((l) => l.includes("[R1]") && l.includes("word by word")));
+check("guide mentions paste and copy buttons", tutorialSections(defaults).flatMap((s) => s.lines).some((l) => l.includes("[MENU]") && l.includes("paste")) && tutorialSections(defaults).flatMap((s) => s.lines).some((l) => l.includes("[MENU]") && l.includes("copy")));
 check("default bindings still have an exit hold", Object.values(DEFAULT_BINDINGS).some((b) => b.hold === "exit"));
 
 // ---- overlay positions -----------------------------------------------------------------------------------

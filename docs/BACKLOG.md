@@ -16,23 +16,26 @@ Pending features and improvements, most important first. When a feature ships, d
    per-entry "never submit, ignore X" flag. Recording a key from the Steam keyboard was dropped (unverified Ctrl).
    Left: create/edit entries from the wheel itself with Y and the Steam keyboard (no trip to Settings); optionally save the text
    currently typed in the shell as an entry; wheel import/export; context-aware default wheel (by the terminal title).
-2. **Public release (outside the Decky store).** Done: packaging (`scripts/package.sh`), README, metadata, screenshots, the public
+2. **Button layout, second pass.** Done in 0.4.0: Menu = paste (tap) / copy (hold), R1 = Shift, held alone it deletes word by word (Ctrl+W every 150 ms), copy on select and OSC 52 (Claude Code's own copy) reach the system clipboard. Left: L3 and R3 are still free (`steam`); rethink Y, X, L1 and View for cohesion (e.g. X and R1 no longer overlap on Backspace, View is Ctrl+C only); decide whether L3/R3 get copy/paste or something else; the Shift + hold binding has no editor hint for "held alone" beyond one note. Whatever changes must update the defaults in `src/bindings.ts`, the guide (`src/tutorial.ts`), the README table and `tests/redesign.test.ts`.
+3. **Text editor support (vim, nano, ...).** Not worked on yet: what an editor needs from a controller has not been designed or tested. Open points: Esc (B needs a double tap by default, which may be awkward in vim's modes); the Ctrl combinations other editors live on (nano's Ctrl+O, Ctrl+X, Ctrl+K...) beyond what the Keys wheel offers; default wheels for editors (vim: `:w`, `:q`, `:wq`, `:q!`, `u`, `dd`, `/`; nano: save, exit, search) picked from the terminal title, which is the context-aware wheel idea in entry 1; how selection and the mouse behave when an editor asks for mouse events; typing in insert modes with Steam's keyboard. Until this is tested, the README's mentions of `vim` (general terminal, scrolling in full-screen apps) are assumptions, not verified claims.
+4. **Public release (outside the Decky store).** Done: packaging (`scripts/package.sh`), README, metadata, screenshots, the public
    repository (MIT), GitHub releases with the ZIP (0.2.0, 0.2.1; steps: `docs/RELEASING.md`) and the Manual Plugin Install check
    on the Deck (0.2.1, Decky 4.0.0). Left: a plugin image (`plugin.json` has an empty `image`).
    The official store is closed to us: its policy rejects plugins written mostly with generative AI.
-3. **Verify on hardware / not yet tested:** the Quick Access panel's "Restore ..." row after closing a terminal (R2 + X path and Esc
+5. **Verify on hardware / not yet tested:** the Quick Access panel's "Restore ..." row after closing a terminal (R2 + X path and Esc
    double tap were driven with the pad; the panel row and the Esc toggle turned off were not seen), physical keyboard (Ctrl/Alt/F-keys/Home/End), Claude Code running inside the
    terminal (status line row, `/voice` toggle with Y), wheel diagonals with a real stick, bars covered on every entry (5 tries),
    `tput cols; tput lines` vs visible grid, and the bytes of the new actions beyond Ctrl+A and F5 (checked with `cat -v`).
-4. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes in `docs/STEAM_FACTS.md`).
-5. Quick commands: richer entry types (run in a new terminal); per-slot icons. (Multi-line text already pastes and sends Enter
+6. Right-stick scroll or raw sticks: only if a Steam API exposes them (see raw channel notes in `docs/STEAM_FACTS.md`).
+7. **Controller copy mode (no trackpad).** Select text with the D-pad: a button enters a cursor over the buffer (scroll-aware, reuse `src/terminal/scroll.ts`), A marks the start, A again marks the end and copies (`term.select` + the clipboard module), B cancels, L1/R1 select by line; an overlay hint via `OverlayCard`. Low priority while the R2 drag works: Steam + right trackpad + R2 selects, and Claude Code copies its own selection through OSC 52. In apps that ask for mouse events (Claude Code, tmux, vim) xterm hands the drag to the app, so a controller copy mode would only help in plain shells.
+8. Quick commands: richer entry types (run in a new terminal); per-slot icons. (Multi-line text already pastes and sends Enter
    separately, so shells run the pasted lines.)
-6. Settings polish: keyboard-open delay, per-terminal command presets (e.g. a "Claude Code" shortcut button).
-7. Panel: a terminal whose title is empty shows its whole command (long commands make a tall row, up to 6 lines). Clamp or
+9. Settings polish: keyboard-open delay, per-terminal command presets (e.g. a "Claude Code" shortcut button).
+10. Panel: a terminal whose title is empty shows its whole command (long commands make a tall row, up to 6 lines). Clamp or
    shorten it (e.g. first word + id). Also the panel list does not refresh while open (e.g. after a terminal exits).
-8. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).
-9. `scripts/install.sh` warns that `plugin.json` differs and cannot be copied without sudo (pre-existing; needs a decision).
-10. **Intermittent `scripts/test-keyboard.sh` failure, cause unknown.** Seen twice in about 75 runs (2026-12-18): once the Steam
+11. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).
+12. `scripts/install.sh` warns that `plugin.json` differs and cannot be copied without sudo (pre-existing; needs a decision).
+13. **Intermittent `scripts/test-keyboard.sh` failure, cause unknown.** Seen twice in about 75 runs (2026-12-18): once the Steam
     keyboard did not open (the page saw X's release), once it opened but the gamepad focus was not on it, so A reached the page as
     Enter. Not reproduced in about 70 runs under reload, 7 minutes idle, a freshly created vpad and a hold of only 1.1 s (holdMs is
     1 s), so hold timing is not the cause. The test now prints the page's button events, window blur/focus and the gamepad focus

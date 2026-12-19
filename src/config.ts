@@ -30,6 +30,8 @@ export interface Config {
   keyboardPosition: "top" | "bottom";
   /** How long a button must be held (ms) to trigger its hold action. Global, not per button. */
   holdMs: number;
+  /** While the scroll-mode button is held, show the L1 / R1 glyphs at the ends of the tab strip as a reminder. */
+  tabSwitchHint: boolean;
   /** Show Settings as the first tab (left of the terminals) when switching with R2 + L1/R1. */
   settingsTab: boolean;
   /** R2 + R1 on the last tab opens a new terminal. */
@@ -40,6 +42,8 @@ export interface Config {
   wheelShowType: boolean;
   /** Seconds a closed terminal can still be restored (R2 + B) before it is destroyed; the toast lasts as long. */
   closeUndoSeconds: number;
+  /** Copy a mouse selection to the system clipboard as soon as it is made. */
+  copyOnSelect: boolean;
   /** The first-run quick guide has been dismissed. */
   tutorialSeen: boolean;
   /** Per-button overrides of the default bindings (see bindings.ts). */
@@ -76,10 +80,12 @@ export const DEFAULT_CONFIG: Config = {
   holdMs: 1000,
   bindings: {},
   settingsTab: true,
+  tabSwitchHint: true,
   newTerminalOnRight: true,
   escDoubleTap: true,
   wheelShowType: true,
   closeUndoSeconds: 10,
+  copyOnSelect: true,
   tutorialSeen: false,
   wheels: defaultWheels(),
   quickCommandsSubmit: true,

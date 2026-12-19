@@ -12,6 +12,10 @@ export interface ActionDef {
   mode: "press" | "modifier";
   /** Auto-repeat while the button is held (when the binding has no hold action). */
   repeat?: boolean;
+  /** Shorter name for tight spots (the labels around the Steam Deck drawing in Settings, Buttons). */
+  short?: string;
+  /** Repeat interval in ms for this action; default is the `repeatInterval` setting (too fast for word-sized steps). */
+  repeatInterval?: number;
   /** Byte sequence for plain key actions. */
   seq?: string;
   help?: string;
@@ -39,7 +43,7 @@ export const ACTIONS: ActionDef[] = [
   key("ctrl_e", "Ctrl+E (line end)", "\x05", "Editing"),
   key("ctrl_k", "Ctrl+K (cut to end)", "\x0b", "Editing"),
   key("ctrl_u", "Ctrl+U (cut to start)", "\x15", "Editing"),
-  key("ctrl_w", "Ctrl+W (cut word)", "\x17", "Editing"),
+  { ...key("ctrl_w", "Ctrl+W (delete word)", "\x17", "Editing", true), short: "Delete word", repeatInterval: 150 },
   key("ctrl_r", "Ctrl+R (history search)", "\x12", "Editing"),
   key("ctrl_z", "Ctrl+Z (suspend)", "\x1a", "Editing"),
   key("alt_b", "Alt+B (word left)", "\x1bb", "Editing"),
@@ -74,18 +78,25 @@ export const ACTIONS: ActionDef[] = [
   { id: "scroll_top", label: t("act.scroll_top"), group: "Scroll", mode: "press" },
   { id: "scroll_bottom", label: t("act.scroll_bottom"), group: "Scroll", mode: "press" },
   { id: "shift", label: "Shift", group: "Keys", mode: "modifier",
-    help: "While held, other buttons send their key with Shift (D-pad = Shift+arrows, Tab = Shift+Tab, ...)." },
+    help: "While held, other buttons send their key with Shift (D-pad = Shift+arrows, Tab = Shift+Tab, ...). Held alone for the hold time, it runs its hold action if it has one." },
   { id: "scroll_mode", label: t("act.scroll_mode"), group: "Scroll", mode: "modifier",
     help: "While held: D-pad Up/Down scroll, Left/Right jump to top/bottom, L1/R1 switch terminal (also scrolls full-screen apps like Claude Code)." },
   { id: "wheel", label: t("act.wheel"), group: "Tools", mode: "modifier",
     help: "While held: D-pad or left stick picks an entry; release to run it." },
   { id: "keyboard", label: t("act.keyboard"), group: "Tools", mode: "press",
     help: "As a hold action, D-pad Up/Down while held opens it at the top/bottom." },
+  { id: "copy", label: t("act.copy"), short: t("act.copy.short"), group: "Tools", mode: "press",
+    help: "Copy the selected text to the system clipboard (select with Steam + right trackpad, R2 to drag)." },
+  { id: "paste", label: t("act.paste"), group: "Tools", mode: "press",
+    help: "Paste the system clipboard into the terminal." },
   { id: "tab_prev", label: t("act.tab_prev"), group: "Tools", mode: "press" },
   { id: "tab_next", label: t("act.tab_next"), group: "Tools", mode: "press" },
   { id: "exit", label: t("act.exit"), group: "Tools", mode: "press" },
 ];
 
 export const ACTION_BY_ID: Record<string, ActionDef> = Object.fromEntries(ACTIONS.map((a) => [a.id, a]));
+
+/** The short name when the action has one, else its label. */
+export const actionShort = (id: string | undefined): string => (id ? ACTION_BY_ID[id]?.short ?? actionLabel(id) : "—");
 
 export const actionLabel = (id: string | undefined): string => (id ? ACTION_BY_ID[id]?.label ?? id : "—");

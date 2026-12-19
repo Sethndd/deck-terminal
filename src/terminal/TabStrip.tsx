@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { currentConfig } from "../config";
 import { t } from "../i18n";
+import { Glyph } from "../ui/Glyph";
 import { GearIcon, PlusIcon } from "../ui/icons";
 import { OverlayCard, OverlayPosition, positionStyle } from "../ui/OverlayCard";
 import { color, fontSize } from "../ui/tokens";
@@ -12,7 +13,7 @@ const ICON_PILL = { display: "flex", alignItems: "center", justifyContent: "cent
 const BAR = { flex: "none", alignSelf: "stretch", width: 2, margin: "2px 0", borderRadius: 1, background: "rgba(255,255,255,0.3)" } as const;
 
 /** Small pill listing the tabs with the current one highlighted; shown briefly after switching. */
-export function TabStrip({ current, visible, position }: { current: string; visible: boolean; position: OverlayPosition }) {
+export function TabStrip({ current, visible, position, hint = false }: { current: string; visible: boolean; position: OverlayPosition; hint?: boolean }) {
   const [tabs, setTabs] = useState<Array<{ key: string; label: string }>>([]);
   useEffect(() => {
     if (!visible) return;
@@ -39,10 +40,14 @@ export function TabStrip({ current, visible, position }: { current: string; visi
         maxWidth: 680,
         display: "flex",
         gap: 6,
+        alignItems: "center",
         padding: "6px 8px",
         fontSize: fontSize.overlay,
       }}
     >
+      {/* While the scroll-mode button is held, L1 / R1 flank the strip like the shoulders they are. They are fixed in that
+          chord (not rebindable), so the glyphs are literal. */}
+      {hint && <Glyph token="L1" />}
       {tabs.map((x) => {
         const isSettings = x.key === SETTINGS_TAB;
         return (
@@ -76,6 +81,7 @@ export function TabStrip({ current, visible, position }: { current: string; visi
           </div>
         </>
       )}
+      {hint && <Glyph token="R1" />}
     </OverlayCard>
   );
 }

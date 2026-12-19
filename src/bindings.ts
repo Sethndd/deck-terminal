@@ -41,7 +41,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   [Btn.X]: { tap: "backspace", hold: "keyboard" },
   [Btn.Y]: { tap: "space" },
   [Btn.L1]: { tap: "tab" },
-  [Btn.R1]: { tap: "backspace" },
+  [Btn.R1]: { tap: "shift", hold: "ctrl_w" },
   [Btn.L2]: { tap: "wheel" },
   [Btn.R2]: { tap: "scroll_mode" },
   [Btn.UP]: { tap: "up" },
@@ -49,7 +49,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   [Btn.LEFT]: { tap: "left" },
   [Btn.RIGHT]: { tap: "right" },
   [Btn.VIEW]: { tap: "ctrl_c" },
-  [Btn.MENU]: { tap: "shift_tab" },
+  [Btn.MENU]: { tap: "paste", hold: "copy" },
   [Btn.L3]: { tap: "steam" },
   [Btn.R3]: { tap: "steam" },
 };

@@ -1,6 +1,6 @@
 {
   "name": "deck-terminal",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "description": "Controller-first full-screen terminal for Steam Deck Game Mode.",
   "scripts": {
@@ -24,6 +24,7 @@
   "dependencies": {
     "@decky/api": "^1.1.2",
     "@xterm/addon-fit": "^0.10.0",
+    "@xterm/addon-unicode11": "^0.8.0",
     "@xterm/xterm": "^5.5.0",
     "tslib": "^2.7.0"
   },

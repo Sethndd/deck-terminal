@@ -1,9 +1,12 @@
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
+import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { addEventListener, removeEventListener } from "@decky/api";
 import { restartTerminal, resizeTerminal, sendInput, subscribeTerminal, unsubscribeTerminal } from "../backend";
 import { currentConfig, effectiveFont, subscribeConfig } from "../config";
 import { THEMES } from "../themes";
+import { copySelection, copyText } from "./clipboard";
+import { decodeOsc52 } from "./osc52";
 
 /**
  * Module-level store: each xterm instance lives here, keyed by terminal id. The route page only
@@ -50,6 +53,10 @@ export function getSession(id: string): Session {
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
+  // xterm counts emoji as one cell (Unicode 6) while TUIs such as Claude Code lay them out as two, so a status line with
+  // emoji drifted and left garbage whenever part of the row was redrawn. Unicode 11 widths match what those programs assume.
+  term.loadAddon(new Unicode11Addon());
+  term.unicode.activeVersion = "11";
   const s: Session = {
     id,
     term,
@@ -141,7 +148,37 @@ export function ensureOpen(s: Session): void {
     s.term.open(s.host);
     s.opened = true;
     showCursor(s.term);
+    wireClipboard(s);
   }
+}
+
+/**
+ * Mouse-driven clipboard (Steam button + right trackpad gives a cursor; R2 = left click; Steam sends no right click here,
+ * so pasting is a button: the `paste` action). A finished selection is copied, and so is an app's own OSC 52 copy. The copy
+ * waits for the drag to settle, since the selection changes on every mouse move.
+ */
+function wireClipboard(s: Session): void {
+  const win = s.host.ownerDocument.defaultView ?? window;
+  let timer: number | undefined;
+  const sub = s.term.onSelectionChange(() => {
+    win.clearTimeout(timer);
+    if (!currentConfig().copyOnSelect || !s.term.hasSelection()) return;
+    timer = win.setTimeout(() => void copySelection(s.term), 200);
+  });
+  // Apps that select on their own (they asked for mouse events: Claude Code, for one) copy with OSC 52. Same switch
+  // as copy on select: it is the same "a selection finished, copy it" behaviour.
+  const osc = s.term.parser.registerOscHandler(52, (data) => {
+    const text = currentConfig().copyOnSelect ? decodeOsc52(data) : null;
+    if (text) void copyText(s.term, text);
+    return true; // handled either way: never echo it or answer a read request
+  });
+  const prev = s.dispose;
+  s.dispose = () => {
+    win.clearTimeout(timer);
+    sub.dispose();
+    osc.dispose();
+    prev();
+  };
 }
 
 /**

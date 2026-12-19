@@ -10,6 +10,7 @@ import { dropSession, ensureOpen, getSession, nudge, refit } from "./store";
 import { scrollSession, scrollSessionTo } from "./scroll";
 import { TabStrip } from "./TabStrip";
 import { CloseToast } from "./CloseToast";
+import { Toast } from "./Toast";
 import { clearActiveTab, closeTerminal, currentPath, goLibrary, goTab, listTabs, onPluginRoute, registerPage, restoreLastClosed, setActiveTab, TERMINAL_ROUTE } from "./tabs";
 import { Btn } from "../input/buttons";
 import { buttonName, buttonWithHold, doubleTapEscButton, resolveBindings } from "../bindings";
@@ -33,6 +34,8 @@ export function TerminalPage() {
   // Only one of the two top overlays is shown at a time: the tab strip (while switching) or the exit hint (B).
   const [overlay, setOverlay] = useState<"tabs" | "exit" | null>(null);
   const [holding, setHolding] = useState(false);
+  // The scroll-mode button (R2) is down: show the tab strip right away, with a reminder of how to switch.
+  const [scrollHeld, setScrollHeld] = useState(false);
   const [wheel, setWheelState] = useState({ open: false, slot: null as number | null, page: 0, insertOnly: false });
   const wheelRef = useRef(wheel);
   const setWheel = (w: typeof wheel) => {
@@ -233,6 +236,7 @@ export function TerminalPage() {
       scroll: (n) => scrollSession(live.current.session, n),
       scrollTo: (w) => scrollSessionTo(live.current.session, w),
       onHold: setHolding,
+      onScrollMode: setScrollHeld,
       onTap: () => showOverlay("exit", 3500),
     });
   }
@@ -312,8 +316,9 @@ export function TerminalPage() {
         )}
         {tutorial && <Tutorial />}
         {!tutorial && <CloseToast />}
-        <TabStrip current={id} visible={overlay === "tabs" && !holding && !tutorial} position={cfg.tabStripPosition} />
-        <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} doubleTapEsc={doubleTapEscButton(resolveBindings(cfg.bindings), cfg.escDoubleTap) !== undefined} />
+        {!tutorial && <Toast />}
+        <TabStrip current={id} visible={(overlay === "tabs" || scrollHeld) && !holding && !tutorial} position={cfg.tabStripPosition} hint={scrollHeld && cfg.tabSwitchHint} />
+        <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial && !scrollHeld} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} doubleTapEsc={doubleTapEscButton(resolveBindings(cfg.bindings), cfg.escDoubleTap) !== undefined} />
       </FocusableAny>
       <KeyboardBridge
         apiRef={kbApi}

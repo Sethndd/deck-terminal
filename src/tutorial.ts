@@ -25,7 +25,16 @@ export function tutorialSections(b: Bindings, escDoubleTap = false): GuideSectio
     ...(exit ? [t("tut.exit", { btn: glyphToken(exit.id) })] : []),
     ...(exit && escDoubleTap && exit.tap === "escape" ? [t("tut.escDouble", { btn: glyphToken(exit.id) })] : []),
   ]);
-  add("help.sec.more", [t("tut.settings")]);
+  const shift = entries.find((e) => e.tap === "shift" && (e.hold === "backspace" || e.hold === "ctrl_w"));
+  const paste = byTap("paste");
+  const copy = byHold("copy") ?? byTap("copy");
+  add("help.sec.more", [
+    ...(shift ? [t(shift.hold === "ctrl_w" ? "tut.shiftDeleteWord" : "tut.shiftDelete", { btn: glyphToken(shift.id) })] : []),
+    t("tut.clipboard"),
+    ...(paste ? [t("tut.paste", { btn: glyphToken(paste.id) })] : []),
+    ...(copy ? [t("tut.copy", { btn: glyphToken(copy.id) })] : []),
+    t("tut.settings"),
+  ]);
   return sections;
 }
 
