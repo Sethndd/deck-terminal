@@ -5,6 +5,11 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Added
+- **Launchers:** named commands, edited in Settings → Terminal (name, command, move, delete). When there is at least one, the
+  Quick Access panel shows a ≡ button next to *Add Terminal* that opens a menu with them; choosing one opens a terminal running
+  that command. *Add Terminal*, the "+" of the tab strip and R2 + R1 past the last tab still use the default command.
+
 ### Changed
 - The tab strip shown while the scroll-mode button (R2) is held now hides after 5 s, like after switching terminals, even if the
   button stays down (it is held while scrolling). Pressing the button again shows it again; letting go hides it at once, even right after a tab switch.

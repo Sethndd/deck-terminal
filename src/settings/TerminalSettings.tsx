@@ -1,5 +1,6 @@
-import { ButtonItem, ConfirmModal, DropdownItem, PanelSection, PanelSectionRow, SliderField, TextField, ToggleField, showModal } from "@decky/ui";
+import { ButtonItem, ConfirmModal, DialogButton, DropdownItem, Focusable, PanelSection, PanelSectionRow, SliderField, TextField, ToggleField, showModal } from "@decky/ui";
 import { DEFAULT_CONFIG, setConfigValue } from "../config";
+import { Launcher, launcherLabel, moveLauncher, newLauncher, removeLauncher, updateLauncher } from "../launchers";
 import { t } from "../i18n";
 import { THEMES, ThemeName } from "../themes";
 import { useConfig } from "./useConfig";
@@ -58,6 +59,20 @@ export function TerminalSettings() {
     </PanelSectionRow>
   );
 
+  const setLaunchers = (next: Launcher[]) => set({ launchers: next });
+  const deleteLauncher = (l: Launcher) => {
+    if (!l.name.trim() && !l.command.trim()) return setLaunchers(removeLauncher(c.launchers, l.id));
+    showModal(
+      <ConfirmModal
+        strTitle={t("cmd.delete")}
+        strDescription={t("term.launcher.deleteConfirm", { name: launcherLabel(l, t("panel.shell")) })}
+        strOKButtonText={t("cmd.delete")}
+        strCancelButtonText={t("cmd.cancel")}
+        bDestructiveWarning
+        onOK={() => setLaunchers(removeLauncher(c.launchers, l.id))}
+      />,
+    );
+  };
   const resetAll = () =>
     showModal(
       <ConfirmModal
@@ -164,6 +179,40 @@ export function TerminalSettings() {
           <ToggleField label={t("term.newOnRight")} description={t("term.newOnRight.desc")} checked={c.newTerminalOnRight} onChange={(v) => set({ newTerminalOnRight: v })} />
         </PanelSectionRow>
         {slider(t("term.closeUndo"), "closeUndoSeconds", 3, 60, 1, " s", t("term.closeUndo.desc"))}
+      </PanelSection>
+
+      <PanelSection title={t("term.launchers")}>
+        <PanelSectionRow>
+          <div style={{ opacity: 0.7, fontSize: 13, lineHeight: 1.4 }}>{t("term.launchers.desc")}</div>
+        </PanelSectionRow>
+        {c.launchers.map((l, i) => (
+          <PanelSection key={l.id}>
+            <PanelSectionRow>
+              <TextField label={t("term.launcher.name")} value={l.name} onChange={(e) => setLaunchers(updateLauncher(c.launchers, l.id, { name: e.target.value }))} />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <TextField label={t("term.launcher.command")} value={l.command} onChange={(e) => setLaunchers(updateLauncher(c.launchers, l.id, { command: e.target.value }))} />
+            </PanelSectionRow>
+            <PanelSectionRow>
+              <Focusable style={{ display: "flex", gap: 8 }} flow-children="horizontal">
+                <DialogButton style={{ flex: 1, minWidth: 0 }} disabled={i === 0} onClick={() => setLaunchers(moveLauncher(c.launchers, l.id, -1))}>
+                  {t("cmd.moveUp")}
+                </DialogButton>
+                <DialogButton style={{ flex: 1, minWidth: 0 }} disabled={i === c.launchers.length - 1} onClick={() => setLaunchers(moveLauncher(c.launchers, l.id, 1))}>
+                  {t("cmd.moveDown")}
+                </DialogButton>
+                <DialogButton style={{ flex: 1, minWidth: 0 }} onClick={() => deleteLauncher(l)}>
+                  {t("cmd.delete")}
+                </DialogButton>
+              </Focusable>
+            </PanelSectionRow>
+          </PanelSection>
+        ))}
+        <PanelSectionRow>
+          <ButtonItem layout="below" onClick={() => setLaunchers([...c.launchers, newLauncher()])}>
+            {t("term.launcher.add")}
+          </ButtonItem>
+        </PanelSectionRow>
       </PanelSection>
 
       <PanelSection title={t("term.layout")}>

@@ -27,7 +27,7 @@ Pending features and improvements, most important first. When a feature ships, d
 5. **Controller copy mode (no trackpad).** Select text with the D-pad: a button enters a cursor over the buffer (scroll-aware, reuse `src/terminal/scroll.ts`), A marks the start, A again marks the end and copies (`term.select` + the clipboard module), B cancels, L1/R1 select by line; an overlay hint via `OverlayCard`. Low priority while the R2 drag works: Steam + right trackpad + R2 selects, and Claude Code copies its own selection through OSC 52. In apps that ask for mouse events (Claude Code, tmux, vim) xterm hands the drag to the app, so a controller copy mode would only help in plain shells.
 6. Quick commands: richer entry types (run in a new terminal); per-slot icons. (Multi-line text already pastes and sends Enter
    separately, so shells run the pasted lines.)
-7. Settings polish: keyboard-open delay, per-terminal command presets (e.g. a "Claude Code" shortcut button).
+7. Settings polish: keyboard-open delay.
 8. Panel: a terminal whose title is empty shows its whole command (long commands make a tall row, up to 6 lines). Clamp or
    shorten it (e.g. first word + id). Also the panel list does not refresh while open (e.g. after a terminal exits).
 9. Known harmless noise in `journalctl -u plugin_loader`: tracebacks from other plugins (MangoPeel, DeckMTP).

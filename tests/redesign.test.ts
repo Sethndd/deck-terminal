@@ -5,6 +5,7 @@ import { DEFAULT_BINDINGS, doubleTapEscButton, resolveBindings } from "../src/bi
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
 import { WheelDef, canTurnOffWheel, chordBytes, defaultWheels, entryOutput, expandKeyTokens, hasKeyTokens, entryTypeKey, keyTokenGroups, moveSlot, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
+import { Launcher, launcherLabel, moveLauncher, newLauncher, removeLauncher, sanitizeLaunchers, updateLauncher } from "../src/launchers";
 import { applyOrder, moveId } from "../src/terminal/orderLogic";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
@@ -216,6 +217,20 @@ check("tokens + newline are not pasted", out(txt("a\n{tab}")) === json([{ send: 
 check("key entry sends bytes", out({ kind: "keys", label: "x", keys: "ctrl+c" } as never) === json([{ send: "\x03" }]));
 check("chord entry sends bytes", out({ kind: "chord", label: "x", key: "z", ctrl: true }) === json([{ send: "\x1a" }]));
 check("empty text sends nothing without Enter", out(txt("", false)) === json([]));
+
+// ---- launchers (panel menu next to "Add Terminal") ---------------------------------------------------------------
+const L = (id: string, name: string, command = ""): Launcher => ({ id, name, command });
+const abc = [L("a", "A"), L("b", "B"), L("c", "C")];
+const lnames = (l: Launcher[]) => l.map((x) => x.name).join("");
+check("launcher moves down", lnames(moveLauncher(abc, "a", 1)) === "BAC");
+check("launcher moves up", lnames(moveLauncher(abc, "c", -1)) === "ACB");
+check("launcher cannot leave the list", moveLauncher(abc, "a", -1) === abc && moveLauncher(abc, "c", 1) === abc && moveLauncher(abc, "zz", 1) === abc);
+check("moving does not mutate", lnames(abc) === "ABC");
+check("launcher update patches only that one", json(updateLauncher(abc, "b", { command: "x" }).map((x) => x.command)) === json(["", "x", ""]));
+check("launcher removal", lnames(removeLauncher(abc, "b")) === "AC");
+check("label: name, else command, else fallback", launcherLabel(L("a", " Claude ", "claude"), "?") === "Claude" && launcherLabel(L("a", "", "htop"), "?") === "htop" && launcherLabel(L("a", " ", " "), "?") === "?");
+check("new launchers get distinct ids", newLauncher().id !== newLauncher().id);
+check("stored junk is dropped", json(sanitizeLaunchers("x")) === "[]" && sanitizeLaunchers([null, 3, { name: "n", command: 5 }]).length === 1 && sanitizeLaunchers([{ id: "k", name: "n" }])[0].command === "");
 
 console.log(fail ? `${fail} FAILED` : "ALL PASSED");
 process.exit(fail ? 1 : 0);

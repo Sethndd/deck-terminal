@@ -34,6 +34,7 @@ Claude Code running in Deck Terminal, with the status line from [claude-code-sta
 - **System clipboard:** select text with the Steam button + right trackpad and R2 and it is copied when you let go. Programs that copy on their own through the terminal's OSC 52 sequence reach the same clipboard. Menu pastes, holding Menu copies, and a toast confirms each copy.
 - **Scrolling that works in full-screen apps** (R2 + D-pad), including Claude Code and `less`.
 - **Quick Access panel:** add a terminal, open Settings, and manage the open ones: reorder (Y), restart an exited one, close.
+- **Launchers:** named commands (for example `claude`, or `cd ~/src/app && claude`) that you define in Settings → Terminal. Once there is one, a ≡ button appears next to *Add Terminal* in the panel and opens a menu with them; choosing one opens a terminal running that command.
 - Steam's on-screen keyboard, floating at the top or bottom, never resizes the terminal. Physical keyboards are translated too.
 - Settings: fonts, size, themes, cursor, scrollback, input timing, where the on-screen hints sit, button layout, quick commands and a Help page that follows your current bindings. English and Spanish UI.
 

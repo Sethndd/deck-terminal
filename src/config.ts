@@ -2,11 +2,14 @@ import { appendConfig, getConfigRaw } from "./backend";
 import type { HintPosition } from "./terminal/ExitHint";
 import type { Bindings } from "./bindings";
 import type { ThemeName } from "./themes";
+import { Launcher, sanitizeLaunchers } from "./launchers";
 import { QuickCommand, WheelDef, defaultWheels, wheelsFromLegacy } from "./quickCommands";
 
 export interface Config {
   /** Command run by new terminals. Empty = login shell. */
   defaultCommand: string;
+  /** Named commands offered by the menu next to "Add Terminal" in the Quick Access panel. */
+  launchers: Launcher[];
   fontFamily: string;
   /** Optional CSS font-family typed by the user; wins over `fontFamily` when not empty. */
   fontFamilyCustom: string;
@@ -58,6 +61,7 @@ export interface Config {
 
 export const DEFAULT_CONFIG: Config = {
   defaultCommand: "",
+  launchers: [],
   // Steam's browser sees fonts installed for the user (MesloLGS NF, if present); 'Deck Terminal Symbols' is the
   // bundled icon fallback (Nerd Fonts symbols subset) so prompts with Nerd Font icons work on any Deck.
   fontFamily: "'MesloLGS NF', 'DejaVu Sans Mono', 'Deck Terminal Symbols', monospace",
@@ -108,6 +112,7 @@ export async function loadConfig(): Promise<Config> {
   try {
     const stored = (await getConfigRaw()) as Partial<Config> & { bHoldMs?: number };
     cached = { ...DEFAULT_CONFIG, ...stored };
+    cached.launchers = sanitizeLaunchers(stored.launchers);
     // Older configs kept one flat list of entries (8 per page); it is now a list of wheels.
     const legacy = (stored as { quickCommands?: QuickCommand[] }).quickCommands;
     if (!stored.wheels && Array.isArray(legacy) && legacy.length) cached.wheels = wheelsFromLegacy(legacy);

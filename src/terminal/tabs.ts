@@ -102,10 +102,13 @@ export async function listTabs(): Promise<string[]> {
   return currentConfig().settingsTab ? [SETTINGS_TAB, ...ids] : ids;
 }
 
-/** Create a terminal with the default command and show it (same path as the panel's "Add Terminal"). */
-export async function addTerminal(): Promise<void> {
+/**
+ * Create a terminal and show it (same path as the panel's "Add Terminal"). `command` is a launcher's command; without it
+ * the default command runs. An empty string is a plain login shell.
+ */
+export async function addTerminal(command?: string): Promise<void> {
   const id = crypto.randomUUID();
-  await createTerminal(id, currentConfig().defaultCommand || null, 24, 80);
+  await createTerminal(id, (typeof command === "string" ? command : currentConfig().defaultCommand) || null, 24, 80);
   active = id;
   Navigation.CloseSideMenus();
   navigate(terminalPath(id));

@@ -1,5 +1,5 @@
 import { definePlugin, routerHook } from "@decky/api";
-import { DialogButton, Focusable, PanelSection, PanelSectionRow } from "@decky/ui";
+import { DialogButton, Focusable, Menu, MenuItem, Navigation, PanelSection, PanelSectionRow, showContextMenu } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
 import { getTerminals, removeTerminal, TermInfo } from "./backend";
 import { Btn } from "./input/buttons";
@@ -7,12 +7,14 @@ import { startRawInput, stopRawInput } from "./input/raw";
 import { addTerminal, closedTerminals, closeTerminal, getOrderedTerminals, openSettingsPage, openTerminal, restoreClosed, subscribeClosing } from "./terminal/tabs";
 import { moveId } from "./terminal/orderLogic";
 import { loadConfig, setConfigValue } from "./config";
+import { launcherLabel } from "./launchers";
+import { useConfigValue } from "./settings/useConfig";
 import { dropSession, disposeAllSessions, restartSession } from "./terminal/store";
 import { SETTINGS_ROUTE, SettingsPage } from "./settings/Settings";
 import { t as tr } from "./i18n";
 import { ROUTE, TerminalPage } from "./terminal/TerminalPage";
 import { GlyphText } from "./ui/Glyph";
-import { GearIcon, PlusIcon, RestartIcon } from "./ui/icons";
+import { DragHandleIcon, GearIcon, PlusIcon, RestartIcon } from "./ui/icons";
 import { HintText } from "./ui/Text";
 import { color, radius, space } from "./ui/tokens";
 
@@ -58,7 +60,25 @@ function Panel() {
   }, []);
   const [closed, setClosed] = useState(closedTerminals());
 
-  const add = addTerminal;
+  const add = () => addTerminal();
+  const launchers = useConfigValue((c) => c.launchers);
+  // The menu next to "Add Terminal": one entry per launcher; choosing one opens a terminal running its command. The menu
+  // gives focus back to the panel as it closes, so the panel is closed once more after it is gone.
+  const launch = (command: string) =>
+    addTerminal(command)
+      .then(() => setTimeout(() => Navigation.CloseSideMenus(), 300))
+      .catch((e) => console.error(e));
+  const openLaunchers = (evt: any) =>
+    showContextMenu(
+      <Menu label={tr("panel.launchers")}>
+        {launchers.map((l) => (
+          <MenuItem key={l.id} onSelected={() => launch(l.command)}>
+            {launcherLabel(l, tr("panel.shell"))}
+          </MenuItem>
+        ))}
+      </Menu>,
+      evt?.currentTarget ?? window,
+    );
   const close = async (id: string) => {
     await closeTerminal(id);
     refresh();
@@ -72,10 +92,17 @@ function Panel() {
     <PanelSection title={tr("panel.terminals")}>
       <PanelSectionRow>
         <Focusable style={groupStyle} flow-children="vertical">
-          <DialogButton style={actionStyle} onClick={add}>
-            <PlusIcon />
-            {tr("panel.add")}
-          </DialogButton>
+          <Focusable style={{ display: "flex", gap: 2 }} flow-children="horizontal">
+            <DialogButton style={{ ...actionStyle, flex: 1, minWidth: 0 }} onClick={add}>
+              <PlusIcon />
+              {tr("panel.add")}
+            </DialogButton>
+            {launchers.length > 0 && (
+              <DialogButton style={{ ...actionStyle, width: 56, minWidth: 56, padding: 0, justifyContent: "center" }} onClick={openLaunchers} aria-label={tr("panel.launchers")}>
+                <DragHandleIcon />
+              </DialogButton>
+            )}
+          </Focusable>
           <DialogButton style={actionStyle} onClick={openSettingsPage}>
             <GearIcon />
             {tr("panel.settings")}
