@@ -22,6 +22,9 @@ import { Wheel } from "./Wheel";
 import { Tutorial } from "./Tutorial";
 import { activeWheels, entryOutput } from "../quickCommands";
 
+/** How long the tab strip stays on screen: after entering / switching terminals, and after the scroll-mode button goes down. */
+const TAB_STRIP_MS = 5000;
+
 export const ROUTE = TERMINAL_ROUTE;
 
 export function TerminalPage() {
@@ -34,8 +37,11 @@ export function TerminalPage() {
   // Only one of the two top overlays is shown at a time: the tab strip (while switching) or the exit hint (B).
   const [overlay, setOverlay] = useState<"tabs" | "exit" | null>(null);
   const [holding, setHolding] = useState(false);
-  // The scroll-mode button (R2) is down: show the tab strip right away, with a reminder of how to switch.
+  // The scroll-mode button (R2) is down: show the tab strip right away, with a reminder of how to switch. The strip goes
+  // away after TAB_STRIP_MS even if the button stays down (it is held for a long time while scrolling); pressing again shows it.
   const [scrollHeld, setScrollHeld] = useState(false);
+  const [scrollStrip, setScrollStrip] = useState(false);
+  const scrollStripTimer = useRef<number>();
   const [wheel, setWheelState] = useState({ open: false, slot: null as number | null, page: 0, insertOnly: false });
   const wheelRef = useRef(wheel);
   const setWheel = (w: typeof wheel) => {
@@ -101,8 +107,8 @@ export function TerminalPage() {
       })
       .catch(() => {});
     listTabs()
-      .then((tabs) => mounted && showOverlay(tabs.length + (currentConfig().newTerminalOnRight ? 1 : 0) >= 2 ? "tabs" : "exit", 5000))
-      .catch(() => mounted && showOverlay("exit", 5000));
+      .then((tabs) => mounted && showOverlay(tabs.length + (currentConfig().newTerminalOnRight ? 1 : 0) >= 2 ? "tabs" : "exit", TAB_STRIP_MS))
+      .catch(() => mounted && showOverlay("exit", TAB_STRIP_MS));
     area.appendChild(session.host);
     ensureOpen(session);
 
@@ -164,6 +170,7 @@ export function TerminalPage() {
       ro.disconnect();
       session.host.remove(); // detach only: the xterm instance stays alive in the store
       win.clearTimeout(hintTimer.current);
+      win.clearTimeout(scrollStripTimer.current);
       undoHintCss();
       undoXtermCss();
       undoFont();
@@ -236,7 +243,14 @@ export function TerminalPage() {
       scroll: (n) => scrollSession(live.current.session, n),
       scrollTo: (w) => scrollSessionTo(live.current.session, w),
       onHold: setHolding,
-      onScrollMode: setScrollHeld,
+      onScrollMode: (on) => {
+        setScrollHeld(on);
+        setScrollStrip(on);
+        pageWin().clearTimeout(scrollStripTimer.current);
+        if (on) scrollStripTimer.current = pageWin().setTimeout(() => setScrollStrip(false), TAB_STRIP_MS);
+        // Letting go hides the strip at once, also the one a tab switch made while the button was down.
+        else setOverlay((o) => (o === "tabs" ? null : o));
+      },
       onTap: () => showOverlay("exit", 3500),
     });
   }
@@ -317,7 +331,7 @@ export function TerminalPage() {
         {tutorial && <Tutorial />}
         {!tutorial && <CloseToast />}
         {!tutorial && <Toast />}
-        <TabStrip current={id} visible={(overlay === "tabs" || scrollHeld) && !holding && !tutorial} position={cfg.tabStripPosition} hint={scrollHeld && cfg.tabSwitchHint} />
+        <TabStrip current={id} visible={(overlay === "tabs" || scrollStrip) && !holding && !tutorial} position={cfg.tabStripPosition} hint={scrollHeld && cfg.tabSwitchHint} />
         <ExitHint position={cfg.hintPosition} visible={overlay === "exit" && !tutorial && !scrollHeld} holding={holding} holdMs={cfg.holdMs} button={buttonName(buttonWithHold(resolveBindings(cfg.bindings), "exit") ?? Btn.B)} doubleTapEsc={doubleTapEscButton(resolveBindings(cfg.bindings), cfg.escDoubleTap) !== undefined} />
       </FocusableAny>
       <KeyboardBridge

@@ -6,6 +6,8 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 ## [Unreleased]
 
 ### Changed
+- The tab strip shown while the scroll-mode button (R2) is held now hides after 5 s, like after switching terminals, even if the
+  button stays down (it is held while scrolling). Pressing the button again shows it again; letting go hides it at once, even right after a tab switch.
 - Docs: README and `docs/RELEASING.md` now say Manual Plugin Install also accepts a local ZIP (file browser), not only a URL.
 
 ## [0.4.0] - 2026-12-18

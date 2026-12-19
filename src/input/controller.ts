@@ -41,7 +41,7 @@ export interface ControllerHooks {
   restoreTab: () => void;
   /** Open Steam's keyboard; `position` undefined = last used. */
   openKeyboard: (position?: "top" | "bottom") => void;
-  /** The scroll-mode button (R2 by default) went down or up: the page shows the tab strip while it is held. */
+  /** The scroll-mode button (R2 by default) went down or up: the page shows the tab strip for a few seconds (not the whole hold). */
   onScrollMode: (on: boolean) => void;
   /** A hold of the "leave to Steam" button started / was released early. */
   onHold: (holding: boolean) => void;
