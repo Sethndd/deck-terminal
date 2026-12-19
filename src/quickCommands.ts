@@ -94,6 +94,7 @@ export interface WheelDef {
 
 const text = (label: string, t: string = label): QuickCommand => ({ kind: "text", label, text: t });
 const keys = (label: string, k: KeyName): QuickCommand => ({ kind: "keys", label, keys: k });
+const chord = (key: string, mods: { ctrl?: boolean; alt?: boolean; shift?: boolean } = {}): QuickCommand => ({ kind: "chord", label: chordName({ key, ...mods }), key, ...mods });
 
 /** Pads or trims a list of entries to exactly SLOTS. */
 export const toSlots = (entries: Array<QuickCommand | null>): Array<QuickCommand | null> =>
@@ -106,16 +107,16 @@ export const newWheel = (name: string, entries: Array<QuickCommand | null> = [])
 });
 
 /**
- * One theme per wheel. The cardinals (N, E, S, W) hold the most used entries. Keys that are bound to buttons by
- * default (Ctrl+C, Shift+Tab, Tab) are left out. Slash commands were checked against the Claude Code commands
- * reference.
+ * One theme per wheel. The cardinals (N, E, S, W) hold the most used entries. These are the maintainer's own wheels,
+ * so a few keys (Ctrl+C, Shift+Tab) are on a wheel as well as on a button. Slash commands were checked against the
+ * Claude Code commands reference.
  */
 export function defaultWheels(): WheelDef[] {
   return [
     {
       id: "claude", name: t("wheel.name.claude"), enabled: true,
       slots: toSlots([
-        text("/clear"), text("/rewind"), text("/compact"), text("/context"),
+        text("/clear"), text("/rewind"), text("/exit"), text("/rc"),
         text("/resume"), text("/usage"), text("/model"), text("/help"),
       ]),
     },
@@ -123,15 +124,14 @@ export function defaultWheels(): WheelDef[] {
       id: "shell", name: t("wheel.name.shell"), enabled: true,
       slots: toSlots([
         text("claude"), text("claude --continue"), text("claude --resume"), text("git status"),
-        text("git diff"), text("git log --oneline -10"), text("ls -la"), text("cd ~"),
+        text("git diff"), text("ls -la"), chord("Tab", { shift: true }), text("cd ~"),
       ]),
     },
     {
       id: "keys", name: t("wheel.name.keys"), enabled: true,
-      // The last slot is free for your own entry.
       slots: toSlots([
         keys("PgUp", "pgup"), keys("Esc Esc", "esc esc"), keys("End", "end"), keys("Ctrl+D", "ctrl+d"),
-        keys("PgDn", "pgdn"), keys("Ctrl+L", "ctrl+l"), keys("Home", "home"),
+        keys("PgDn", "pgdn"), chord("c", { ctrl: true }), keys("Home", "home"), chord("v", { ctrl: true }),
       ]),
     },
   ];

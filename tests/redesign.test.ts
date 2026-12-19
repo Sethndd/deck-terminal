@@ -4,7 +4,7 @@ import { ACTIONS, ACTION_BY_ID } from "../src/actions";
 import { DEFAULT_BINDINGS, resolveBindings } from "../src/bindings";
 import { Btn } from "../src/input/buttons";
 import { t, Key } from "../src/i18n";
-import { WheelDef, canTurnOffWheel, chordBytes, entryOutput, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
+import { WheelDef, canTurnOffWheel, chordBytes, defaultWheels, entryOutput, expandKeyTokens, hasKeyTokens, keyTokenGroups, moveWheel, newWheel, parseKeyToken, partitionWheels, payloadFor } from "../src/quickCommands";
 import { applyOrder, moveId } from "../src/terminal/orderLogic";
 import { tutorialLines, tutorialSections } from "../src/tutorial";
 import { positionStyle } from "../src/ui/OverlayCard";
@@ -79,6 +79,14 @@ const ml = positionStyle("middle-left") as Record<string, unknown>;
 check("position middle-left", ml.top === "50%" && ml.left === 12 && ml.transform === "translateY(-50%)", json(ml));
 const mr = positionStyle("middle-right") as Record<string, unknown>;
 check("position middle-right", mr.top === "50%" && mr.right === 12 && mr.transform === "translateY(-50%)", json(mr));
+
+// ---- default wheels --------------------------------------------------------------------------------------
+const dw = defaultWheels();
+check("default wheels: claude, shell, keys, all slots filled", dw.map((x) => x.id).join(",") === "claude,shell,keys" && dw.every((x) => x.slots.every(Boolean)));
+check("default wheels: claude slot 4 is /rc (remote control)", (dw[0].slots[3] as any)?.text === "/rc");
+check("default wheels: claude slot 3 is /exit", JSON.stringify(dw[0].slots[2]) === JSON.stringify({ kind: "text", label: "/exit", text: "/exit" }));
+check("default wheels: shell slot 7 is Shift+Tab", dw[1].slots[6]?.label === "Shift+Tab" && chordBytes(dw[1].slots[6] as any) === "\x1b[Z", json(dw[1].slots[6]));
+check("default wheels: keys has Ctrl+C and Ctrl+V chords", [5, 7].every((i) => dw[2].slots[i]?.kind === "chord") && chordBytes(dw[2].slots[5] as any) === "\x03" && chordBytes(dw[2].slots[7] as any) === "\x16");
 
 // ---- wheel ordering --------------------------------------------------------------------------------------
 const w = (name: string, enabled: boolean): WheelDef => ({ ...newWheel(name), id: name, enabled });

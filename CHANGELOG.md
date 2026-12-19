@@ -5,6 +5,11 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Changed
+- **Default wheels** are now the maintainer's own: Claude Code (`/clear /rewind /exit /rc /resume /usage /model /help`),
+  Shell (adds `ls -la` and Shift+Tab, drops `git log --oneline -10`) and Keys (adds Ctrl+C and Ctrl+V, drops Ctrl+L). Only new
+  installs and "Reset" use them; saved wheels are untouched.
+
 ### Fixed
 - **Leaving to Steam after many tab switches:** switching terminals pushed a history entry each time, so the exit button could
   land on another terminal and Steam's own back button then re-opened one (a loop). Plugin routes now replace each other in the
