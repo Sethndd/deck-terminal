@@ -8,8 +8,9 @@ Pending features and improvements, most important first. When a feature ships, d
    chords (Ctrl/Alt/Shift + any key) built in the entry editor with toggles and a key dropdown, and keys typed inside a text
    entry (`git status{enter}`, `{esc}:wq{enter}`, `{ctrl+z}`, `{alt+b}`, `{f5}`, `{up}`; named keys work alone, a letter or digit
    needs a modifier, any other braces stay text) with an "insert a key" list under the text field (80 tokens, unit-tested in
-   `tests/redesign.test.ts`). The list was seen on the Deck and looks right; **sending `{tokens}` from a real wheel is still
-   unverified on the Deck**. Note: with "Press Enter after text commands" on, `...{enter}` sends two Enters; set that entry's
+   `tests/redesign.test.ts`). The list was seen on the Deck and looks right, and sending `{tokens}` from a real wheel was verified on the Deck
+   (2026-12-18: tab, Ctrl+A, Esc, F5 and literal braces reach the terminal as the right bytes; multi-line text pastes without a
+   final Enter). Note: with "Press Enter after text commands" on, `...{enter}` sends two Enters (confirmed); set that entry's
    Enter to "never".
    The separate chord entry type and its builder stay: converting stored chords to text would make X (held while releasing the
    wheel) add an Enter to them and change the wheel's centre label ("insert only" instead of "send key"); doing it needs a
