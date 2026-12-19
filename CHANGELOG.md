@@ -15,6 +15,8 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
   time (no other button pressed).
 
 ### Changed
+- **The tab strip appears as soon as R2 is pressed** (the scroll-mode button, wherever it is bound), not only after switching, with the
+  L1 and R1 glyphs at its ends (left and right, like the shoulders) as a reminder (setting "Show L1 / R1 on the tab strip", on by default). It hides on release; the exit hint steps aside while it is shown.
 - **Menu** pastes on a tap and copies the selection on hold (it was Shift+Tab; hold R1 and press L1 for that).
 - **R1** is Shift while held; held alone it deletes word by word (Ctrl+W, repeating every 150 ms) until released. It was Backspace on a tap, a duplicate of X.
 

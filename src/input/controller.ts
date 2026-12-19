@@ -41,6 +41,8 @@ export interface ControllerHooks {
   restoreTab: () => void;
   /** Open Steam's keyboard; `position` undefined = last used. */
   openKeyboard: (position?: "top" | "bottom") => void;
+  /** The scroll-mode button (R2 by default) went down or up: the page shows the tab strip while it is held. */
+  onScrollMode: (on: boolean) => void;
   /** A hold of the "leave to Steam" button started / was released early. */
   onHold: (holding: boolean) => void;
   /** Short tap of the button that also has the "leave to Steam" hold (to show the hint again). */
@@ -192,6 +194,14 @@ export function createController(h: ControllerHooks) {
   };
 
   const scrollModeOn = () => [...modifiers.values()].includes("scroll_mode");
+  // Tell the page only when scroll mode really changes, from every place that touches `modifiers`.
+  let scrollShown = false;
+  const syncScrollHint = () => {
+    const on = scrollModeOn();
+    if (on === scrollShown) return;
+    scrollShown = on;
+    h.onScrollMode(on);
+  };
 
   /**
    * Re-apply scroll mode when its trigger is still physically held but this page never saw the press (a tab switch
@@ -202,6 +212,7 @@ export function createController(h: ControllerHooks) {
       if (modifiers.has(btn) || !isRawHeld(Number(source))) continue;
       if (binding(btn)?.tap === "scroll_mode") modifiers.set(btn, "scroll_mode");
     }
+    syncScrollHint();
   };
 
   // ---- holds ------------------------------------------------------------------------------------------
@@ -227,6 +238,7 @@ export function createController(h: ControllerHooks) {
     repeaters.clear();
     resetHolds();
     modifiers.clear();
+    syncScrollHint();
     closeWheel(false);
   };
 
@@ -290,6 +302,7 @@ export function createController(h: ControllerHooks) {
     const def = ACTION_BY_ID[tap];
     if (def?.mode === "modifier") {
       modifiers.set(button, tap);
+      syncScrollHint();
       if (tap === "wheel") openWheel();
       // Shift held alone for the hold time runs its hold action (R1: keep deleting). Deliberately the global hold time,
       // not the short key-repeat delay: Shift is also held while pausing before a combo, and a stray Backspace deletes text.
@@ -329,6 +342,7 @@ export function createController(h: ControllerHooks) {
     const mod = modifiers.get(button);
     if (mod) {
       modifiers.delete(button);
+      syncScrollHint();
       endModHold(button);
       if (mod === "wheel") closeWheel(true);
       return true;
@@ -373,7 +387,10 @@ export function createController(h: ControllerHooks) {
   const feedRaw = (sourceId: number, pressed: boolean) => {
     // Safety net: a trigger released while no focusable saw it must not leave scroll mode stuck on.
     const trigger = RAW_TRIGGERS[sourceId];
-    if (trigger !== undefined && !pressed && modifiers.get(trigger) === "scroll_mode") modifiers.delete(trigger);
+    if (trigger !== undefined && !pressed && modifiers.get(trigger) === "scroll_mode") {
+      modifiers.delete(trigger);
+      syncScrollHint();
+    }
     const btn = DPAD_SOURCES[sourceId];
     if (btn === undefined || !wheelActive) return;
     if (pressed) dpadHeld.add(btn);

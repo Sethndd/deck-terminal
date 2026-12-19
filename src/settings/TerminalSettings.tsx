@@ -33,7 +33,7 @@ const TAB_POSITIONS = [...TOP_BOTTOM, { data: "hidden", label: t("hint.hidden") 
 /** Keys restored by "reset": every one is written explicitly so the backend's deep merge cannot keep old values. */
 const RESET_KEYS = [
   "fontFamily", "fontFamilyCustom", "fontSize", "lineHeight", "theme", "cursorStyle", "cursorBlink", "scrollback",
-  "scrollLines", "defaultCommand", "holdMs", "repeatDelay", "repeatInterval", "keyboardPosition", "hintPosition", "tabStripPosition",
+  "scrollLines", "defaultCommand", "holdMs", "repeatDelay", "repeatInterval", "keyboardPosition", "hintPosition", "tabStripPosition", "tabSwitchHint",
   "insetTop", "insetBottom", "debugButtons", "settingsTab", "newTerminalOnRight", "escDoubleTap", "closeUndoSeconds",
   "copyOnSelect",
 ] as const;
@@ -182,6 +182,9 @@ export function TerminalSettings() {
             selectedOption={c.tabStripPosition}
             onChange={(o) => set({ tabStripPosition: o.data })}
           />
+        </PanelSectionRow>
+        <PanelSectionRow>
+          <ToggleField label={t("term.tabHint")} description={t("term.tabHint.desc")} checked={c.tabSwitchHint} onChange={(v) => set({ tabSwitchHint: v })} />
         </PanelSectionRow>
         {slider(t("term.insetTop"), "insetTop", 0, 80, 1, " px")}
         {slider(t("term.insetBottom"), "insetBottom", 0, 80, 1, " px")}
