@@ -65,9 +65,12 @@ All of these can be changed in the plugin's Settings, under Buttons.
 
 ## Install from a release ZIP
 
-Download `deck-terminal-vX.Y.Z.zip` from the repository's Releases page, then in Decky's settings use
-**Manual Plugin Install** (see the [Decky wiki](https://wiki.deckbrew.xyz/en/user-guide/settings)). It takes a URL to
-a `.zip` file, not a local file, so paste the release asset's link.
+1. Download `deck-terminal-vX.Y.Z.zip` from the repository's Releases page (it can stay in `~/Downloads`).
+2. In Decky's settings use **Manual Plugin Install** (see the
+   [Decky wiki](https://wiki.deckbrew.xyz/en/user-guide/settings)).
+3. Either pick the downloaded ZIP with the file browser it opens, or paste the release asset's URL instead.
+
+Reinstalling restarts the plugin's backend and closes every open terminal.
 
 Deck Terminal is not in the official Decky plugin store: the store does not accept plugins written mostly with
 generative AI, and this one was built with Claude Code (see *Author*).

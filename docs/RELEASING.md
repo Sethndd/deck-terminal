@@ -25,7 +25,8 @@ Run everything from the repository root; builds and tests run in the node contai
    - Tag `main`: `git tag -a vX.Y.Z -m "Deck Terminal X.Y.Z"` and push the tag (or let a draft release create it on publish).
    - Merge `main` back into `develop` if the merge commit is missing there.
    - Create a GitHub release for the tag, paste the matching `CHANGELOG.md` section as the notes and attach the ZIP.
-   - Install check: in Decky, Settings, *Manual Plugin Install*, paste the release asset's URL.
+   - Install check: in Decky, Settings, *Manual Plugin Install*, paste the release asset's URL, or pick the local ZIP
+     with the file browser (copy `release/deck-terminal-vX.Y.Z.zip` to `~/Downloads` first).
      Reinstalling restarts the plugin's backend and closes every terminal, including a Claude Code session running inside one:
      do it when nothing important is open, and save any pending work first.
      Last checked with 0.2.1 on Decky Loader v4.0.0 (2026-12-18): the files were replaced with the ZIP's, one "Deck Terminal" entry

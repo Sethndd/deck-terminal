@@ -5,6 +5,9 @@ All notable changes to Deck Terminal. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+### Changed
+- Docs: README and `docs/RELEASING.md` now say Manual Plugin Install also accepts a local ZIP (file browser), not only a URL.
+
 ## [0.4.0] - 2026-12-18
 
 Clipboard support: copy and paste in Game Mode, including Claude Code's own selection, plus buttons and a tab strip reminder
