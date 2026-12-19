@@ -1,6 +1,6 @@
 /**
  * OSC 52 ("set clipboard"): `ESC ] 52 ; <targets> ; <base64> BEL`. Apps that select text on their own because they
- * asked for mouse events (Claude Code, tmux, vim) copy this way. xterm.js ignores it unless told to handle it.
+ * asked for mouse events (Claude Code, for one) copy this way. xterm.js ignores it unless told to handle it.
  *
  * Only writes are honoured. A read request (`?`) is never answered: that would hand the clipboard to any program
  * running in the terminal.

@@ -1,10 +1,10 @@
 Deck Terminal bundles or builds on the following third-party components.
 
-1. xterm.js (@xterm/xterm, @xterm/addon-fit) — MIT License
+1. xterm.js (@xterm/xterm, @xterm/addon-fit, @xterm/addon-unicode11) — MIT License
    Copyright (c) 2017-2019, The xterm.js authors (https://github.com/xtermjs/xterm.js)
    Copyright (c) 2014-2016, SourceLair Private Company (https://www.sourcelair.com)
    Copyright (c) 2012-2013, Christopher Jeffrey (https://github.com/chjj/)
-   Terminal emulator used by VS Code (xterm 5.5.0, addon-fit 0.10.0). Full text: node_modules/@xterm/xterm/LICENSE
+   Terminal emulator used by VS Code (xterm 5.5.0, addon-fit 0.10.0, addon-unicode11 0.8.0). Full text: node_modules/@xterm/xterm/LICENSE
 
 2. ptyprocess 0.7.0 — ISC License (vendored in py_modules/ptyprocess, license file included there)
    Copyright (c) 2013-2014, Pexpect development team; Copyright (c) 2012, Noah Spurrier

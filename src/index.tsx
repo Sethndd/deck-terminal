@@ -166,6 +166,7 @@ export default definePlugin(() => {
     list: getTerminals,
     closed: closedTerminals,
     setConfig: setConfigValue,
+    openSettings: openSettingsPage,
     clearAll: async () => {
       for (const t of await getTerminals()) {
         dropSession(t.id);

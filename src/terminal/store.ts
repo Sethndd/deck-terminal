@@ -1,5 +1,6 @@
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
+import { Unicode11Addon } from "@xterm/addon-unicode11";
 import { addEventListener, removeEventListener } from "@decky/api";
 import { restartTerminal, resizeTerminal, sendInput, subscribeTerminal, unsubscribeTerminal } from "../backend";
 import { currentConfig, effectiveFont, subscribeConfig } from "../config";
@@ -52,6 +53,10 @@ export function getSession(id: string): Session {
   });
   const fit = new FitAddon();
   term.loadAddon(fit);
+  // xterm counts emoji as one cell (Unicode 6) while TUIs such as Claude Code lay them out as two, so a status line with
+  // emoji drifted and left garbage whenever part of the row was redrawn. Unicode 11 widths match what those programs assume.
+  term.loadAddon(new Unicode11Addon());
+  term.unicode.activeVersion = "11";
   const s: Session = {
     id,
     term,
@@ -160,7 +165,7 @@ function wireClipboard(s: Session): void {
     if (!currentConfig().copyOnSelect || !s.term.hasSelection()) return;
     timer = win.setTimeout(() => void copySelection(s.term), 200);
   });
-  // Apps that select on their own (they asked for mouse events: Claude Code, tmux, vim) copy with OSC 52. Same switch
+  // Apps that select on their own (they asked for mouse events: Claude Code, for one) copy with OSC 52. Same switch
   // as copy on select: it is the same "a selection finished, copy it" behaviour.
   const osc = s.term.parser.registerOscHandler(52, (data) => {
     const text = currentConfig().copyOnSelect ? decodeOsc52(data) : null;
